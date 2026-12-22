@@ -70,9 +70,12 @@ POST=[brd(*q) for q in((216,4),(216,96),(125,-74),(90,-74))]; POSTB=[brd(*q) for
 PR={}
 # 中轮支架：套住电机，直接夹在型材侧面和顶面（轮子坐标系同车轮角）
 def mid():      # 原点=中轮轴，X=斜梁方向；装车时转 -45 度
-    s=add(cyl(24,30,'y',0,-39,0,96),box(-24,24,-80,-50,-24,24),box(-30,30,-81,-66,8,MN+16),box(-30,30,-101,-55,MN+10.2,MN+16))
+    # 下半截转正（装车后水平），免得斜着的尖角比电机还低；底面 4 颗 M4 自攻装护板
+    lv=lambda e:f"({e} | rot(0, 45, 0))"
+    s=add(cyl(24,30,'y',0,-39,0,96),box(-24,24,-80,-50,0,24),lv(box(-24,24,-80,-50,-24,0)),box(-30,30,-81,-66,8,MN+16),box(-30,30,-101,-55,MN+10.2,MN+16))
     return cut(s,cyl(19,80,'y',0,-69,0,96),cyl(11.2,20,'y',0,-24,0,96),*[cyl(1.7,20,'y',a,-24,b,24) for a in(9.9,-9.9) for b in(9.9,-9.9)],
-      *[cyl(2.2,60,'y',x,-70,MN,24) for x in HA],*[cyl(4.2,30,'y',x,-51,MN,24) for x in HA])
+      *[cyl(2.2,60,'y',x,-70,MN,24) for x in HA],*[cyl(4.2,30,'y',x,-51,MN,24) for x in HA],*[lv(cyl(1.7,11.5,'z',a,b,-18.75,24)) for a in(18,-18) for b in GB])
+GB=(-57,-76)                           # 护板螺丝离轮子中心
 PR['mid']=mid()
 # 关节轴承座：坐在前中梁上，两个 6901 轴承，轴沿 Y
 def bblock():   # 原点=关节，X=斜梁方向，管子中心在 z=-28；y 离悬挂中心
@@ -151,6 +154,34 @@ PR['post_long']=cut(cyl(4,32.6,'z',0,0,205.2+16.3,48),cyl(1.25,60,'z',0,0,220,24
 PR['post_short']=cut(cyl(4,12.6,'z',0,0,225.2+6.3,48),cyl(2.2,8,'z',0,0,227,24),cyl(1.25,20,'z',0,0,235,24))
 # 电机防尘罩：套在电机尾巴上，扎带勒紧，下面出线
 PR['cap']=cut(cyl(21,55,'y',0,-114,0,96),cyl(18.95,53,'y',0,-113,0,96),box(-4,4,-141,-127,-25,-12),box(-1,1,-105,-80,10,25),cut(cyl(22,4,'y',0,-95,0,96),cyl(20.2,5,'y',0,-95,0,96)))
+# ---------------- 12-22 加的：护板、侧面相机、风扇、开关板、管口塞 ----------------
+# 电机护板：1.5 毫米钢板折成雪橇底，前后翘 40 度，4 颗 M4×10 拧进支架底面。轮子坐标
+GT=1.5; GW=(-146,-50); GF=24; GL_=30; GA=40            # 厚、左右范围、平底半长、翘起长、角度
+def guard():
+    c,s_=math.cos(math.radians(GA)),math.sin(math.radians(GA));a,b=GF+GL_*c,-24+GL_*s_
+    pts=[(-a,b),(-GF,-24),(GF,-24),(a,b),(a+GT*s_,b-GT*c),(GF+.5,-24-GT),(-GF-.5,-24-GT),(-a-GT*s_,b-GT*c)]
+    return cut(f"extrude2d([{', '.join(f'({round(x,2)}, {round(z,2)})' for x,z in pts)}], {-GW[1]}, {-GW[0]}) | rot(90, 0, 0)",*[cyl(2.2,8,'z',x,y,-24,24) for x in(18,-18) for y in GB])
+MT={'guard':guard()}
+gbolt=lambda x,y: bolt('z',x,y,0,-24-GT,-13,10,rs=1.65,nut=0)
+# 侧面相机支架：从一侧套进双目立柱，2 颗 M4×35 收紧；换另一侧只要转 180 度装。台面开 1/4 寸长孔，手机夹、USB 相机都能装；背面小盒放姿态传感器
+SCZ=385
+def sidecam():
+    x=CAMX;z0,z1=SCZ,SCZ+44
+    s=add(box(x-13,x-9.2,-36,29,z0,z1),box(x+9.2,x+13,-36,29,z0,z1),box(x-20,x+20,25.2,29,z0,z1),box(x-20,x+20,25.2,119,z0,z0+5),box(x-20,x-16.5,25.2,87,z0,z0+14),box(x+16.5,x+20,25.2,87,z0,z0+14),box(x-25,x-9.2,-18,18,z0+5,z0+39))
+    return cut(s,*[cyl(2.2,60,'x',x,-31,z,24) for z in(z0+9,z0+35)],box(x-26,x-12.5,-16,16,z0+7,z0+37),box(x-26,x-13.5,-3,3,z0+4,z0+8),box(x-3.3,x+3.3,84,112,z0-5,z0+8))
+PR['sidecam']=sidecam()
+PR['imulid']=add(box(CAMX-27,CAMX-25,-18,18,SCZ+5,SCZ+39),cut(box(CAMX-25,CAMX-22,-15.8,15.8,SCZ+9,SCZ+36.8),box(CAMX-26,CAMX-21,-14.3,14.3,SCZ+10.5,SCZ+35.3)))
+# 前面进风：4 厘米风扇贴在前板里面，外面罩一个装海绵的框；4 颗 M3×20 一起穿
+FAZ=246.5; FAX=BC+BL/2
+PR['fanhood']=cut(box(FAX+2,FAX+12,-23,23,FAZ-20.5,FAZ+20.5),box(FAX+1,FAX+9,-19,19,FAZ-13.5,FAZ+13.5),box(FAX+1,FAX+9,-12.5,12.5,FAZ-18.5,FAZ+18.5),*[box(FAX+8,FAX+13,-19 if abs(k)<2.5 else -12.5,19 if abs(k)<2.5 else 12.5,FAZ+k*6-2,FAZ+k*6+2) for k in(-2.6,-1.5,-.5,.5,1.5,2.6)],*[cyl(1.7,20,'x',FAX+5,a*16,FAZ+b*16,24) for a in(1,-1) for b in(1,-1)])
+# 后面开关板：盖住后板的方口；电压表、总开关、出风口（里面贴海绵）。开关孔径等实物到了再改
+SWD=22; SWY,SWZ=51,283
+def swplate():
+    x=BC-BL/2-2
+    return cut(box(x-3,x,12,90,232,334),box(x-4,x+1,SWY-22.75,SWY+22.75,298,324.5),cyl(SWD/2,10,'x',x,SWY,258,64),*[box(x-4,x+1,c-5,c+5,240+k*7,244+k*7) for c in(26,76) for k in range(12)],*[cyl(1.7,10,'x',x,a,b,24) for a in(15.5,86.5) for b in(235.5,330.5)])
+PR['swplate']=swplate()
+# 主转轴管口塞：两半一样，夹住电线，外面缠一圈胶带
+PR['halfplug']=cut(add(cyl(11.8,12,'y',0,-6,0,96),cyl(13.8,2,'y',0,1,0,96)),cyl(7,30,'y',0,0,0,48),box(-20,20,-20,20,-20,.15))
 # ---------------- 整车各组 ----------------
 def corner_file(): return open(os.path.join(HERE,'..','车轮角','零件.sculta'),encoding='utf8').read()+open(os.path.join(HERE,'..','车轮角','对照件.tail'),encoding='utf8').read()
 CM=['bracket','legtop','motor','flange','adapter','shaft','coupler','horn','brg','housing','tower','servo','tyre']
@@ -171,6 +202,10 @@ def groups(steer=0):
         g[grp]+=[(f'{f}_legp{k}',f"_plug_l | rot(0, 0, 90) | rot(90, 0, 0) | move(0, -65, {z})"+T,'yellow') for k,z in enumerate((40,126))]
         g[grp]+=[(f'{f}_legb{z}',bolt('x',0,-65,z,14,-14,35)+T,'steel') for z in(33,47,119,133)]
         g[grp]+=[(f'{f}_legc{z}',bolt('x',0,-78,z+LIFT,14,-14,35)+T,'steel') for z in(36,56)]
+    for grp,f,x in(('bogie','f',XF),('rocker','r',XR)):
+        T=(f" | move(0, 65, 0) | rot(0, 0, {steer}) | move(0, -65, 0)" if steer else '')+f" | move({x}, {YW}, {WR})"
+        g[grp]+=[(f'{f}_legguard','_guard'+T,'steel')]+[(f'{f}_leggb{a}{b}',gbolt(a,b)+T,'steel') for a in(18,-18) for b in GB]
+    g['bogie']+=[('m_guard',f'_guard | move(0, {YW}, {WR})','steel')]+[(f'm_gb{a}{b}',gbolt(a,b)+f' | move(0, {YW}, {WR})','steel') for a in(18,-18) for b in GB]
     for m in('motor','flange','adapter','tyre'): g['bogie'].append((f"m_{m}",f"_{m} | move(0, {YW}, {WR})",mats[m]))
     Lr=(SR-23)-(MA-36);Cr=((SR-23)+(MA-36))/2                       # 斜梁长、中点（沿斜梁离关节）
     RL=(PX-23)-(XR-35);RC=((PX-23)+(XR-35))/2                       # 后梁
@@ -193,6 +228,7 @@ def groups(steer=0):
     g['rocker']+=[(f'b_rc{d}',bolt('y',XR+d,0,ZT,YR+25,YR-10,45),'steel') for d in HA]+[('b_rv',bolt('z',XR,YR,0,ZT+16,ZT-10,35),'steel'),('b_pin',el(bolt('x',0,0,35,15,-15,45)),'steel')]
     g['rocker']+=[(f'b_ra{k}',el(bolt('y',x,0,z,*((19.8,-19.8,45) if k in(3,4) else (13,-13,35)))),'steel') for k,(x,z) in enumerate(eholes(AR))]
     g['rocker']+=[(f'b_st{x}',bg(bolt('y',x,0,STZ,19.8,-19.8,45)),'steel') for x in(48,-48)]
+    g['rocker']+=[('hplug0',f'_halfplug | move({PX}, 157, {PZ})','red'),('hplug1',f'_halfplug | rot(0, 180, 0) | move({PX}, 157, {PZ})','red')]
     x0,x1=BC-BL/2,BC+BL/2
     b=g['body']
     for s,t in((1,'l'),(-1,'r')):
@@ -224,6 +260,9 @@ def groups(steer=0):
         for y in sy:
             b.append((f'rn{k}{y}',rivnut(x,y,z+10),'steel'))
             hd={3:366,4:366,5:366,6:292,7:293}[k];b.append((f'bs{k}{y}',bolt('z',x,y,0,hd,z,12,nut=0),'steel'))
+    FH=[cyl(1.7,40,'x',x1,a*16,FAZ+c*16,24) for a in(1,-1) for c in(1,-1)]
+    b+=[('sidecam','_sidecam','orange'),('imulid','_imulid','green'),('sidecambody',box(CAMX-32,CAMX+32,88,114,SCZ+5,SCZ+45),'black'),('fanhood','_fanhood','green'),('fan',cut(box(x1-10,x1,-20,20,FAZ-20,FAZ+20),*FH),'black'),('swplate','_swplate','green'),('switch',add(cyl(20,45,'x',x0+22.6,SWY,258),cyl(10,14,'x',x0-8,SWY,258)),'red'),('meter',box(x0-7,x0+20,SWY-22.5,SWY+22.5,298.3,324.3),'black')]
+    b+=[(f'bsc{z}',bolt('x',0,-31,z,CAMX+13,CAMX-13,35),'steel') for z in(SCZ+9,SCZ+35)]+[(f'bfan{a}{c}',bolt('x',0,a*16,FAZ+c*16,x1+12,x1-10,25,rs=1.5,nut=2.4,rn=2.8,hh=3),'steel') for a in(1,-1) for c in(1,-1)]+[(f'bsw{a}{c}',bolt('x',0,a,c,x0-5,x0,12,rs=1.5,nut=2.4,rn=2.8,hh=3),'steel') for a in(15.5,86.5) for c in(235.5,330.5)]
     b+=[('dbase','_dbase','blue'),('dshaft',cyl(6,38,'z',DX,0,380),'steel'),('camera','_cam','orange')]
     btube('平衡杆','y',280,DX,0,DZ,1,BARH)
     b+=[('nuc',box(16,133,-56,56,292.2,343),'black'),('batt',box(BTX-26,BTX+26,-78,78,208.4,246),'red'),('batt_tray','_batt_tray','blue'),('pc_plate','_pc_plate','green')]
@@ -233,7 +272,7 @@ def groups(steer=0):
     b+=[(f'post{k}',f"_post_long | move({x}, {y}, 0)",'blue') for k,(x,y) in enumerate(POST)]+[(f'postb{k}',f"_post_short | move({x}, {y}, 0)",'blue') for k,(x,y) in enumerate(POSTB)]
     # 面板（查碰撞和出图用；切割图在 面板.py）
     hole=lambda s: cut(box(x0,x1,*((112.1,114) if s>0 else (-114,-112.1)),Z0,Z1),cyl(18,20,'y',PX,s*113,PZ,96))
-    b+=[('pan_l',hole(1),'alu'),('pan_r',hole(-1),'alu'),('pan_f',box(x1+.1,x1+2,-114,114,Z0,Z1),'alu'),('pan_b',box(x0-2,x0-.1,-114,114,Z0,Z1),'alu'),('pan_bot',box(x0,x1,-112,112,Z0-3,Z0-.1),'alu'),
+    b+=[('pan_l',hole(1),'alu'),('pan_r',hole(-1),'alu'),('pan_f',cut(box(x1+.1,x1+2,-114,114,Z0,Z1),cyl(19,10,'x',x1,0,FAZ,64),cyl(8,10,'x',x1,0,Z0+75,48),*FH),'alu'),('pan_b',cut(box(x0-2,x0-.1,-114,114,Z0,Z1),box(x0-3,x0+1,20,82,237,327),cyl(8,10,'x',x0,0,Z0+60,48),*[cyl(1.7,20,'x',x0,a,c,24) for a in(15.5,86.5) for c in(235.5,330.5)]),'alu'),('pan_bot',box(x0,x1,-112,112,Z0-3,Z0-.1),'alu'),
       ('pan_t1',cut(box(x0,19,-112,112,Z1+.1,Z1+2),box(DX-35,DX+35,-43,43,Z1-1,Z1+5)),'alu'),('pan_t2',cut(box(21,x1,-112,112,Z1+.1,Z1+2),box(CAMX-11,x1+1,-46,46,Z1-1,Z1+5)),'alu')]
     return g
 import math
@@ -263,4 +302,4 @@ def linkage(roc):
     return out
 MAT=dict(rubber='(0.16,0.16,0.17)',steel='(0.6,0.62,0.66)',alu='(0.78,0.8,0.82)',black='(0.22,0.24,0.3)',orange='(0.93,0.45,0.12)',blue='(0.16,0.45,0.8)',green='(0.2,0.62,0.4)',red='(0.8,0.2,0.25)',yellow='(0.95,0.78,0.2)')
 def header():
-    return corner_file()+'\n'+'\n'.join(f"_{k} = {v}" for k,v in PR.items())+'\n'
+    return corner_file()+'\n'+'\n'.join(f"_{k} = {v}" for k,v in [*PR.items(),*MT.items()])+'\n'

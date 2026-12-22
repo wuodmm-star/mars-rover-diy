@@ -19,7 +19,9 @@ px,pz=v.PX-x0,v.PZ-v.Z0
 # 铆螺母位置（离车尾）：避开管内接头和螺丝；同一根管两个面上的铆螺母错开 8 毫米以上（下面有检查）
 SU=(61,95,160,235,290);SL=(45,95,160,235,290);BO=(55,103,170,245,281);TR=(103,182);TF=(222,299);CR=58;CT=40
 save('侧板_切2片',R(0,0,v.BL,H),[(x,H-e,4.5) for x in SU]+[(x,e,4.5) for x in SL]+[(px,pz,36)])
-save('前后板_切2片',R(0,0,W+4,H),[(114+y,z,4.5) for y in(-CR,0,CR) for z in(e,H-e)]+[(114,60,16)])
+six=[(114+y,z,4.5) for y in(-CR,0,CR) for z in(e,H-e)]
+save('前板_切1片',R(0,0,W+4,H),six+[(114,75,16),(114,v.FAZ-v.Z0,38)]+[(114+a*16,v.FAZ-v.Z0+b*16,3.4) for a in(1,-1) for b in(1,-1)])      # 从车前面看
+save('后板_切1片',R(0,0,W+4,H),six+[(114,60,16)]+[(114+a,b-v.Z0,3.4) for a in(15.5,86.5) for b in(235.5,330.5)],[R(114+20,237-v.Z0,114+82,327-v.Z0)])   # 从车里往后看
 bt=v.BTX-x0
 save('底板_切1片',R(0,0,v.BL,W),[(x,y,4.5) for x in BO for y in(e,W-e)]+[(x,W/2+s*CT,4.5) for x in(e,v.BL-e) for s in(1,-1)]+[(x-x0,y+W/2,3.4) for x,y in v.POST]+[(bt,W/2+s*68,4.5) for s in(1,-1)],
      [R(bt+a*35-2,W/2+s*45-11,bt+a*35+2,W/2+s*45+11) for a in(1,-1) for s in(1,-1)])
@@ -46,4 +48,6 @@ assert CR+3<=92-26 and abs(CR-CT)>=8 and abs(CT-36)>=4
 for name,H in(('主转轴折角板',v.AR),('前折角板',v.AF)):
     A=max(H)+(9 if H==v.AR else 6)
     o=[(x+A,z+80) for x,z in v.eline(A)]
-    save(f'{name}_铝3毫米_切4片',o,[(x+A,z+80,4.5) for x,z in v.eholes(H)]+[(A,80,30.2)])
+    save(f'{name}_3毫米_切4片',o,[(x+A,z+80,4.5) for x,z in v.eholes(H)]+[(A,80,30.2)])
+# 电机护板展开图：1.5 毫米钢板，折线离中线 24
+save('电机护板_钢1.5毫米_切6片',R(0,0,2*(v.GF+v.GL_),v.GW[1]-v.GW[0]),[(v.GF+v.GL_+a,v.GW[1]-b,4.5) for a in(18,-18) for b in v.GB])
