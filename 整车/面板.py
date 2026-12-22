@@ -16,10 +16,11 @@ def save(name,outline,holes,cuts=()):
 R=lambda a,b,c,d:[(a,b),(c,b),(c,d),(a,d)]
 H=v.Z1-v.Z0;e=10
 px,pz=v.PX-x0,v.PZ-v.Z0
-save('侧板_切2片',R(0,0,v.BL,H),[(x,y,4.5) for x in(40,120,210,290) for y in(e,H-e)]+[(px,pz,36)])
+PXS=(28,75,170,235,290)              # 避开管接头里的螺丝
+save('侧板_切2片',R(0,0,v.BL,H),[(x,y,4.5) for x in PXS for y in(e,H-e)]+[(px,pz,36)])
 save('前后板_切2片',R(0,0,W+6,H),[(x,y,4.5) for x in(43,115,187) for y in(e,H-e)]+[(115,60,16)])
 bt=v.BTX-x0
-save('底板_切1片',R(0,0,v.BL,W),[(x,y,4.5) for x in(40,120,210,290) for y in(e,W-e)]+[(e,60,4.5),(e,164,4.5),(v.BL-e,60,4.5),(v.BL-e,164,4.5)]+[(x-x0,y+W/2,3.4) for x,y in v.POST]+[(bt,W/2+s*68,4.5) for s in(1,-1)],
+save('底板_切1片',R(0,0,v.BL,W),[(x,y,4.5) for x in PXS for y in(e,W-e)]+[(e,60,4.5),(e,164,4.5),(v.BL-e,60,4.5),(v.BL-e,164,4.5)]+[(x-x0,y+W/2,3.4) for x,y in v.POST]+[(bt,W/2+s*68,4.5) for s in(1,-1)],
      [R(bt+a*35-2,W/2+s*45-11,bt+a*35+2,W/2+s*45+11) for a in(1,-1) for s in(1,-1)])
 sx=v.DX-x0;c=20-x0
 save('顶板后_切1片',R(0,0,c-1,W),[(x,y,4.5) for x in(e+15,100,180) for y in(e,W-e)],[R(sx-36,W/2-26,sx+36,W/2+26)])

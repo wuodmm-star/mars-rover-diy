@@ -4,7 +4,7 @@ S='node_modules/sculta-3d/bin/sculta.mjs'
 def ev(name,code,*a):
     f=f't_{name}.sculta';open(f,'w',encoding='utf8').write(code)
     r=subprocess.run(['node',S,'eval','--unit','mm',*a,f],capture_output=True,text=True,encoding='utf8');os.remove(f);return r.stdout+r.stderr
-CN=dict(mid='中轮支架',bblock='关节轴承座',fork_out='关节侧板_外',fork_in='关节侧板_内',pclamp='主转轴夹座',bearing='车身轴承座',dbase='平衡杆底座',dtop='平衡杆压板',cam='双目相机架',batt_tray='电池座',pc_plate='电脑托板',post_long='电路板支柱_长',post_short='电路板支柱_短',cap='电机防尘罩',plug_a='管内撑块_短',plug_d='管内撑块_长')
+CN=dict(mid='中轮支架',bblock='关节轴承座',fork_out='关节侧板_外',fork_in='关节侧板_内',pclamp='主转轴夹座',bearing='车身轴承座',dbase='平衡杆底座',dtop='平衡杆压板',cam='双目相机架',batt_tray='电池座',pc_plate='电脑托板',post_long='电路板支柱_长',post_short='电路板支柱_短',cap='电机防尘罩',plug_a='管内撑块_短',plug_d='管内撑块_长',j_k='车身接头_梁角',j_t='车身接头_梁中',j_m='车身接头_中立柱',j_e4='车身接头_管端_偏孔',j_e0='车身接头_管端_中孔',j_s='车身撑块',j_s4='平衡杆撑块_偏孔')
 if __name__=='__main__':
     os.makedirs('打印文件',exist_ok=True)
     def one(k):

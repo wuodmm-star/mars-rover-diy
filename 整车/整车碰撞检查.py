@@ -16,7 +16,7 @@ def pose(bog,roc,steer):
                 if k!='body': x+=rot(v.PX,v.PZ,r)
                 if side: x+=" | scale(1, -1, 1)"
                 out.append((k+('右' if side and k!='body' else ''),n,x))
-    out+=[('平衡杆' if n in('bar','dtop') else 'rod'+n[2 if n[0]=='e' else 3:],n,x) for n,x,_ in v.linkage(roc)]
+    out+=[('平衡杆' if n.startswith('bar') or n=='dtop' else 'rod'+n[2 if n[0]=='e' else 3:],n,x) for n,x,_ in v.linkage(roc)]
     return out
 def job(a):
     name,p=a;P=pose(*p);t=o.ev(name+'b',H+'\n'.join(f"z{i} = {x[2]}" for i,x in enumerate(P))+'\n');B={}

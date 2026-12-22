@@ -1,0 +1,166 @@
+# 车轮角 第一版   单位毫米
+# X = 前进方向, Y = 朝车外, Z = 朝上; 原点 = 轮子中心
+units("mm")
+# ---------- 轮子（E = 估计，收到实物后量） ----------
+WD = 170.0
+WW = 88.0
+RIM = 90.0       # (E) 轮毂内侧空腔直径
+HEX = 17.0       # (E) 六角对边，问卖家：17 还是 12
+SEAT = 0.0       # (E) 六角座平面离轮子中心面的距离
+# ---------- 电机（卖家尺寸图） ----------
+MF = -29.0       # 电机前端面
+GL = 38.5        # 58 转那款的减速箱长度
+MD = 37.4
+# ---------- 转向 ----------
+SY = -65.0       # 转向轴
+SD = 12.0
+BZ0 = 70.0       # 下轴承底面
+BZ1 = 120.0      # 上轴承顶面
+EZ = 104.0       # 2020 型材中心高
+EY = -91.0
+CASE = 147.5     # 舵机出轴端面
+PL = 158.0       # 舵机安装板顶面
+
+def rbox(x0, y0, z0, sx, sy, sz, r) = box(sx, sy, sz, at=(x0 + sx / 2, y0 + sy / 2, z0 + sz / 2)) | bevel(vertical, r, segs=5)
+
+# 1 转动支架：套住电机，上面夹住转向轴
+_b1 = cyl(24, 30, axis=y, segs=96, at=(0, -39, 0))
+_b2 = rbox(-24, -84, -24, 48, 34, 48, 5)
+_b3 = rbox(-17, -84, 20, 34, 34, 46, 5)
+_b4 = cyl(8.5, 5, segs=96, at=(0, SY, 0), z0=65)
+_bs = _b1 | add(_b2) | add(_b3) | add(_b4)
+_c1 = cyl(19.0, 80, axis=y, segs=96, at=(0, -69, 0))
+_c2 = cyl(11.2, 20, axis=y, segs=96, at=(0, -24, 0))
+_c3 = cyl(1.7, 20, axis=y, at=(9.9, -24, 9.9)) | add(cyl(1.7, 20, axis=y, at=(-9.9, -24, 9.9))) | add(cyl(1.7, 20, axis=y, at=(9.9, -24, -9.9))) | add(cyl(1.7, 20, axis=y, at=(-9.9, -24, -9.9)))
+_c4 = cyl(6.1, 60, segs=96, at=(0, SY, 0), z0=27)
+_c5 = box(2.0, 30, 44, at=(0, -80, 49))
+_c6 = cyl(2.2, 60, axis=x, at=(0, -78, 36)) | add(cyl(2.2, 60, axis=x, at=(0, -78, 56)))
+_c7 = cyl(4.2, 10, axis=x, at=(-17, -78, 36)) | add(cyl(4.2, 10, axis=x, at=(-17, -78, 56)))
+_bracket = _bs | cut(_c1) | cut(_c2) | cut(_c3) | cut(_c4) | cut(_c5) | cut(_c6) | cut(_c7)
+
+# 2 固定座：两个 6901 轴承，靠在 20x20 方管上（2020 型材也能装）
+_h1 = cyl(16, BZ1 - BZ0, segs=96, at=(0, SY, 0), z0=BZ0)
+_h2 = rbox(-30, -81, 93.8, 74, 20, 26.2, 3)
+_h3 = rbox(-30, -101, 114.2, 60, 40, 5.8, 3)
+_hs = _h1 | add(_h2) | add(_h3)
+_g1 = cyl(12.05, 6.1, segs=96, at=(0, SY, 0), z0=BZ0 - 0.1) | add(cyl(12.05, 6.1, segs=96, at=(0, SY, 0), z0=BZ1 - 6))
+_g2 = cyl(9.5, 80, segs=96, at=(0, SY, 0), z0=60)
+_g3 = cyl(2.2, 60, axis=y, at=(23, -70, EZ)) | add(cyl(2.2, 60, axis=y, at=(-23, -70, EZ)))
+_g4 = cyl(2.2, 30, at=(0, EY, 0), z0=100)   # 竖穿一颗，和横穿的两颗错开
+_g5 = cyl(1.35, 14, at=(38, -53, 0), z0=109) | add(cyl(1.35, 14, at=(-25, -53, 0), z0=109)) | add(cyl(1.35, 14, at=(38, -77, 0), z0=109)) | add(cyl(1.35, 14, at=(-25, -77, 0), z0=109))
+_h4 = rbox(-30, -66, 105, 74, 19, 15, 3)
+_g6 = cyl(4.2, 40, axis=y, at=(23, -46, EZ)) | add(cyl(4.2, 40, axis=y, at=(-23, -46, EZ)))
+_housing = _hs | add(_h4) | cut(_g1) | cut(_g2) | cut(_g3) | cut(_g4) | cut(_g5) | cut(_g6)
+
+# 3 舵机架（舵机轴在转向轴正上方，机身偏向 +X）
+_t1 = rbox(-30, -82, 120, 10, 35, 38, 2)
+_t2 = rbox(32, -82, 120, 12, 35, 38, 2)
+_t3 = rbox(-30, -82, 153, 74, 35, 5, 2)
+_ts = _t1 | add(_t2) | add(_t3)
+_u1 = box(41.0, 20.6, 40, at=(10, SY, 166))
+_u2 = cyl(1.35, 14, at=(-14.75, -70, 0), z0=145) | add(cyl(1.35, 14, at=(-14.75, -60, 0), z0=145)) | add(cyl(1.35, 14, at=(34.75, -70, 0), z0=145)) | add(cyl(1.35, 14, at=(34.75, -60, 0), z0=145))
+_u3 = cyl(1.7, 60, at=(38, -53, 0), z0=110) | add(cyl(1.7, 60, at=(-25, -53, 0), z0=110)) | add(cyl(1.7, 60, at=(38, -77, 0), z0=110)) | add(cyl(1.7, 60, at=(-25, -77, 0), z0=110))
+_u4 = cyl(3.3, 60, at=(38, -53, 0), z0=125) | add(cyl(3.3, 60, at=(-25, -53, 0), z0=125)) | add(cyl(3.3, 60, at=(38, -77, 0), z0=125)) | add(cyl(3.3, 60, at=(-25, -77, 0), z0=125))
+_tower = _ts | cut(_u1) | cut(_u2) | cut(_u3) | cut(_u4)
+
+# 4 舵机和轴的连接套
+_k1 = cyl(14, 20.4, segs=96, at=(0, SY, 0), z0=120.6) | add(cyl(8.3, 1.0, segs=96, at=(0, SY, 0), z0=120))
+_k2 = cyl(6.1, 17.6, segs=96, at=(0, SY, 0), z0=119.9)
+_k3 = cyl(1.3, 10, at=(7, SY, 0), z0=132) | add(cyl(1.3, 10, at=(-7, SY, 0), z0=132)) | add(cyl(1.3, 10, at=(0, SY + 7, 0), z0=132)) | add(cyl(1.3, 10, at=(0, SY - 7, 0), z0=132))
+_k4 = cyl(2.2, 20, axis=x, at=(10, SY, 127))
+_k5 = box(3.4, 7.2, 14, at=(8.6, SY, 126.5))
+_coupler = _k1 | cut(_k2) | cut(_k3) | cut(_k4) | cut(_k5)
+
+# 5 轮子转接盘：先打印试配，确认后改铝件
+_w1 = cyl(18, 6, axis=y, segs=96, at=(0, SEAT - 3, 0))
+_w2 = cyl(HEX / 2 / 0.8660, 9, axis=y, segs=6, at=(0, SEAT + 4.5, 0))
+_ws = _w1 | add(_w2)
+_w3 = cyl(2.7, 40, axis=y, at=(0, 0, 0))
+_w4 = cyl(4.75, 4.5, axis=y, segs=6, at=(0, SEAT - 4, 0))
+_adapter = _ws | cut(_w3) | cut(_w4)
+# 只用于装配图和碰撞检查，不打印
+_motor = cyl(18, GL, axis=y, at=(0, MF - GL / 2, 0)) | add(cyl(MD / 2, 57, axis=y, at=(0, MF - GL - 28.5, 0))) | add(cyl(16, 12, axis=y, at=(0, MF - GL - 63, 0))) | add(cyl(11, 2, axis=y, at=(0, MF + 1, 0))) | add(cyl(4, 22, axis=y, at=(0, MF + 11, 0)))
+_shaft = cyl(6, 110, at=(0, SY, 0), z0=27)
+_brg = cyl(12, 6, at=(0, SY, 0), z0=BZ0) | add(cyl(12, 6, at=(0, SY, 0), z0=BZ1 - 6)) | cut(cyl(6, 80, at=(0, SY, 0), z0=60))
+_servo = box(40, 20, 40.5, at=(10, SY, CASE + 20.25)) | add(box(54, 20, 2.5, at=(10, SY, PL + 1.25)))
+_horn = cyl(10, 6, at=(0, SY, 0), z0=141.2)
+_flange = cyl(16, 3, axis=y, at=(0, SEAT - 7.5, 0)) | add(cyl(8, 12, axis=y, at=(0, SEAT - 15, 0))) | cut(cyl(4.05, 30, axis=y, at=(0, -15, 0)))
+_rail = box(500, 20, 20, at=(0, EY, EZ))
+_tyre = cyl(WD / 2, WW, axis=y, segs=64, at=(0, 0, 0)) | bevel(outer_rim, 8, segs=3) | cut(cyl(RIM / 2, WW / 2 + 1, axis=y, segs=64, at=(0, -WW / 4 - 0.5, 0))) | cut(cyl(RIM / 2, 40, axis=y, segs=64, at=(0, 36, 0))) | cut(cyl(9.9, 60, axis=y, segs=48, at=(0, 0, 0)))
+
+_mk = box(1, 1, 1, at=(0, 0, 500))
+_m0 = _bracket | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n0 = _housing | add(_mk)
+q0 = _m0 | add(_mk) | intersect(_n0)
+_m1 = _bracket | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n1 = _tower | add(_mk)
+q1 = _m1 | add(_mk) | intersect(_n1)
+_m2 = _bracket | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n2 = _rail | add(_mk)
+q2 = _m2 | add(_mk) | intersect(_n2)
+_m3 = _bracket | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n3 = _servo | add(_mk)
+q3 = _m3 | add(_mk) | intersect(_n3)
+_m4 = _bracket | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n4 = _brg | add(_mk)
+q4 = _m4 | add(_mk) | intersect(_n4)
+_m5 = _motor | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n5 = _housing | add(_mk)
+q5 = _m5 | add(_mk) | intersect(_n5)
+_m6 = _motor | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n6 = _tower | add(_mk)
+q6 = _m6 | add(_mk) | intersect(_n6)
+_m7 = _motor | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n7 = _rail | add(_mk)
+q7 = _m7 | add(_mk) | intersect(_n7)
+_m8 = _motor | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n8 = _servo | add(_mk)
+q8 = _m8 | add(_mk) | intersect(_n8)
+_m9 = _motor | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n9 = _brg | add(_mk)
+q9 = _m9 | add(_mk) | intersect(_n9)
+_m10 = _tyre | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n10 = _housing | add(_mk)
+q10 = _m10 | add(_mk) | intersect(_n10)
+_m11 = _tyre | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n11 = _tower | add(_mk)
+q11 = _m11 | add(_mk) | intersect(_n11)
+_m12 = _tyre | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n12 = _rail | add(_mk)
+q12 = _m12 | add(_mk) | intersect(_n12)
+_m13 = _tyre | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n13 = _servo | add(_mk)
+q13 = _m13 | add(_mk) | intersect(_n13)
+_m14 = _tyre | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n14 = _brg | add(_mk)
+q14 = _m14 | add(_mk) | intersect(_n14)
+_m15 = _flange | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n15 = _housing | add(_mk)
+q15 = _m15 | add(_mk) | intersect(_n15)
+_m16 = _flange | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n16 = _tower | add(_mk)
+q16 = _m16 | add(_mk) | intersect(_n16)
+_m17 = _flange | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n17 = _rail | add(_mk)
+q17 = _m17 | add(_mk) | intersect(_n17)
+_m18 = _flange | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n18 = _servo | add(_mk)
+q18 = _m18 | add(_mk) | intersect(_n18)
+_m19 = _flange | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n19 = _brg | add(_mk)
+q19 = _m19 | add(_mk) | intersect(_n19)
+_m20 = _adapter | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n20 = _housing | add(_mk)
+q20 = _m20 | add(_mk) | intersect(_n20)
+_m21 = _adapter | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n21 = _tower | add(_mk)
+q21 = _m21 | add(_mk) | intersect(_n21)
+_m22 = _adapter | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n22 = _rail | add(_mk)
+q22 = _m22 | add(_mk) | intersect(_n22)
+_m23 = _adapter | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n23 = _servo | add(_mk)
+q23 = _m23 | add(_mk) | intersect(_n23)
+_m24 = _adapter | move(0, 65, 0) | rot(0, 0, -60) | move(0, -65, 0)
+_n24 = _brg | add(_mk)
+q24 = _m24 | add(_mk) | intersect(_n24)

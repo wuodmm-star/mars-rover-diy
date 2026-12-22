@@ -15,4 +15,22 @@ for n,L,q,hy,hz in v.TUBES:
             p=L/2+o;x=140+p*K;d.ellipse((x-7,y+23,x+7,y+37),outline=c,width=3);d.line((x,y+60,x,y+70),fill=c,width=2);d.text((x,y+72),f'{p:g}',font=f(22),fill=c,anchor='ma')
         y+=125
     y+=25
-im.crop((0,0,W,y)).save('图/方管打孔图.png');print('ok',y)
+im.crop((0,0,W,y)).save('图/方管打孔图_悬挂.png')
+im=Image.new('RGB',(1250,3600),'white');d=ImageDraw.Draw(im);y=30
+d.text((60,y),'车身方管打孔图   20×20×1 铝方管   从左端量',font=f(30),fill='black');y+=50
+d.text((60,y),'细圈 = 4.5 毫米，打穿两面    粗红圈 = 朝外那面扩到 9 毫米，螺丝头从这里沉进去，里面那面仍是 4.5',font=f(20),fill=(90,90,90));y+=32
+d.text((60,y),'左端 = 车尾 / 立柱下端 / 横梁右侧',font=f(20),fill=(90,90,90));y+=60
+F={'x':'前后方向','y':'左右方向','z':'上下方向'}
+for n,L,q,H in v.BT:
+    d.text((60,y),f'{n}   长 {L} 毫米   切 {q} 根'+('' if H else '   不打孔'),font=f(26),fill='black');y+=44
+    for t in 'xyz':
+        hs=sorted({(h[1],bool(h[2]),*h[3:]) for h in H if h[0]==t})
+        if not hs: continue
+        d.text((60,y+14),F[t],font=f(17),fill=(20,90,200));d.rectangle((140,y,140+L*K,y+60),outline='black',width=3)
+        for i,h in enumerate(hs):
+            p=L/2+h[0];x=140+p*K;c=(210,40,40) if h[1] else (20,90,200);r=13 if h[1] else 7;yc=y+30-(h[2]*K if len(h)>2 else 0)
+            d.ellipse((x-r,yc-r,x+r,yc+r),outline=c,width=5 if h[1] else 3);dy=0 if i%2==0 else 24;d.line((x,y+60,x,y+70+dy),fill=c,width=2);d.text((x,y+70+dy),f'{p:g}',font=f(20),fill=c,anchor='ma')
+        if t=='x' and n=='平衡杆': d.text((150+L*K,y+18),'孔离下边 6',font=f(18),fill=(20,90,200))
+        y+=135
+    y+=15
+im.crop((0,0,1250,y)).save('图/方管打孔图_车身.png');print('ok',y)
