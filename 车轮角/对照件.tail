@@ -1,0 +1,9 @@
+# 只用于装配图和碰撞检查，不打印
+_motor = cyl(18, GL, axis=y, at=(0, MF - GL / 2, 0)) | add(cyl(MD / 2, 57, axis=y, at=(0, MF - GL - 28.5, 0))) | add(cyl(16, 12, axis=y, at=(0, MF - GL - 63, 0))) | add(cyl(11, 2, axis=y, at=(0, MF + 1, 0))) | add(cyl(4, 22, axis=y, at=(0, MF + 11, 0)))
+_shaft = cyl(6, 110, at=(0, SY, 0), z0=27)
+_brg = cyl(12, 6, at=(0, SY, 0), z0=BZ0) | add(cyl(12, 6, at=(0, SY, 0), z0=BZ1 - 6)) | cut(cyl(6, 80, at=(0, SY, 0), z0=60))
+_servo = box(40, 20, 40.5, at=(10, SY, CASE + 20.25)) | add(box(54, 20, 2.5, at=(10, SY, PL + 1.25)))
+_horn = cyl(10, 6, at=(0, SY, 0), z0=141.2)
+_flange = cyl(16, 3, axis=y, at=(0, SEAT - 7.5, 0)) | add(cyl(8, 12, axis=y, at=(0, SEAT - 15, 0))) | cut(cyl(4.05, 30, axis=y, at=(0, -15, 0)))
+_rail = box(500, 20, 20, at=(0, EY, EZ))
+_tyre = cyl(WD / 2, WW, axis=y, segs=64, at=(0, 0, 0)) | bevel(outer_rim, 8, segs=3) | cut(cyl(RIM / 2, WW / 2 + 1, axis=y, segs=64, at=(0, -WW / 4 - 0.5, 0))) | cut(cyl(RIM / 2, 40, axis=y, segs=64, at=(0, 36, 0))) | cut(cyl(9.9, 60, axis=y, segs=48, at=(0, 0, 0)))
