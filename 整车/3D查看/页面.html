@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>火星车现在的样子</title>
-<meta name="claude:search" content="沙地六轮火星车的可旋转 3D 模型。可以拖动旋转、缩放，拆掉外壳看里面，让车过坑、转弯，也能手动调摆臂和车轮角度。沙色背景，零件带中文名称。">
+<meta name="claude:search" content="沙地六轮火星车的可旋转 3D 模型。可以拖动旋转、缩放，拆掉外壳看里面，回放翻台阶、过碎石和走沙地的物理模拟，也能手动调摆臂和车轮角度。沙色背景，零件带中文名称。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e3b27a,#3a2416);--ink:light-dark(#2a1608,#ffe9d0);--card:light-dark(#fff6ea,#24150c);--hot:light-dark(#a3340c,#ff9a5c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,11 +28,11 @@ small{font-size:14px}
 <div id="stage"><header><h1>火星车现在的样子</h1><p id="msg">正在加载模型…</p></header></div>
 <div id="panel"><div id="in">
 <div><div class="row">
-<button id="shell" aria-pressed="true">外壳</button><button id="names" aria-pressed="true">零件名字</button><button id="bump" aria-pressed="false">演示过坑</button><button id="turn" aria-pressed="false">演示转弯</button><button id="reset">恢复原样</button></div></div>
+<button id="shell" aria-pressed="true">外壳</button><button id="names" aria-pressed="true">零件名字</button><button id="bump" aria-pressed="false">演示摆臂</button><button id="turn" aria-pressed="false">演示转弯</button><button id="reset">恢复原样</button></div><p style="margin:16px 0 8px"><b>物理模拟回放</b></p><div class="row"><button id="sim0" aria-pressed="false">翻 15 厘米台阶</button><button id="sim1" aria-pressed="false">过碎石坑洼</button><button id="sim2" aria-pressed="false">走起伏沙地</button></div></div>
 <div><label for="roc">左右摆臂 <b id="rocv"></b></label><input type="range" id="roc" min="-20" max="20" step="0.5" value="0">
-<label for="bog">左侧前中轮的梁 <b id="bogv"></b></label><input type="range" id="bog" min="-19.5" max="19.5" step="0.5" value="0">
+<label for="bog">左侧前中轮的梁 <b id="bogv"></b></label><input type="range" id="bog" min="-29" max="29" step="0.5" value="0">
 <label for="st">车轮转向 <b id="stv"></b></label><input type="range" id="st" min="-45" max="45" step="1" value="0"></div>
-<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 14.9 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>车身不动，只看各处怎么摆</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
+<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 14.5 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>摆臂和转弯只看动作；下面三段按真实尺寸和估算重量算出来，沙子不算下陷</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*DATA*/</script>
@@ -56,9 +56,9 @@ const rm=new T.MeshStandardMaterial({color:COL.steel}),rods=[1,-1].map(()=>{cons
 const ARM=K.EYE-K.PZ,LINK=K.PX-K.DX,eye=a=>[K.PX+ARM*Math.sin(a*D),K.PZ+ARM*Math.cos(a*D)];
 const F=(a,s,y)=>{const e=eye(a);return Math.hypot(K.DX-s*K.LY*Math.sin(y*D)-e[0],s*K.LY*Math.cos(y*D)-s*K.LY,K.EYE-e[1])-LINK};
 const sol=(g,l,h)=>{const a=g(l)>0;for(let i=0;i<45;i++){const m=(l+h)/2;if(g(m)>0==a)l=m;else h=m}return l};
-const st={roc:0,bog:0,bogR:0,st:0};
+const st={roc:0,bog:0,bogR:0,st:0};let sw=null;
 function pose(){const y=sol(y=>F(st.roc,1,y),-35,35),ar=sol(a=>F(a,-1,y),-45,45);bar.a.rotation.z=y*D;
- [st.roc,ar].forEach((a,i)=>{const q=side[i],s=i?-1:1;q.r.a.rotation.y=a*D;q.b.a.rotation.y=(i?st.bogR:st.bog)*D;q.fs.a.rotation.z=s*st.st*D;q.rs.a.rotation.z=-s*st.st*D;
+ [st.roc,ar].forEach((a,i)=>{const q=side[i],s=i?-1:1;q.r.a.rotation.y=a*D;q.b.a.rotation.y=(i?st.bogR:st.bog)*D;q.fs.a.rotation.z=sw?s*sw[i]:s*st.st*D;q.rs.a.rotation.z=sw?s*sw[2+i]:-s*st.st*D;
   const A=new T.Vector3(K.DX-s*K.LY*Math.sin(y*D),s*K.LY*Math.cos(y*D),K.EYE),e=eye(a),B=new T.Vector3(e[0],s*K.LY,e[1]),d=B.clone().sub(A),o=rods[i];o.r.scale.y=d.length()-16;o.r.position.copy(A).add(B).multiplyScalar(.5);o.r.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.a.position.copy(A);o.a.rotation.x=Math.PI/2;o.b.position.copy(B);o.b.rotation.x=0});
  for(const k of['roc','bog','st']){$(k).value=st[k];$(k+'v').textContent=Math.round(st[k])+'°'}dirty=true}
 const TAGS=[['双目相机',160,60,505],['平衡杆',-110,-60,428],['主转轴',-10,160,335,0,side[0].r.b],['转向舵机',260,171,400,0,side[0].b.b],['电机',0,120,105,0,side[0].b.b],['轮子 直径 17 厘米',-300,236,172,0,side[0].rs.b],['电脑',75,0,345,1],['电池',94,-60,248,1],['电机驱动板',-60,-40,272,1]].map(t=>{const e=document.createElement('div');e.className='tag';e.textContent=t[0];stage.append(e);return{e,p:new T.Vector3(t[1],t[2],t[3]),inn:t[4],o:t[5]}});
@@ -68,16 +68,25 @@ const pts=new Map();let pd=0;stage.addEventListener('pointerdown',e=>{pts.set(e.
 stage.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==1){az-=(e.clientX-p[0])*.008;el=Math.max(-.1,Math.min(1.5,el+(e.clientY-p[1])*.008))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(pd/n);pd=n}dirty=true});
 for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{pts.delete(e.pointerId);pd=0});
 const zoom=k=>{dist=Math.max(500,Math.min(3500,dist*k));dirty=true};stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+const sand=new T.MeshStandardMaterial({color:0xc98f52,flatShading:true,roughness:1}),rock=new T.MeshStandardMaterial({color:0x9c7a58,flatShading:true,roughness:1});
+const lands=SIM.map(m=>{const G=new T.Group();G.visible=false;S.add(G);
+ for(const b of m.box){const o=new T.Mesh(new T.BoxGeometry(Math.min(b[3],2.2)*1000,Math.min(b[4],1.6)*1000,b[5]*1000),rock);o.position.set((b[0]-(b[3]>2.2?(b[3]-2.2)/2:0))*1000,b[1]*1000,b[2]*1000);o.castShadow=o.receiveShadow=true;G.add(o)}
+ if(m.hill){const h=m.hill,X=h.z.length,Y=h.z[0].length,v=[],ix=[];h.z.forEach((q,i)=>q.forEach((z,j)=>v.push((h.x0+i*h.d)*1000,(h.y0+j*h.d)*1000,z)));for(let i=0;i<X-1;i++)for(let j=0;j<Y-1;j++){const a=i*Y+j;ix.push(a,a+Y,a+1,a+1,a+Y,a+Y+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,sand);o.receiveShadow=o.castShadow=true;G.add(o)}return G});
+const qa=new T.Quaternion(),qb=new T.Quaternion(),vb=new T.Vector3();
+function play(n,s){const l=SIM[n].log,E=l.length+20;let f=(s*20)%E,i=Math.min(Math.floor(f),l.length-1),j=Math.min(i+1,l.length-1),k=i==j?0:f-i,a=l[i],b=l[j],m=q=>a[q]+(b[q]-a[q])*k;
+ car.position.set(m(0)*1000,m(1)*1000,m(2)*1000);qa.set(a[3],a[4],a[5],a[6]);qb.set(b[3],b[4],b[5],b[6]);car.quaternion.copy(qa).slerp(qb,k);
+ st.roc=m(7)/D;st.bog=m(9)/D;st.bogR=m(10)/D;sw=[m(11),m(12),m(13),m(14)];st.st=0;ctr.set(car.position.x-15,0,190+car.position.z*.6);L.position.set(car.position.x+500,700,1100);L.target.position.set(car.position.x,0,0);L.target.updateMatrixWorld();pose()}
 let demo='',t0=0;const press=(b,v)=>$(b).setAttribute('aria-pressed',v);
-const stop=()=>{demo='';press('bump',false);press('turn',false)};
+const stop=()=>{demo='';sw=null;for(const b of['bump','turn','sim0','sim1','sim2'])press(b,false);lands.forEach(g=>g.visible=false);gr.visible=true;car.position.set(0,0,0);car.quaternion.set(0,0,0,1);ctr.set(-15,0,225);L.position.set(500,700,1100);L.target.position.set(0,0,0);L.target.updateMatrixWorld();dirty=true};
+SIM.forEach((m,n)=>{$('sim'+n).onclick=()=>{const on=demo!='sim'+n;stop();if(on){demo='sim'+n;press(demo,true);lands[n].visible=true;gr.visible=!m.hill;t0=performance.now();dist=Math.max(dist,2100);names=false;press('names',false)}else pose()}});
 for(const d of['bump','turn'])$(d).onclick=()=>{const on=demo!=d;stop();if(on){demo=d;press(d,true);t0=performance.now();Object.assign(st,{roc:0,bog:0,bogR:0,st:0})}};
 $('shell').onclick=()=>{pan.visible=!pan.visible;press('shell',pan.visible);dirty=true};
 $('names').onclick=()=>{names=!names;press('names',names);dirty=true};
 $('reset').onclick=()=>{stop();Object.assign(st,{roc:0,bog:0,bogR:0,st:0});az=.75;el=.42;dist=1650;pose()};
 for(const k of['roc','bog','st'])$(k).oninput=e=>{stop();st[k]=+e.target.value;pose()};
-function frame(t){if(demo){const s=(t-t0)/1000;if(demo=='bump'){st.roc=12*Math.sin(s*1.1);st.bog=16*Math.sin(s*1.7);st.bogR=-14*Math.sin(s*1.4)}else st.st=40*Math.sin(s*1.2);pose()}
+function frame(t){if(demo){const s=Math.max(0,(t-t0)/1000);if(demo[0]=='s'){play(+demo[3],s)}else{if(demo=='bump'){st.roc=12*Math.sin(s*1.1);st.bog=16*Math.sin(s*1.7);st.bogR=-14*Math.sin(s*1.4)}else st.st=40*Math.sin(s*1.2);pose()}}
  if(dirty){dirty=false;const k=dist*Math.max(1,1.25/C.aspect);C.position.set(ctr.x+k*Math.cos(el)*Math.cos(az),ctr.y+k*Math.cos(el)*Math.sin(az),ctr.z+k*Math.sin(el));C.lookAt(ctr);R.render(S,C);
-  for(const g of TAGS){const q=g.p.clone();if(g.o)g.o.localToWorld(q);q.project(C);const on=names&&(!g.inn||!pan.visible);g.e.style.display=on?'':'none';g.e.style.left=Math.max(50,Math.min(W-60,(q.x+1)/2*W))+'px';g.e.style.top=(1-q.y)/2*H-14+'px'}}
+  for(const g of TAGS){const q=g.p.clone();if(g.o)g.o.localToWorld(q);else car.localToWorld(q);q.project(C);const on=names&&(!g.inn||!pan.visible);g.e.style.display=on?'':'none';g.e.style.left=Math.max(50,Math.min(W-60,(q.x+1)/2*W))+'px';g.e.style.top=(1-q.y)/2*H-14+'px'}}
  requestAnimationFrame(frame)}
 pose();$('msg').textContent='拖动旋转，滚轮或双指缩放';requestAnimationFrame(frame);
 }</script></body></html>
