@@ -26,3 +26,8 @@ save('顶板后_切1片',R(0,0,c-1,W),[(x,y,4.5) for x in(e+15,100,180) for y in
 cx=v.CAMX-x0
 n=[(c+1,0),(v.BL,0),(v.BL,W/2-46),(cx-11,W/2-46),(cx-11,W/2+46),(v.BL,W/2+46),(v.BL,W),(c+1,W)]
 save('顶板前盖_切1片',n,[(x,y,4.5) for x in(c+25,300) for y in(e,W-e)])
+
+# 后架铝板（3 毫米铝，不是 PC 板）
+hx=lambda x,z:(x-v.RX+65,z-v.ZB+10,4.5);hh=v.ZT-v.ZB+20
+save('后架内侧板_铝3毫米_切2片',R(0,0,130,hh),[hx(*q) for q in v.RIN_H],[R(26,24,104,hh-24)])
+save('后架外侧条_铝3毫米_切4片',R(0,0,26,hh),[(10,z-v.ZB+10,4.5) for z in(v.ZB,v.ZT,v.PZC+23,v.PZC-23)])
