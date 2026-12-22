@@ -10,7 +10,7 @@ for k in g:
         w=k
         if n in('nuc','batt','board','brain','pi','rc1','rc2','rc3'): m={'nuc':'black','batt':'red'}.get(n,'pcb' if n[:2]!='rc' and n!='pi' else 'red')
         if n.startswith('pan'): w='pan'
-        elif n[:2] in('f_','r_') and n[2:] in STEER: w='steer_'+n[0]
+        elif n[:2] in('f_','r_') and (n[2:] in STEER or n[2:5]=='leg'): w='steer_'+n[0]
         B.setdefault((w,m),[]).append(e)
 for n,e,m in v.linkage(0):
     if n.startswith('bar') or n=='dtop': B.setdefault(('bar',m),[]).append(e)

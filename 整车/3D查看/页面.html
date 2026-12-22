@@ -32,7 +32,7 @@ small{font-size:14px}
 <div><label for="roc">左右摆臂 <b id="rocv"></b></label><input type="range" id="roc" min="-20" max="20" step="0.5" value="0">
 <label for="bog">左侧前中轮的梁 <b id="bogv"></b></label><input type="range" id="bog" min="-19.5" max="19.5" step="0.5" value="0">
 <label for="st">车轮转向 <b id="stv"></b></label><input type="range" id="st" min="-45" max="45" step="1" value="0"></div>
-<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 15.2 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>车身不动，只看各处怎么摆</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
+<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 14.9 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>车身不动，只看各处怎么摆</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*DATA*/</script>
@@ -61,8 +61,8 @@ function pose(){const y=sol(y=>F(st.roc,1,y),-35,35),ar=sol(a=>F(a,-1,y),-45,45)
  [st.roc,ar].forEach((a,i)=>{const q=side[i],s=i?-1:1;q.r.a.rotation.y=a*D;q.b.a.rotation.y=(i?st.bogR:st.bog)*D;q.fs.a.rotation.z=s*st.st*D;q.rs.a.rotation.z=-s*st.st*D;
   const A=new T.Vector3(K.DX-s*K.LY*Math.sin(y*D),s*K.LY*Math.cos(y*D),K.EYE),e=eye(a),B=new T.Vector3(e[0],s*K.LY,e[1]),d=B.clone().sub(A),o=rods[i];o.r.scale.y=d.length()-16;o.r.position.copy(A).add(B).multiplyScalar(.5);o.r.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.a.position.copy(A);o.a.rotation.x=Math.PI/2;o.b.position.copy(B);o.b.rotation.x=0});
  for(const k of['roc','bog','st']){$(k).value=st[k];$(k+'v').textContent=Math.round(st[k])+'°'}dirty=true}
-const TAGS=[['双目相机',145,60,425],['平衡杆',-110,-60,428],['主转轴',-10,165,313,0,side[0].r.b],['转向舵机',260,171,275,0,side[0].b.b],['电机',0,120,105,0,side[0].b.b],['轮子 直径 17 厘米',-300,236,172,0,side[0].rs.b],['电脑',75,0,345,1],['电池',94,-60,248,1],['电机驱动板',-60,-40,272,1]].map(t=>{const e=document.createElement('div');e.className='tag';e.textContent=t[0];stage.append(e);return{e,p:new T.Vector3(t[1],t[2],t[3]),inn:t[4],o:t[5]}});
-let az=.75,el=.42,dist=1650,dirty=true,names=true,W=1,H=1;const ctr=new T.Vector3(-15,0,190);
+const TAGS=[['双目相机',160,60,505],['平衡杆',-110,-60,428],['主转轴',-10,160,335,0,side[0].r.b],['转向舵机',260,171,400,0,side[0].b.b],['电机',0,120,105,0,side[0].b.b],['轮子 直径 17 厘米',-300,236,172,0,side[0].rs.b],['电脑',75,0,345,1],['电池',94,-60,248,1],['电机驱动板',-60,-40,272,1]].map(t=>{const e=document.createElement('div');e.className='tag';e.textContent=t[0];stage.append(e);return{e,p:new T.Vector3(t[1],t[2],t[3]),inn:t[4],o:t[5]}});
+let az=.75,el=.42,dist=1650,dirty=true,names=true,W=1,H=1;const ctr=new T.Vector3(-15,0,225);
 const fit=()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=true};const ro=new ResizeObserver(fit);ro.observe(stage);
 const pts=new Map();let pd=0;stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId);pd=0});
 stage.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==1){az-=(e.clientX-p[0])*.008;el=Math.max(-.1,Math.min(1.5,el+(e.clientY-p[1])*.008))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(pd/n);pd=n}dirty=true});

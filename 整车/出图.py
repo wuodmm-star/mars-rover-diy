@@ -24,11 +24,12 @@ if __name__=='__main__':
         for r in e.map(lambda j:o.ev('r_'+j[0],j[2],'--scene','--render',f'图/{j[0]}.png','--view',j[1],'--size','1200')[:160],J): print(r.split('\n')[0])
     # 重量
     import json
-    t=o.ev('w','\n'.join([open('../车轮角/零件.sculta',encoding='utf8').read()]+[f"_{k} = {x}" for k,x in v.PR.items()]+[f"w_{k} = _{k}" for k in ['bracket','housing','tower','coupler']+list(v.PR)]))
+    t=o.ev('w','\n'.join([open('../车轮角/零件.sculta',encoding='utf8').read()]+[f"_{k} = {x}" for k,x in v.PR.items()]+[f"w_{k} = _{k}" for k in ['bracket','legtop','housing','tower','coupler']+list(v.PR)]))
     vol={m[1]:float(m[2]) for m in re.finditer(r'- w_(\w+): .*?vol=([\d.]+)',t)}
-    q=dict(bracket=4,housing=4,tower=4,coupler=4,mid=2,bblock=2,fork_out=2,fork_in=2,pclamp=2,bearing=2,dbase=1,dtop=1,cam=1,batt_tray=1,pc_plate=1,post_long=4,post_short=2,cap=6,plug_a=14,plug_d=4,j_k=8,j_t=16,j_m=4,j_e4=16,j_e0=18,j_s=12,j_s4=2)
+    q=dict(bracket=4,legtop=4,housing=4,tower=4,coupler=4,mid=2,bblock=2,fork_out=2,fork_in=2,pclamp=2,bearing=2,dbase=1,dtop=1,cam=1,batt_tray=1,pc_plate=1,post_long=4,post_short=2,cap=6,plug_a=6,plug_d=4,plug_r=2,plug_f=2,plug_l=8,espacer=2,j_k=8,j_t=16,j_m=4,j_e4=16,j_e0=18,j_s=12,j_s4=2)
     pr=sum(vol[k]*q[k] for k in q)*1.27e-6*.75
     L=sum(t[1]*t[2] for t in v.BT)/1000
-    W={'打印件':pr,'车身方管':L*76*2.7e-3,'方管':sum(t[1]*t[2]-4.4*0 for t in v.TUBES)/1000*.30,'后架铝板':.25,'轮子':6*.5+.3,'电机':6*.43,'舵机':4*.06,'电脑':.7,'电池':.55,'面板PC':(2*.33*.155+2*.23*.155+2*.33*.224)*3*1.2,'电路板线材螺丝轴承':1.6,'相机等':.3}
+    A=lambda q:abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(q,q[1:]+q[:1])))/2-716;AL=4*(A(v.eline(80))+A(v.eline(51)))*3*2.7e-6
+    W={'打印件':pr,'车身方管':L*76*2.7e-3,'方管':sum(t[1]*t[2]-4.4*0 for t in v.TUBES)/1000*.30,'折角铝板':AL,'轮子':6*.5+.3,'电机':6*.43,'舵机':4*.06,'电脑':.7,'电池':.55,'面板PC':(2*.33*.155+2*.23*.155+2*.33*.224)*3*1.2,'电路板线材螺丝轴承':1.6,'相机等':.3}
     print({k:round(x,2) for k,x in W.items()},'合计',round(sum(W.values()),1),'公斤')
-    print('车身管',[t[:3] for t in v.BT],round(L,2),'米；接头',round(sum(vol[k]*q[k] for k in q if k[:2]=='j_')*1.27e-6*.75,2),'公斤');print('方管',[t[:3] for t in v.TUBES],sum(t[1]*t[2] for t in v.TUBES)/1000,'米；撑块',round((vol['plug_a']*14+vol['plug_d']*4)*1.27e-6*.75,2),'公斤')
+    print('车身管',[t[:3] for t in v.BT],round(L,2),'米；接头',round(sum(vol[k]*q[k] for k in q if k[:2]=='j_')*1.27e-6*.75,2),'公斤');print('方管',[t[:3] for t in v.TUBES],sum(t[1]*t[2] for t in v.TUBES)/1000,'米；撑块',round(sum(vol[k]*q[k] for k in q if k[:4]=='plug')*1.27e-6*.75,2),'公斤')

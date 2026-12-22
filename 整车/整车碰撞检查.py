@@ -15,7 +15,9 @@ def pose(bog,roc,steer):
                 if k=='bogie': x+=rot(v.BX,v.BZ,b)
                 if k!='body': x+=rot(v.PX,v.PZ,r)
                 if side: x+=" | scale(1, -1, 1)"
-                out.append((k+('右' if side and k!='body' else ''),n,x))
+                if st and n[:2] in('f_','r_') and (n[2:] in v.STEER+['cap'] or n[2:5]=='leg'): k2=k+'轮'+n[0]
+                else: k2=k
+                out.append((k2+('右' if side and k!='body' else ''),n,x))
     out+=[('平衡杆' if n.startswith('bar') or n=='dtop' else 'rod'+n[2 if n[0]=='e' else 3:],n,x) for n,x,_ in v.linkage(roc)]
     return out
 def job(a):
@@ -36,5 +38,5 @@ def job(a):
 L=[(0,0,0),(18,0,0),(-18,0,0),(19.5,0,0),(-19.5,0,0),(22,0,0),(-22,0,0),(0,6,0),(0,-6,0),(0,12,0),(0,-12,0),(0,16,0),(0,-16,0),(0,20,0),(18,12,0),(-18,-12,0),(18,-12,45),(-18,12,-45),(0,0,90),(0,0,-90),(0,12,90),(0,-12,-90)]
 if __name__=='__main__':
     print('联动角',[(a,*[round(x,1) for x in v.diff(a)]) for a in(6,12,16,20)])
-    with cf.ThreadPoolExecutor(8) as e:
+    with cf.ThreadPoolExecutor(6) as e:
         for p,a,n,r in e.map(job,[('静止' if not i else f'c{i}',p) for i,p in enumerate(L)]): print('前中梁%g° 左摇臂%g° 转向%g°'%p,a,'件',n,'对',r or '不碰')
