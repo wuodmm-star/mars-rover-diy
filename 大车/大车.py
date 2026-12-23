@@ -57,19 +57,18 @@ ARMIH=ARMH+[(0,EYE-PZ,10.2)]
 SAD=[(-50,-JO-36),(50,-JO-36),(48,-54),(30,0),(16,26),(-16,26),(-30,0),(-48,-54)];SADH=[(35,22.5-JO,11),(-35,-22.5-JO,11)]+[(0,0,30.2)]
 # 转向头：竖着一段 4590，外侧板上装两个 UCP206；坐标原点=梁中心高、转向轴
 ZU,ZL=-110,-210                       # 两个轴承
-UX0,UX1,UM,UZ0,UZ1,UT,UD=-154,100,-100,-233,76,8,142;UY=22.5+UT      # U 形板：后、前、下半截的后边、底、顶、板厚、开口面离梁中心
+UX0,UX1,UM,UZ0,UZ1,UT=-140,100,-100,-233,76,8;UY=22.5+UT      # U 形板：后、前、下半截的后边、底、顶、板厚
 ZM=4;M6=[(0,25.4),(22,-12.7),(-22,-12.7)]
-WEB=[(UX1,UZ0),(UX1,UZ1),(UX0,UZ1),(UX0,-4),(UM,-4),(UM,UZ0)]
+FLF=[(60,UZ0),(108,-60),(108,50),(88,UZ1)];FLB=[(60,UZ0),(108,-60),(108,-10)]      # 前、后折边的外沿（离梁中心、高）：下窄上宽
+WEB=[(UX1,UZ0),(UX1,UZ1),(UX0+28,UZ1),(UX0,48),(UX0,-4),(UM,-4),(UM,UZ0)]
 B12=[(x,z) for z in(ZU,ZL) for x in(60.5,-60.5)]
 FBH=[(-40,25),(-118,11),(-70,-5)];RBH=[(66,22.5),(-60,-22.5)]      # 前面斜梁用三个孔、后梁用两个；四个头是同一块板，五个孔都切
 BWR=lambda x:13 if x==-70 else 18      # 螺丝头下面的大垫片半径
 UPH=[(x,z,13) for x,z in B12]+[(x,z,11) for x,z in FBH+RBH]
 def upl():      # 一整块 8 毫米铝板：背面贴着梁，两边往外折成 U 形，中间掰出一块小台子放电机
     w=cut(plate(WEB,UPH,22.5,UY),box(-35,35,15,40,-80,12))
-    return add(w,box(UX1-UT,UX1,UY-.5,UD,UZ0,UZ1),box(UM,UM+UT,UY-.5,UD,UZ0,-10),box(UX0,UX0+UT,UY-.5,UD,-4,UZ1),cut(box(-33,33,UY-.5,O+38,ZM-UT,ZM),cyl(13,20,'z',0,O,ZM,32),*[cyl(3.3,20,'z',x,O+y,ZM,20) for x,y in M6]))
-def lidp():      # 盖子：2 毫米铝板，顶上折过去挡雨，再折个小边钩在 U 形板背面
-    f=cut(xzp(WEB,UD,UD+2),*[box(x-7,x+7,UD-5,UD+7,UZ0-5,ZL) for x in(60.5,-60.5)],*[cyl(7,14,'y',x,UD+1,ZL,24) for x in(60.5,-60.5)])
-    return add(f,box(UX0,UX1,20.5,UD+2,UZ1,UZ1+2),box(UX0,UX1,20.5,22.5,UZ1-12,UZ1+1))
+    fl=lambda L,x0,x1:f"({xzp([(UY-.5,L[0][1]),*L,(UY-.5,L[-1][1])],-x1,-x0)} | rot(0, 0, 90))"
+    return add(w,fl(FLF,UX1-UT,UX1),fl(FLB,UM,UM+UT),cut(box(-33,33,UY-.5,O+38,ZM-UT,ZM),cyl(13,20,'z',0,O,ZM,32),*[cyl(3.3,20,'z',x,O+y,ZM,20) for x,y in M6]))
 def ucfl(P_,h,rr): a,c=P_;return add(f"({xyp([(-a,-14),(-c,-c),(c,-c),(a,-14),(a,14),(c,c),(-c,c),(-a,14)],0,14)})",cyl(rr,h,'z',0,0,h/2,48))
 def ucp(z): return add(box(-82.5,82.5,UY,UY+15.5,z-22,z+22),cyl(41,38,'z',0,O,z,48),box(-34,34,UY,O,z-19,z+19))       # UCP206
 SKX=-42                                 # 轴座 SK30 的安装面；腿在它后面
