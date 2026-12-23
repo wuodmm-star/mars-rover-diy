@@ -96,7 +96,7 @@ $('shell').onclick=()=>{pan.visible=!pan.visible;press('shell',pan.visible);dirt
 $('man').onclick=()=>{man.visible=!man.visible;press('man',man.visible);home();dirty=true};
 $('names').onclick=()=>{names=!names;press('names',names);dirty=true};
 $('reset').onclick=()=>{stop();Object.assign(st,{roc:0,bog:0,bogR:0,st:0});az=.75;el=.42;home();pose()};
-for(const k of['roc','bog','st'])$(k).oninput=e=>{stop();st[k]=+e.target.value;pose()};
+for(const k of['roc','bog','st'])$(k).oninput=e=>{stop();st[k]=+e.target.value;if(Math.abs(st.bog)>8){if(k=='st'&&Math.abs(st.st)>30)st.st=Math.sign(st.st)*30;else if(k=='bog'&&Math.abs(st.st)>30)st.st=Math.sign(st.st)*30}pose()};     // 梁摆得多时轮子最多打 30 度，不然会蹭到中轮
 function frame(t){if(demo){const s=Math.max(0,(t-t0)/1000);if(demo[0]=='s'){play(+demo[3],s)}else{if(demo=='bump'){st.roc=12*Math.sin(s*1.1);st.bog=16*Math.sin(s*1.7);st.bogR=-14*Math.sin(s*1.4)}else st.st=40*Math.sin(s*1.2);pose()}}
  if(dirty){dirty=false;const k=dist*Math.max(1,1.25/C.aspect);C.position.set(ctr.x+k*Math.cos(el)*Math.cos(az),ctr.y+k*Math.cos(el)*Math.sin(az),ctr.z+k*Math.sin(el));C.lookAt(ctr);R.render(S,C);
   for(const g of TAGS){const q=g.p.clone();if(g.o)g.o.localToWorld(q);else car.localToWorld(q);q.project(C);const on=names&&(!g.inn||!pan.visible)&&(man.visible||g.p.z<1000);g.e.style.display=on?'':'none';g.e.style.left=Math.max(50,Math.min(W-60,(q.x+1)/2*W))+'px';g.e.style.top=(1-q.y)/2*H-14+'px'}}
