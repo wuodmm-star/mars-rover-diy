@@ -12,14 +12,14 @@ def report(F,name):
     M=lambda at,w:np.cross(w-np.array(at,float),F)
     q=lambda a:v.PX-a
     J=(v.BX+v.JO*v.R2,v.YR,v.BZ-v.JO*v.R2);u=(v.R2,0,v.R2)
-    rows=[('立柱方管（下端螺丝处）',tube(M((v.XF,v.YS,v.WR+47),f),(0,0,1)),'6061 240 / 6063 110'),
+    m=M((v.XF,v.YW+v.MY,v.WR+45),f);rows=[('打印的腿（电机那段，只算两侧壁 7.6 和前壁）',abs(m[0])/(2*7.6*38**3/12/19)+abs(m[1])/(2*7.6*38*22.7**2/26.5),'PETG 顺着层约 40，按 15 用'),
      ('斜梁（关节夹座边）',tube(M((J[0]+34*v.R2,v.YR,J[2]+34*v.R2),f),u),'6061 240 / 6063 110'),
      ('后梁（折角板外端螺丝处）',tube(M((q(v.AR[-1]),v.YR,v.PZ),r),(1,0,0)),'6061 240 / 6063 110')]
     m=M((q(v.AR[0]),v.YR,v.PZ),r);hh=2*getattr(v,'EHH',10);W=2*3*(hh**3-4.5**3)/12/(hh/2);rows.append(('折角铝板（内侧螺丝处）',abs(m[1])/W+abs(m[2])/26/(3*hh)*1,'5052 约 190'))
     d=v.AR[-1]-v.AR[0];rows.append(('后梁螺丝孔边挤压',abs(M((q(sum(v.AR)/2),v.YR,v.PZ),r)[1])/d/2/(4*1.5),'6061 约 380 / 6063 约 170'))
     d=v.AF[-1]-v.AF[0];rows.append(('前短梁螺丝孔边挤压',abs(M((v.EX+sum(v.AF)/2,v.YR,v.PZ),f)[1])/d/2/(4*1.5),'6061 约 380 / 6063 约 170'))
     a=np.linalg.norm(np.cross(np.array([0,v.YW-v.YS,0]),F)) if F[2] else np.linalg.norm(F)*200;rows.append(('转向轴 12 毫米',a/(math.pi*12**3/32),'45 钢 约 350'))
-    rows.append(('电机出轴 8 毫米',(85 if F[1] else 35)*np.linalg.norm(F)/(math.pi*8**3/32),'一般 300 以上；轴承另看卖家'))
+    rows.append(('电机出轴 8 毫米',(85 if F[1] else 28.5)*np.linalg.norm(F)/(math.pi*8**3/32),'一般 300 以上；力臂算到新加的小轴承'))
     rows.append(('腿顶座打印件（夹轴处压力）',a/26/(12*19),'PETG 约 40，按 15 用'))
     for n,x,l in rows: print(f'  {n:　<16}{x:7.0f}   允许：{l}')
 if __name__=='__main__':

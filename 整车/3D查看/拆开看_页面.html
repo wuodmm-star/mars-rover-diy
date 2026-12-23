@@ -41,12 +41,11 @@ const KI={
 tyre:['轮子','车轮角','车靠它走。胎面宽，在沙地上不容易陷。','橡胶胎、塑料轮毂',W1+'，约 87.5 元一个','套在轮子转接件上，中间拧一颗 M5 螺丝'],
 adapter:['轮子转接件','车轮角','把轮子和电机轴上的圆盘连起来。','铝，或者不做','先不做：轮子到手后，看能不能把圆盘直接固定到轮毂上','一面贴圆盘，一面插进轮子'],
 flange:['电机轴上的圆盘','车轮角','套在电机轴上，把电机的转动传给轮子。','金属',W1+'，约 5.5 元一个','套上 8 毫米的电机轴，用小螺丝顶紧'],
-motor:['驱动电机','车轮角','让轮子转。每个轮子一个，六个轮子都有力。','12 伏减速电机，带测转速的编码器',W1+'，约 60 元一个，先买 1 个试','从后面塞进支架，前面拧 4 颗小螺丝'],
-cap:['电机防尘罩','车轮角','包住电机，挡沙子。','PETG 塑料',P1,'从电机尾巴套上去，下面留了出线口'],
-bracket:['电机支架','车轮角','抓住电机，上面插腿管。','PETG 塑料',P1,'电机塞进去，腿管插进上面的方口，横穿 2 颗螺丝'],
-leg:['腿管','车轮角','轮子上面那根竖着的腿，把轮子撑低，车身就抬高了。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','两头先塞撑块，再插进上下两个打印件'],
-plug_l:['腿管里的撑块','车轮角','塞在腿管里面。没有它，螺丝一拧紧管子就瘪了。','PETG 塑料',P1,'塞进管口，螺丝从中间的孔穿过'],
-legtop:['腿顶座','车轮角','下面夹腿管，上面夹转向轴，把两样接在一起。','PETG 塑料',P1,'上下各用 2 颗 M4 螺丝夹紧'],
+motor:['驱动电机','车轮角','让轮子转。每个轮子一个。机身竖着藏在腿里，石头碰不到。断电后轮子不会自己转。','5840-555B 直角减速电机，12 伏，40 转/分，带测转速的编码器',W1+'，约 93 元起，要加长轴；先买 1 个试','从腿的后面放进去，前面拧 4 颗 M4 螺丝'],
+mshaft:['电机出轴','车轮角','电机伸出来的轴，直接带动轮子。','8 毫米钢轴，从轴套起长 40.5 毫米','和电机是一体的，买电机时要选加长轴，长了就锯短','穿过腿前面的小轴承，外头装圆盘'],
+mbrg:['出轴小轴承','车轮角','替电机扛住轮子的重量，轴不容易弯。','钢，型号 688，内 8、外 16、厚 5 毫米',W1,'用手压进腿前面的圆孔'],
+lid:['腿的后盖','车轮角','盖住电机，挡沙子。','PETG 塑料',P1,'6 颗 M3 自攻螺丝拧在腿的后面，电线从上面的缺口出来'],
+leg:['腿','车轮角','整条腿一个零件：里面装电机，上头夹住转向轴，跟着轮子一起左右转。','PETG 塑料',P1+'，要躺着打，别竖着打','电机从后面放进去，上头用 2 颗 M4 螺丝夹紧转向轴'],
 shaft:['转向轴','车轮角','轮子左右转弯时，就绕着这根轴转。','12 毫米钢光轴',W1+'，买 1 米长的自己截','从下往上穿过两个轴承，上头磨一小块平面'],
 brg:['转向轴承','车轮角','让转向轴转得顺，还托住车的重量。每个角上下各一个。','钢，型号 6901',W1+'，或去轴承店问','用手压进固定座，上下各一个'],
 housing:['轴承固定座','车轮角','装两个轴承，再把整个车轮角固定到悬挂的方管上。','PETG 塑料',P1+'，左右两边的不一样','靠在方管外侧，横穿 2 颗、竖穿 1 颗螺丝'],
@@ -54,7 +53,7 @@ coupler:['舵机和轴的接头','车轮角','把舵机的转动传给转向轴�
 horn:['舵机圆盘','车轮角','装在舵机的出轴上，带着下面的接头一起转。','铝','一般随舵机配，没有就网上买','卡在舵机齿轴上，下面用小螺丝拧接头'],
 tower:['舵机架','车轮角','把舵机架在转向轴的正上方。','PETG 塑料',P1+'，左右两边的不一样','拧在轴承固定座上面'],
 servo:['转向舵机','车轮角','控制轮子往左还是往右转。四个角各一个，中间两个轮子不转向。','25 公斤力的数字舵机',W1+'，约 91 元一个，先买 1 个试','放进舵机架，用 4 颗小螺丝固定'],
-mid:['中轮支架','悬挂','抓住中间轮子的电机，直接装在斜梁下头。','PETG 塑料',P1,'套住斜梁的下端，横穿 2 颗螺丝'],
+mid:['中轮腿','悬挂','装着中间轮子的电机，顺着斜梁放。中间轮子不用转向，所以直接夹在斜梁上。','PETG 塑料',P1+'，左右两边的不一样','套住斜梁的下端，横穿 2 颗螺丝'],
 beam:['斜梁','悬挂','连着前轮和中轮。遇到坑，它会像跷跷板一样转，让两个轮子都着地。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','中间装在关节上，下头接中轮，上头接前短梁'],
 bblock:['关节轴承座','悬挂','斜梁就靠它转动，里面有两个轴承。','PETG 塑料，里面 2 个 6901 轴承',P1,'套在斜梁上，再夹到两片关节侧板中间'],
 ftube:['前短梁','悬挂','从斜梁往前伸，前轮就装在它的头上。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','后头用前折角板夹住，前头装车轮角'],
@@ -93,10 +92,12 @@ rc:['电机驱动小板','车里的东西','控制电机转多快、往哪边转
 pp:['电路板支柱','车里的东西','把电机板架起来，不碰到底板。','PETG 塑料',P1+'，长的 4 个、短的 2 个','长的用螺丝，后面两个短的用胶粘'],
 pan:['车身面板','面板','挡沙、挡雨，也让车身框更结实。','PC 耐力板：底板 3 毫米，其他 2 毫米','广告店或阳光板店买整张，自己裁','用 M4 短螺丝拧进方管上的铆螺母'],
 rn:['铆螺母','螺丝','方管壁太薄，直接攻不了螺纹，铆上它就能拧螺丝。','M4，铝或钢',S1+'，还要一把手动铆枪','方管上打 6 毫米的孔，放进去用铆枪一拉就固定'],
+m3s:['M3 自攻螺丝，长 10 毫米','螺丝','固定腿的后盖。','内六角或十字都行',S1,'直接拧进塑料孔'],
+b10:['M4 螺丝，长 10 毫米','螺丝','固定电机，另外装面板也用它。','内六角',S1,'拧进电机正面的 4 个螺纹孔，涂蓝色螺丝胶'],
 b12:['M4 螺丝，长 12 毫米','螺丝','固定相机架、平衡杆底座和电脑托板。','内六角',S1,'拧进铆螺母，涂蓝色螺丝胶'],
 b35:['M4 螺丝，长 35 毫米','螺丝','整车用得最多的螺丝，穿过方管，把零件夹紧。','内六角',S1,'配防松螺母，或拧进管头接头里的螺母'],
 b45:['M4 螺丝，长 45 毫米','螺丝','穿过比较厚的地方：关节、车轮角和平衡杆。','内六角',S1+'，不一定有，没有就网上买','配带尼龙圈的防松螺母']};
-const kind=p=>{let n=p.n.replace(/_[lr]$/,'');if(p.L&&/^(b|f_leg[bc]|r_leg[bc])/.test(n)&&p.L[0]<2.1){return'b'+Math.round(p.L[1])}
+const kind=p=>{let n=p.n.replace(/_[lr]$/,'');const w=n.match(/^(?:[fr]_leg|m_)(w\w+)$/);if(w)return/^wm\d/.test(w[1])?'b10':/^wl\d/.test(w[1])?'m3s':{wmotor:'motor',wshaft:'mshaft',wbrg:'mbrg',wlid:'lid'}[w[1]];if(p.L&&/^(b|f_leg[bc]|r_leg[bc])/.test(n)&&p.L[0]<2.1){return'b'+Math.round(p.L[1])}
  if(/^rn/.test(n))return'rn';if(/^bar_b/.test(n))return'b45';if(/^bar_[sp]/.test(n))return'j_k';if(n=='bar')return'bar';
  n=n.replace(/^[frm]_/,'');if(/^leg[bc]\d/.test(n))return'b35';if(/^legp/.test(n))return'plug_l';if(/^plug/.test(n))return'plug_s';if(/^rp_/.test(n))return'rp';if(/^ep_/.test(n))return'ep';if(/^fork/.test(n))return'fork';if(/^stop/.test(n))return'stop';
  if(/^[bt]l$/.test(n))return'long';if(/^v\d$/.test(n))return'post';if(/^c\d$/.test(n))return'cross';if(/^(je|jc)/.test(n))return'j_e';if(/^jm/.test(n))return'j_m';if(/^j[kt]/.test(n))return'j_k';if(/^b(z|y|c|br)-?\d/.test(n))return'b35';if(/^bs/.test(n))return'b12';
@@ -104,15 +105,14 @@ const kind=p=>{let n=p.n.replace(/_[lr]$/,'');if(p.L&&/^(b|f_leg[bc]|r_leg[bc])/
 const sec=k=>KI[k][1];
 // 拆开时往哪边走（毫米）。悬挂和车轮角按左侧写，右侧镜像
 const X=(a,b=0,c=0)=>[a,b,c],add=(a,b)=>a.map((q,i)=>q+b[i]);
-const COR={tyre:X(0,230),adapter:X(0,165),flange:X(0,110),bracket:X(0,0,0),motor:X(0,-110),cap:X(0,-215),leg:X(0,0,75),legtop:X(0,0,170),shaft:X(0,0,265),brg:X(90,0,265),housing:X(0,0,340),coupler:X(0,0,400),horn:X(0,0,430),tower:X(0,0,490),servo:X(0,0,575)};
+const COR={tyre:X(0,230),adapter:X(0,165),flange:X(0,110),leg:X(0),motor:X(0,-110),mshaft:X(0,60),mbrg:X(0,45),lid:X(0,-190),m3s:X(0,-225),shaft:X(0,0,265),brg:X(90,0,265),housing:X(0,0,340),coupler:X(0,0,400),horn:X(0,0,430),tower:X(0,0,490),servo:X(0,0,575)};
 const SUS={mid:X(-60,40,-90),beam:X(0,40,-60),bblock:X(0,40,-60),ftube:X(120,40,60),espacer:X(75,40,45),top:X(-120,30,40),down:X(35,30,-30),pclamp:X(0,30,100),jshaft:X(0,170,-60),tube:X(0,-60,0)};
 const BO=X(-10,0,280);
 const out=(p,k)=>{const o=raw(p,k);return o&&p.g!='body'?[o[0],o[1]+250,o[2]]:o};
 function raw(p,k){const n=p.n,c=p.pos,isB=k[0]=='b'&&/^b\d/.test(k),L=p.L;let o;
  if(p.g!='body'){const m=n.match(/^([frm])_/);
-  if(m&&(COR[k]||k=='plug_l'||isB)){const w=m[1],b=w=='f'?X(230,190,40):w=='r'?X(-210,190,0):X(-60,40,-90);let q=COR[k]||X(0);
-   if(k=='plug_l')q=c[2]<130?X(0,0,38):X(0,0,120);
-   if(isB)q=c[2]<130?X(60,0,38):c[2]<210?X(60,0,120):X(60,0,170);
+  if(m&&(COR[k]||isB)){const w=m[1],b=w=='f'?X(230,190,40):w=='r'?X(-210,190,0):X(-60,40,-90);let q=COR[k]||X(0);
+   if(k=='b10')q=X(0,85);else if(isB)q=X(60,0,0);
    if(w=='m')q=[q[0],q[1],0];return add(b,q)}
   if(k=='mid')return SUS.mid;
   if(n=='b_fc23'||n=='b_fc-23'||n=='b_vf')return add(X(230,190,340),n=='b_vf'?X(0,0,40):X(0,60));
@@ -156,9 +156,9 @@ const show=()=>{for(const o of M){const u=o.userData;o.visible=!hid.has(o)&&(onl
 function frameAll(jump){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let any=false;for(const o of M)if(o.visible){any=true;const u=o.userData;for(let i=0;i<3;i++){const c=u.a[i]+u.v[i]*goal,h=u.size[i]/2;lo[i]=Math.min(lo[i],c-h);hi[i]=Math.max(hi[i],c+h)}}
  if(!any)return;gc.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);const r=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2;gd=Math.max(260,r/Math.sin(16*Math.PI/180)*.86*Math.max(1,1.05/C.aspect));if(jump){ctr.copy(gc);dist=gd}dirty=true}
 const dims=s=>s[0]<100?s.map(q=>+q.toFixed(q<10?1:0)).join('×')+' 毫米':s.map(q=>+(q/10).toFixed(q<20?2:1)).join('×')+' 厘米';
-function pick(o){sel=o;if(!o)return show();const u=o.userData,I=KI[u.k];$('nm').textContent=I[0];$('what').textContent=I[2];$('mat').textContent=I[3];$('buy').textContent=I[4];$('fit').textContent=I[5];$('num').textContent=cnt[u.k]+' 个'+({pan:'（左右、前后、底各 1 片，顶上 2 片）',rn:'，另外装面板还要约 56 个'}[u.k]||'');
+function pick(o){sel=o;if(!o)return show();const u=o.userData,I=KI[u.k];$('nm').textContent=I[0];$('what').textContent=I[2];$('mat').textContent=I[3];$('buy').textContent=I[4];$('fit').textContent=I[5];$('num').textContent=cnt[u.k]+' 个'+({pan:'（左右、前后、底各 1 片，顶上 2 片）',rn:'，另外装面板还要约 56 个',b10:'，另外装面板还要约 56 颗'}[u.k]||'');
  if(u.k=='brg')$('num').textContent='4 个角，每个角 2 个，共 8 个';
- const s=[...u.size].sort((a,b)=>b-a),B=u.k.match(/^b(\d+)$/),fix={tyre:'直径 17 厘米，宽 8.8 厘米',tube:'外径 30、内径 24 毫米，长 10 厘米',shaft:'直径 12 毫米，长 11 厘米',jshaft:'直径 12 毫米，长 52 毫米',dshaft:'直径 12 毫米，长 38 毫米',brg:'每个外径 24、内径 12、厚 6 毫米',rn:'M4，管子上打 6 毫米的孔',rod:'长约 10 厘米，装车时再定准',beam:'长 29.9 厘米',down:'长 56 毫米'}[u.k];
+ const s=[...u.size].sort((a,b)=>b-a),B=u.k.match(/^b(\d+)$/),fix={tyre:'直径 17 厘米，宽 8.8 厘米',tube:'外径 30、内径 24 毫米，长 10 厘米',shaft:'直径 12 毫米，长 11 厘米',jshaft:'直径 12 毫米，长 52 毫米',dshaft:'直径 12 毫米，长 38 毫米',brg:'每个外径 24、内径 12、厚 6 毫米',rn:'M4，管子上打 6 毫米的孔',motor:'齿轮箱 58×40×27 毫米，电机直径 37、长 57 毫米',mshaft:'直径 8 毫米，从轴套起长 40.5 毫米',m3s:'粗 3 毫米，长 10 毫米',rod:'长约 10 厘米，装车时再定准',beam:'长 29.9 厘米',down:'长 56 毫米'}[u.k];
  $('size').textContent=B?`粗 4 毫米，长 ${B[1]} 毫米`:fix||(u.k=='rp'?'约 16×9 厘米，厚 3 毫米':u.k=='ep'?'约 11.4×9 厘米，厚 3 毫米':u.k=='stop'?'外径 8 毫米，长约 32 毫米':dims(s));show()}
 $('views').innerHTML=Object.keys(VIEWS).map((n,i)=>`<button id="v${i}" aria-pressed="${n==view}">${n}</button>`).join('');
 const setView=n=>{view=n;only=false;hid.clear();Object.keys(VIEWS).forEach((q,i)=>$('v'+i).setAttribute('aria-pressed',q==n));if(sel&&!VIEWS[n](sel.userData)){const f=M.find(o=>VIEWS[n](o.userData)&&!isBolt(o.userData.k));pick(f)}show();frameAll()};

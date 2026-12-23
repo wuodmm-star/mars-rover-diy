@@ -5,7 +5,7 @@ s=importlib.util.spec_from_file_location('v','整车.py');v=importlib.util.modul
 f=lambda n:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
 K=3;W=1750;im=Image.new('RGB',(W,1700),'white');d=ImageDraw.Draw(im);y=30
 d.text((60,y),'悬挂方管打孔图   20×20×1.5 铝方管   孔径 4.5 毫米，打穿两面   尺寸从左端量',font=f(30),fill='black');y+=50
-d.text((60,y),'蓝圈 = 从侧面打（横穿）    红圈 = 从上面打（竖穿）    后梁、前短梁、斜梁：左端 = 车尾那头；下折臂左端 = 靠主转轴；立柱左端 = 下端',font=f(24),fill=(90,90,90));y+=80
+d.text((60,y),'蓝圈 = 从侧面打（横穿）    红圈 = 从上面打（竖穿）    后梁、前短梁、斜梁：左端 = 车尾那头；下折臂左端 = 靠主转轴',font=f(24),fill=(90,90,90));y+=80
 for n,L,q,hy,hz in v.TUBES:
     d.text((60,y),f'{n}   长 {L} 毫米   切 {q} 根',font=f(28),fill='black');y+=50
     for t,hs,c in(('侧面',hy,(20,90,200)),('上面',hz,(210,40,40))):
