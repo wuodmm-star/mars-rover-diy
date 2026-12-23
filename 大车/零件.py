@@ -61,7 +61,8 @@ def build(b):
     # ---- 主摇臂（原点=主转轴）
     T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=B8;f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
     rb=[(XR-PX-x,z) for x,z in RBH];xa,xb=XR-85-PX,-62
-    A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,20.2),cyl(10,14,'y',WRX-PX,-22,0,28),cyl(8,44,'z',-597-PX,7,-32,28),cyl(7.5,46,'z',-517-PX,10,33,28))),'alu',K,1,o)      # 后三个孔过线：出线、轮子线进、转向线进
+    A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,20.2))),'alu',K,1,o)
+    for q in(box(-565-PX,-168-PX,-5,5,-44.7,-43),box(-430-PX,-168-PX,-5,5,43,44.7)): A('slotcap',T(q),'black',K,1,o)      # 封槽条，盖住槽里的线
     A('endcap',T(add(box(xa-4,xa,-22.5,22.5,-45,45),box(xa-.1,xa+10,-19.8,19.8,-11.8,11.8))),'black',K,1,o+[(EXP,EX2,(-90,0,0))])      # 塑料端盖，堵住空腔
     A('slv',T(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in ra])),'steel',K,1,o)
     A('arm',T(plate(ARM,ARMH,G,G+8)),'steel',K,1,o+[e1(70)]);A('armi',T(plate(ARMI,ARMIH,-G-8,-G)),'steel',K,1,o+[e1(-60)])
@@ -77,7 +78,8 @@ def build(b):
     # ---- 前中摇臂（关节坐标，X 顺着斜梁）
     K='bogie';o=[bog];hi=XEB+112;zb=-JO
     sd=XZ(SADH,11);fh=[(XEB+((XF+x-EX)+z)*r2,zb+(z-(XF+x-EX))*r2) for x,z in FBH];mh=[(MA+44,zb-22.5),(MA+98,zb+22.5)];sk2=[(32,0),(-32,0)]
-    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(4.5,24,'z',x,0,45+zb,20) for x in(32,-32)],cyl(10,14,'y',162,-22,zb,28),cyl(8,44,'z',388,6,zb-32,28),*[cyl(6,14,'y',x,-22,zb,24) for x in(MA+71,-150)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
+    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(4.5,24,'z',x,0,45+zb,20) for x in(32,-32)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
+    for q in(box(236,380,-5,5,zb-44.7,zb-43),box(208,338,-5,5,zb+43,zb+44.7),box(MA+122,-172,-5,5,zb+43,zb+44.7)): A('slotcap',J(q),'black',K,1,o)
     A('endcap',J(add(box(LO-4,LO,-22.5,22.5,zb-45,zb+45),box(LO-.1,LO+10,-19.8,19.8,zb-11.8,zb+11.8))),'black',K,1,o+[(8.35,9,(-45,0,-45))])
     A('slv',J(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in sd+mh])),'steel',K,1,o)
     for yy,dy in(((22.5,27.5),60),((-27.5,-22.5),-50)): A('sad',J(plate(SAD,SADH,*yy)),'steel',K,1,o+[e1(dy)])

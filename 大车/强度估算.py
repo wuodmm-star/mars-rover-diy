@@ -7,16 +7,6 @@ def sec(a,op,t,ri,core,w,n=900):
     return S.sum()*da,(Y**2*S).sum()*da/h,S.sum()*da*2.7e-3
 S40=sec(45,10,2.2,4,14,2.2);S30=sec(30,8.2,2,3.4,11,2);print('4545 面积 %.0f 抗弯 %.0f 每米 %.2f 公斤'%S40,'| 3030 面积 %.0f 抗弯 %.0f 每米 %.2f'%S30)
 W=S40[1];I40=W*22.5;W8=2*(I40+S40[0]*22.5**2)/45;V8=2*W;print('4590 竖向抗弯 %.0f 横向 %.0f 每米 %.2f'%(W8,V8,2*S40[2]));YW,YS,YR,R=b.YW,b.YS,b.YR,b.R
-def hole(cells,n=450):
-    """4590 真实截面（两格 45+中间空腔）被过线孔切掉以后还剩多少抗弯。cells=[(y0,y1,z0,z1)] 切掉的方块"""
-    a=45;x=(np.arange(n)+.5)/n*a-a/2;X,Y=np.meshgrid(x,x);p,q=abs(X),abs(Y);h=a/2
-    S=((p>h-2.2)&(q>5))|((q>h-2.2)&(p>5))|(abs(p-q)/2**.5<1.1)|(np.maximum(p,q)<7);S&=~(np.hypot(X,Y)<4);S=S.astype(float);da=(a/n)**2
-    Y_=np.concatenate([X,X]);Z_=np.concatenate([Y-22.5,Y+22.5]);S=np.concatenate([S,S])
-    for y0,y1,z0,z1 in cells: S[(Y_>y0)&(Y_<y1)&(Z_>z0)&(Z_<z1)]=0
-    A_=S.sum()*da;yc=(Y_*S).sum()*da/A_;zc=(Z_*S).sum()*da/A_;Iy=((Z_-zc)**2*S).sum()*da;Iz=((Y_-yc)**2*S).sum()*da
-    return Iy/max(45-zc,45+zc),Iz/max(22.5-yc,22.5+yc)
-HF=hole([(-2,14,-46,-12)]);HB=hole([(-1,15,-46,-12)]);HT_=hole([(2.5,17.5,12,46)]);HS=hole([(-23,-14,-10,10)])
-print('过线孔处还剩的抗弯（竖向,横向） 前梁下面 %.0f %.0f | 后梁下面 %.0f %.0f | 后梁上面 %.0f %.0f | 侧面 20 孔 %.0f %.0f'%(*HF,*HB,*HT_,*HS))
 import json
 J=json.load(open(os.path.join(H,'结果.json'),encoding='utf8'));FX,FY,FZ=[max(q['F_peak'][i] for q in J if 'F_peak' in q) for i in range(3)];print('模拟最大力 前后 %.0f 侧向 %.0f 竖直 %.0f'%(FX,FY,FZ))
 def show(F,n):
@@ -39,10 +29,6 @@ def show(F,n):
     for p,q in zip(P_,P_[1:]+P_[:1]):
         if (p[1]>b.ZU)!=(q[1]>b.ZU): xs.append(p[0]+(q[0]-p[0])*(b.ZU-p[1])/(q[1]-p[1]))
     w_=max(xs)-min(xs)-30;m=M((b.XF,YR+22.5+b.HT/2,z_));A('转向板 6061 铝16（孔处）',abs(m[0])/(w_*b.HT**2/6)+abs(m[1])/(b.HT*w_**2/6),240,240)
-    for n_,H_,pt in(('斜梁下面的进线孔（按全部力矩，偏狠）',HF,(548,YR,b.PZ-20)),('斜梁侧面 20 的出线孔',HS,(b.BX+80,YR,b.BZ-10))):
-        m=M(pt);u=np.array([b.R2,0,b.R2]);m=m-(m@u)*u;A(n_,abs(m[1])/H_[0]+H2(m[0],m[2])/H_[1],170,170)
-    for n_,H_,x_ in(('后梁下面的进线孔（同上）',HB,-597),('后梁上面的进线孔（同上）',HT_,-517),('后梁侧面 20 的出线孔',HS,b.WRX)):
-        m=np.cross(np.array([b.XR,YW,z0])-np.array([x_,YR,b.PZ]),G_);A(n_,abs(m[1])/H_[0]+abs(m[2])/H_[1],170,170)
     J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
     m=M(J);B_=H2(m[0],m[2])/(2*(b.G+8+20))+H2(Fx,Fz)/2;A('关节轴承 UCFL206 牛',B_,11300,11300);A('主摇臂板 铝8（关节处）',B_*110/(8*90**2/6),240,240);A('关节座侧板 钢5',(H2(m[0],m[2])/50+H2(Fx,Fz)/2)*50/(5*84**2/6),235,235)
     fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
