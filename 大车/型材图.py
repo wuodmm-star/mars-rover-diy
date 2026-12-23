@@ -51,9 +51,9 @@ def pan(name,w,hh,n,holes=(),cuts=(),tip=''):
     q=[f'缺口：左右 {a:.0f}～{c:.0f}，上下 {e:.0f}～{g:.0f}' for a,c,e,g in cuts]+[f'孔 {D:g}：离左边 {x:.0f}，离下边 {z:.0f}' for x,z,D in holes];yy=y;x_=max(X(w)+40,620)
     for i,t in enumerate(q): d.text((x_,yy+i*27),t,font=f(19),fill=(170,30,30))
     y=int(max(Y(0),yy+27*len(q)))+36
-a0,a1=X0+23,PX-b.SKB-8;pan('侧面后块',a1-a0,hz,2);a0,a1=PX+b.SKB+8,X1-23;pan('侧面前块',a1-a0,hz,2)
+a0,a1=X0+23,PX-b.SKB-8;pan('侧面后块',a1-a0,hz,2,holes=[(-130-a0,672-Z0-23,22)],tip='圆孔过线');a0,a1=PX+b.SKB+8,X1-23;pan('侧面前块',a1-a0,hz,2,holes=[(92-a0,576-Z0-23,25.6)],tip='圆孔过线')
 a0,a1=PX-b.SKB+8,PX+b.SKB-8;w=a1-a0;zz=Z0+23
-pan('侧面中块（主转轴两边）',w,hz,2,holes=[(0-a0,568-zz,29.2),(-62-a0,570-zz,22)],cuts=[(PX-31-a0,PX+31-a0,b.PZ-37-zz,b.PZ+25-zz),(0,w,b.PZ+24-zz,hz)],tip='上半截让开 SK40 轴座；下面两个圆孔过线')
+pan('侧面中块（主转轴两边）',w,hz,2,cuts=[(PX-31-a0,PX+31-a0,b.PZ-37-zz,b.PZ+25-zz),(0,w,b.PZ+24-zz,hz)],tip='上半截让开 SK40 轴座')
 pan('前后面板',wy,hz,2,tip='四个角各切掉 9×8 的小缺口，让开横梁')
 for n,(a,c) in zip(('底板 1（最后）','底板 2','底板 3','底板 4（最前）'),((X0+23,PX-8),(PX+8,107),(123,177),(193,X1-23))): pan(n,c-a,wy,1)
 yb=BW-h;tw=X1-38-(X0-3);td=2*BW+6

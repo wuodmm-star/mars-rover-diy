@@ -45,7 +45,7 @@ def build(b):
         A('smotor',T(mot),'blue',par,1,up1(190));A('b6',T(bz([(a,O+c) for a,c in M6],UZ1+8,-1,16,6)),'steel',par,1,up1(75))
         # 电机盖子：照着电机外形放大一圈的薄壳（离电机 2、壳厚 2.5），一头一尾各一颗 M5，松开就能直着往上提
         def skin(o,z0): return [cyl(36+o,47+o-z0,'z',0,O,ZM+(47+o+z0)/2,56),cyl(31+o,108+2*o,'x',-86,MY,ZM+35,56),box(-140-o,-32+o,MY-31-o,MY+31+o,ZM+z0,ZM+35),cyl(14+o,54+o,'x',(o-36)/2+9,MY,ZM+35,40),box(-36,18+o,MY-14-o,O,ZM+z0,ZM+35)]
-        cap=add(cut(add(*skin(4.5,0),*[cyl(6.5,3,'z',a,c,ZM+1.5,24) for a,c in CPH],box(28,48,O-10.5,O+2.5,ZM,ZM+3),box(-151.5,-138,MY-6.5,MY+6.5,ZM,ZM+3)),*skin(2,-20),*[cyl(2.7,20,'z',a,c,ZM,16) for a,c in CPH],box(-160,-135,MY+16,MY+26,ZM-5,ZM+8)))
+        cap=add(cut(add(*skin(4.5,0),*[cyl(6.5,3,'z',a,c,ZM+1.5,24) for a,c in CPH],box(28,48,O-10.5,O+2.5,ZM,ZM+3),box(-151.5,-138,MY-6.5,MY+6.5,ZM,ZM+3)),*skin(2,-20),*[cyl(2.7,20,'z',a,c,ZM,16) for a,c in CPH],box(-141,-128,MY-42,MY-26,ZM-1,ZM+9)))
         cm=[(7.15,7.4,(0,0,330))]
         A('mcap',T(cap),'alu',par,1,md+cm);A('b5',T(bz(CPH,ZM+3,1,10,5)),'steel',par,1,md+[(7,7.15,(0,0,20)),*cm])
         for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*[cyl(7.1,18,'y',x,UY+9,z,24) for x in(33,-33)])),'blue',par,1,md+[(8.5,9,(0,130,0))])
@@ -119,8 +119,8 @@ def build(b):
     rm=[(2.05,2.2,(-240,0,0)),(2.2,2.5,(0,0,500)),up];fo=[(DX-67.5,-15),(DX-37,-37.5),(DX+200,-37.5),(DX+200,37.5),(DX-37,37.5),(DX-67.5,15)]
     A('panr',cut(box(X0-c,DX+76,-52,52,Z1+4,Z1+7),xyp(fo,Z1,Z1+12),*[cyl(4.5,30,'z',X0+h,y,Z1,20) for y in(25,-25)]),'teal',K,0,rm);A('b8s',bz([(X0+h,25),(X0+h,-25)],Z1+7,1,12,8),'steel',K,0,[(2,2.05,(0,0,30)),*rm])
     ZP=(Z0+23,Z1-23)
-    for a,b_,d in((X0+23,PX-SKB-8,-40),(PX+SKB+8,X1-23,40)): A('pans',box(a,b_,yb-1.5,yb+1.5,*ZP),'teal',K,1,[(EXP,EX2,(d,0,0))])
-    A('pans',cut(box(PX-SKB+8,PX+SKB-8,yb-1.5,yb+1.5,*ZP),box(PX-31,PX+31,yb-9,yb+9,PZ-37,PZ+90),box(PX-SKB,PX+SKB,yb-9,yb+9,PZ+24,PZ+90),cyl(14.6,20,'y',0,yb,568,40),cyl(11,20,'y',-62,yb,570,40)),'teal',K,1)      # 两个过线孔，波纹管从这里进车身
+    for a,b_,d,hx,hz,hr in((X0+23,PX-SKB-8,-40,-130,672,11),(PX+SKB+8,X1-23,40,92,576,12.8)): A('pans',cut(box(a,b_,yb-1.5,yb+1.5,*ZP),cyl(hr,20,'y',hx,yb,hz,40)),'teal',K,1,[(EXP,EX2,(d,0,0))])
+    A('pans',cut(box(PX-SKB+8,PX+SKB-8,yb-1.5,yb+1.5,*ZP),box(PX-31,PX+31,yb-9,yb+9,PZ-37,PZ+90),box(PX-SKB,PX+SKB,yb-9,yb+9,PZ+24,PZ+90)),'teal',K,1)
     for x,k,d in((X1-h,'panf',60),(X0+h,'panb',-60)): A(k,cut(box(x-1.5,x+1.5,-BW+23,BW-23,*ZP),*[box(x-9,x+9,*sorted((s*(BW-32),s*BW)),*zz) for s in(1,-1) for zz in((Z0,Z0+30.2),(Z1-30.2,Z1))]),'teal',K,0,[(EXP,EX2,(d,0,0))])
     for a,b_,d in((X0+23,PX-8,-22),(PX+8,107,7),(123,177,21),(193,X1-23,35)): A('pand',box(a,b_,-BW+23,BW-23,Z0+h-1.5,Z0+h+1.5),'teal',K,0,[dnn,(EX2,9,(d,0,0))])
     # ---- 平衡杆（降低偏心至 DZ=EYE=830 + 贯穿 165mm 轴穿过双 UCFL205 + 鱼眼关节拉杆）
