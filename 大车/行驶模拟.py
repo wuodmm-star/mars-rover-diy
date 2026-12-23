@@ -26,10 +26,10 @@ def urdf(mass_extra=0.):
     for sd,t in((1,'L'),(-1,'R')):
         y=sd*v.YR/1000;yw=sd*v.YW/1000;ys=sd*v.YS/1000;P=m(v.PX,0,v.PZ);Bp=m(v.BX,0,v.BZ)
         rel=lambda x,yy,z,o:(x/1000-o[0],yy,z/1000-o[2])
-        L.append(link('rk'+t,16.1,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
-        L.append(link('bg'+t,14.8,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(225,y,440,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
+        L.append(link('rk'+t,15.0,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
+        L.append(link('bg'+t,13.7,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(225,y,440,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
         for q,par,X,o in(('f','bg',v.XF,Bp),('r','rk',v.XR,P)):
-            L.append(link(q+'s'+t,4.9,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
+            L.append(link(q+'s'+t,4.1,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
             L.append(link(q+'w'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
         L.append(link('mw'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint('mw'+t,'bg'+t,'mw'+t,(-Bp[0],sd*v.YWM/1000,R-Bp[2]),'0 1 0'))
     f=os.path.join(tempfile.gettempdir(),f'osr_{os.getpid()}_{time.time_ns()}.urdf')
@@ -85,7 +85,7 @@ def boxes(L):
     for x,y,z,a,b,c in L: g=p.createMultiBody(0,p.createCollisionShape(p.GEOM_BOX,halfExtents=[a/2,b/2,c/2]),-1,[x,y,z]);p.changeDynamics(g,-1,lateralFriction=1)
 def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.,extra=0.,goal=None,rec=0,steer=None,settle=.8):
     if len(obs) and SLOW<1: vel*=SLOW;T/=SLOW           # 过坎减速
-    vel=min(vel,W0*.93);world(tilt);(terrain(*hills) if hills else ground());boxes(obs);c=Car(mu,crr,extra=extra);A=[];tm=[];Fp=np.zeros(3);FB={};Nmax=0;D=0;st0=None
+    vel=min(vel,W0*.93);world(tilt);(terrain(*hills) if hills else ground());boxes(obs);c=Car(mu,crr,extra=extra);A=[];tm=[];Fp=np.zeros(3);FB={};Nmax=0;D=0;Dq=[];st0=None
     for i in range(int(T/DT)):
         t=i*DT;
         if steer and t>.3: c.steer.update(steer[0])
@@ -95,7 +95,7 @@ def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.,extra=0.,goal=Non
         if t>settle+.5:
             tm.append([abs(c.tau[k]) for k in c.w])
             for k in c.w: q_=FB.setdefault(k,[]);q_.append(c.F[k]);del q_[:-10];Fp=np.maximum(Fp,abs(sum(q_)/10));Nmax=max(Nmax,c.N[k])
-            D=max(D,abs(c.diff))
+            Dq.append(c.diff);del Dq[:-10];D=max(D,abs(sum(Dq)/10))      # 和轮子的力一样，按连续 10 毫秒平均
         if t<settle: x0=c.pose()[0][0]
         if i%5==0: o,q,r=c.pose();A.append((t,*o,*r,*[p.getJointState(c.id,c.J[k])[0] for k in('rkL','bgL','bgR')]))
         if rec and i%int(1/DT/rec)==0: c.rec()

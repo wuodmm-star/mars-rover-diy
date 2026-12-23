@@ -32,16 +32,14 @@ def build(b):
     for w,x,m,BH,base,par in(('f',XF,1,FBH,[bog],'bogie'),('r',XR,-1,RBH,[roc],'rocker')):
         T=lambda e:f"({e} | scale({m}, 1, 1) | move({x}, {YR}, {PZ}))";TS=lambda e:f"({e} | scale({m}, 1, 1) | move({x}, {YS}, {PZ}))"
         S='steer_'+w;md=[(1.4,2,(0,210,0))]+base
-        A('upl',T(upl()),'steel',par,1,md)
-        A('stbak',T(plate(STBAK,STBAKH,-30.5,-22.5)),'steel',par,1,[(1,1.3,(0,-20,0))]+base)
+        A('head',T(plate(HEAD,HEADH,22.5,UY)),'steel',par,1,md)
         A('slv',T(add(*[ring(10,5.15,44.6,'y',a,0,z) for a,z in BH])),'steel',par,1,base)
-        A('b10L',T(by(BH,UY+3,1,80,10)),'steel',par,1,md+[e1(95)])
-        A('n10',T(ny(BH,-30.5,1,10)),'steel',par,1,[(1,1.3,(0,-45,0))]+base)
-        A('wash',T(add(*[ring(BWR(a),5.2,3,'y',a,UY+1.5,z) for a,z in BH])),'steel',par,1,md+[e1(60)])
-        A('b14s',T(by(B14,22.5,-1,25,14)),'steel',par,1,md+[e1(-60)])
+        A('b10h',T(by(BH,-26.5,-1,65,10)),'steel',par,1,[(1,1.3,(0,-110,0))]+base)
+        A('wash',T(add(*[ring(18,5.2,4,'y',a,-24.5,z) for a,z in BH])),'steel',par,1,[(1,1.3,(0,-40,0))]+base)
+        A('b14s',T(by(B14,22.5,-1,33,14)),'steel',par,1,md+[e1(-75)])
         up1=lambda dz:md+[(7.4,7.65,(0,0,dz))]
         A('seat',T(seat()),'orange',par,1,up1(115))
-        A('b5',T(by([STW],UY+9,1,16,5)),'steel',par,1,md+[(7.1,7.3,(0,45,0))]);A('b5',T(bx([STF],UX1,1,25,5)),'steel',par,1,md+[(7.1,7.3,(40*m,0,0))])
+        A('b5',T(by(STW,UY+9,1,20,5)),'steel',par,1,md+[(7.1,7.3,(0,70,0))])
         # GW6280 按卖家的图：三个凸脚朝下，电机中心比脚底高 35、离输出轴 35，直径 62，全长 176
         mot=cut(add(cyl(36,35,'z',0,O,ZM+29.5,48),cyl(13,14,'z',0,O,ZM+9,32),*[cyl(9,14,'z',a,O+c,ZM+7,20) for a,c in M6],*[f"(box(0, 25.4, -2.5, 2.5, 4, 13) | rot(0, 0, {q}) | move(0, {O}, {ZM}))".replace('box(0, 25.4, -2.5, 2.5, 4, 13)',box(0,25.4,-2.5,2.5,4,13)) for q in(-90,30,150)],cyl(31,100,'x',-82,MY,ZM+35,48)+" | bevel(outer_rim, 5, segs=2)",cyl(14,60,'x',-12,MY,ZM+35,32),cyl(8,12,'x',-134,MY,ZM+35,24),cyl(5,40,'z',0,O,ZM-16,24)),*[cyl(3.15,20,'z',a,O+c,ZM,20) for a,c in M6])
         A('smotor',T(mot),'blue',par,1,up1(190));A('b6',T(bz([(a,O+c) for a,c in M6],UZ1+8,-1,16,6)),'steel',par,1,up1(75))
@@ -50,24 +48,16 @@ def build(b):
         cap=add(cut(add(*skin(4.5,0),*[cyl(6.5,3,'z',a,c,ZM+1.5,24) for a,c in CPH],box(28,48,O-10.5,O+2.5,ZM,ZM+3),box(-151.5,-138,MY-6.5,MY+6.5,ZM,ZM+3)),*skin(2,-20),*[cyl(2.7,20,'z',a,c,ZM,16) for a,c in CPH],box(-160,-135,MY+16,MY+26,ZM-5,ZM+8)))
         cm=[(7.15,7.4,(0,0,330))]
         A('mcap',T(cap),'alu',par,1,md+cm);A('b5',T(bz(CPH,ZM+3,1,10,5)),'steel',par,1,md+[(7,7.15,(0,0,20)),*cm])
-        # 角度传感器：轴环外面套一圈打印齿轮，带动旁边的小齿轮，小齿轮轴上的磁铁对着芯片
-        A('enc',T(g28()),'black',par,1,up1(115)+[(8.5,9,(0,0,-22))])
-        A('gear',TS(g66()),'orange',S,1,md+[(7.65,8,(0,90,0))])
         for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*[cyl(7.1,18,'y',x,UY+9,z,24) for x in(33,-33)])),'blue',par,1,md+[(8.5,9,(0,130,0))])
         A('coup',TS(cut(cyl(27.5,78,'z',0,0,5,48),cyl(15.12,40,'z',0,0,-16,48),cyl(5.12,60,'z',0,0,34,32))),'red',S,1,md+[(7.65,8,(0,120,0))])
-        A('col30',TS(ring(27,15.05,15,'z',0,0,-43.5)),'blue',S,1,md+[(7.65,8,(0,90,0))])      # 上轴承上方 30 开口夹紧轴环（防轮子悬空下落）
-        A('t51206',TS(ring(26,15.05,16,'z',0,0,-229)),'red',S,1,md+[(7,7.5,(0,0,-120))])      # 51206 推力球轴承 30x52x16，车的重量压在它上面
-        A('shim',TS(ring(21,15.05,3,'z',0,0,-238.5)),'steel',S,1,md+[(7,7.5,(0,0,-140))])       # 30x42x3 标准调整垫片
-        lm=md+[(7,7.5,(0,0,-250))];dn2=(EXP,EX2,(0,0,-150));ax=[(LX,R-PZ+z) for _,z,_2 in AXH];s4=[(y,z) for y,z,_ in SKH]
-        A('shaft30',TS(cyl(15,ST-SB,'z',0,0,(SB+ST)/2,40)),'steel',S,1,lm)
-        for z in(-254,-334): A('sk',TS(cut(sk(z),cyl(15.12,60,'z',0,0,z,64),*[cyl(4.5,60,'x',SKX+6,y,z,20) for y in(32,-32)])),'blue',S,1,lm+[dn2,(8.6,9,(70*m,0,0))])
-        A('b8L',TS(bx(s4,SKX+12,1,80,8)),'steel',S,1,lm+[dn2,(8.5,9,(170*m,0,0))]);A('n8',TS(nx(s4,LX-30.5,1,8)),'steel',S,1,lm+[dn2,(8.5,9,(-85*m,0,0))])
-        A('skp',TS(cut(box(LX-30.5,LX-22.5,-43,43,-348,-240),*[cyl(4.5,30,'x',LX-26,y,z,20) for y,z in s4])),'steel',S,1,lm+[dn2,(8.5,9,(-45*m,0,0))])
-        A('leg',TS(cut(prof('z',LT-(R-25-PZ),LX,0,(LT+R-25-PZ)/2),*hy(ax,16.2))),'alu',S,1,lm+[dn2])
-        A('slv',TS(add(*[ring(8,5.15,44.6,'y',a,0,z) for a,z in ax])),'steel',S,1,lm+[dn2])
-        for yy,dy in(((22.5,30.5),45),((-30.5,-22.5),-40)): A('axp',TS(M(cut(plate(AXP,AXH,*yy),*KEYH(*yy)),0,0,R-PZ)),'steel',S,1,lm+[dn2,(8.5,9,(0,dy,0))])
-        A('b10L',TS(by(ax,30.5,1,80,10)),'steel',S,1,lm+[dn2,(8.5,9,(0,145,0))]);A('n10',TS(ny(ax,-30.5,1,10)),'steel',S,1,lm+[dn2,(8.5,9,(0,-80,0))])
-        A('col25',TS(ring(23,12.5,15,'y',0,4,R-PZ)),'blue',S,1,lm+[dn2])      # 25 双开夹紧轴环（取代顶丝轴环）
+        A('mag',TS(add(*[f"({cyl(5,3,'y',0,-29,MAGZ,24)} | rot(0, 0, {q}))" for q in(-MAGA,0,MAGA)])),'black',S,1,md+[(7.65,8,(0,120,0))])
+        A('hall',T(add(box(-10,10,UY+3.2,UY+4.8,-32,-12),box(-3,3,UY+2.2,UY+3.3,-23,-17))),'pcb',par,1,up1(115)+[(8.5,9,(0,0,-40))])
+        lm=md+[(7,7.5,(0,0,-250))];dn2=(EXP,EX2,(0,0,-190));az_=R-PZ
+        A('shaft30',TS(cut(cyl(15,ST-SB,'z',0,0,(SB+ST)/2,40),cyl(5.15,60,'x',0,0,PINZ,20))),'steel',S,1,lm)
+        A('leg',TS(cut(box(-20,20,-20,20,LB,LT),box(-15.05,15.05,-15.05,15.05,LB-9,LT+9),*[box(min(a*NOTCH,a*30),max(a*NOTCH,a*30),min(c*NOTCH,c*30),max(c*NOTCH,c*30),LT-5,LT+5) for a in(1,-1) for c in(1,-1)],cyl(4,20,'x',20,0,PZT,20),cyl(4,20,'y',0,-20,PZT,20),cyl(5.15,60,'x',0,0,PINZ,20),*KEYH2(az_))),'alu',S,1,lm+[dn2])
+        A('b10c',TS(bx([(0,PINZ)],20,1,60,10)),'steel',S,1,lm+[(7.6,7.95,(110*m,0,0)),dn2]);A('n10',TS(nx([(0,PINZ)],-20,1,10)),'steel',S,1,lm+[(7.6,7.95,(-60*m,0,0)),dn2])
+        A('b8g',TS(add(cyl(4,8,'x',19,0,PZT,16),cyl(4,8,'y',0,-19,PZT,16))),'steel',S,1,lm+[dn2])
+        A('col25',TS(ring(22,12.5,15,'y',0,-28,az_)),'blue',S,1,lm+[dn2,(8.5,9,(0,-70,0))])      # 轮轴里端的 25 对开轴环
     # ---- 主摇臂（原点=主转轴）
     T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=B8;f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
     rb=[(XR-PX-x,z) for x,z in RBH];xa,xb=XR-85-PX,-62
@@ -143,6 +133,6 @@ def build(b):
     A('b10e',by([(PX,zr)],ly+7,1,40,10),'steel',K,1,[(4,4.4,(0,75,0)),*ru]);A('n10',ny([(PX,zr)],YR-G-8,1,10),'steel',K,1,[(4,4.4,(0,-45,0)),*ru])
     A('b8s',bz([(DX,ly)],zr+7,1,55,10),'steel',K,1,[(4,4.4,(0,0,50)),*ru])      # M10 穿过鱼眼拧进平衡杆顶面
     A('n10',cut(cyl(9.4,8,'z',DX,ly,DZ-19,6),cyl(5.25,20,'z',DX,ly,DZ-19,20)),'steel',K,1,[(4,4.2,(0,0,-14)),(4.2,4.4,(0,70,0)),*ru])
-    b.CNC=dict(后梁=(xa,xb,ra+rb),斜梁=(LO,hi,sd+fh+mh),腿=(LT-(R-25-PZ),0,[(LT-(R-PZ+z),0) for _,z,_2 in AXH]),前后梁=(X0,X1,list(xs),[c for c in crs]))
+    b.CNC=dict(后梁=(xa,xb,ra+rb),斜梁=(LO,hi,sd+fh+mh),前后梁=(X0,X1,list(xs),[c for c in crs]))
     return P
-STEPS=['把车架起来，松开轮子轴上的轴环，六个轮子往外抽', '每个转向头松开三四颗穿梁的螺母，电机、轴承、腿整个头往外拿', '先松两颗螺丝取下相机立柱，再松顶盖四颗螺丝，顶盖往前滑出来', '电池、电脑、驱动器依次从上面拿出来', '松开拉杆两头，拉杆、平衡杆和轴承往上拿', '抽出关节轴，前面的斜梁往前下方拿开', '整个主摇臂从大钢轴上往外滑出来', '松开 SK40 轴座，车身上下两圈分开；转向头里往上提出电机，往下抽出腿', '全部散开：先抽螺丝，再分开板子；面板从槽里退出来']
+STEPS=['把车架起来，松开轮子轴上的轴环，六个轮子往外抽', '每个转向头松开三四颗穿梁的螺丝，电机、轴承、腿整个头往外拿', '先松两颗螺丝取下相机立柱，再松顶盖四颗螺丝，顶盖往前滑出来', '电池、电脑、驱动器依次从上面拿出来', '松开拉杆两头，拉杆、平衡杆和轴承往上拿', '抽出关节轴，前面的斜梁往前下方拿开', '整个主摇臂从大钢轴上往外滑出来', '松开 SK40 轴座，车身上下两圈分开；转向头里往上提出电机，往下抽出腿', '全部散开：先抽螺丝，再分开板子；面板从槽里退出来']

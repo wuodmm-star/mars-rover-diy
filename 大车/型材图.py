@@ -26,7 +26,10 @@ xa,xb,ho=C['后梁'];ho=sorted({(round(x-xa,1),round(z+45,1),20.2) for x,z in ho
 lo,hi,hs=C['斜梁'];zb=-b.JO;top=(b.PZ+45-b.BZ)/R2;Lt=top-(zb+45)-lo;Lb=top-(zb-45)-lo
 hs=sorted({(round(x-lo,1),round(z-zb+45,1),20.2) for x,z in hs});assert abs(Lb-Lt-90)<.1
 bar('斜梁   4590 竖放   2 根','右头锯成 45 度：上边 %.0f，下边 %.0f。左右一样'%(Lt,Lb),Lb,90,hs,slant=90,slots=2)
-L,_,hl=C['腿'];bar('腿   4545   4 根','下图左端朝上',L,45,sorted((round(x,1),22.5,16.2) for x,_ in hl))
+L=b.LT-b.LB;ax=b.R-b.PZ-b.LB;px=b.PINZ-b.LB
+bar('方管腿   冷拔钢方管 40×40，壁厚 5   4 根','下图左端朝下。两种孔不在同一个面上：孔 1 从左右面打穿，25.2 带 8.2 宽键槽，槽底离孔中心 15.9，槽朝上；孔 2 转 90 度，从前后面打穿。内孔要能滑进 30 的轴',L,40,[(ax,20,25.2),(px,20,10.3),(b.PZT-b.LB,20,6.8)],slots=0)
+txt(50,'孔 3（6.8，攻 M8 牙）相邻两个面各打一个，只打穿一层壁。右端四个角各切掉 5 毫米高，每边中间留 17.6 宽。材料要 Q355B 冷拔无缝，不要有焊缝的',20,(90,90,90))
+txt(50,f'转向轴   40Cr 调质光轴 直径 30   长 {b.ST-b.SB:.0f}   4 根：离一头 {b.PINZ-b.SB:.0f} 处横着打穿 10.3 的孔',22)
 X0,X1,xs,crs=C['前后梁'];LL=X1-X0
 bar('车身前后梁   3030   4 根','孔 A：竖着打穿（装立柱）。四根都一样',LL,30,[(round(x-X0,1),15,8.5) for x in sorted(xs)])
 lowx=sorted(c[0] for c in crs if c[1]<b.Z0+30);upx=sorted(c[0] for c in crs if abs(c[1]-(b.Z1-15))<1)
@@ -57,4 +60,4 @@ yb=BW-h;tw=X1-38-(X0-3);td=2*BW+6
 pan('顶盖',tw,td,1,holes=[(x-(X0-3),s_*yb+td/2,9) for x in(X1-50,-60) for s_ in(1,-1)],cuts=[(0,DX+68-(X0-3),td/2-40,td/2+40)],tip='4 毫米厚')
 pan('顶盖后片',DX+76-(X0-3),104,1,holes=[(h+3,52+s_*25,9) for s_ in(1,-1)],cuts=[(DX-52-(X0-3),DX+76-(X0-3),52-37.5,52+37.5)],tip='缺口尖头那边切 45 度斜角更贴合，切成方的也能用，缝里贴泡棉')
 im.crop((0,0,W,y+20)).save('钢板切割/面板裁切图.png')
-print('斜梁上边 %.1f 下边 %.1f'%(Lt,Lb),'后梁 %.1f'%(xb-xa),'腿 %.1f'%L,'前后梁 %.0f'%LL,'立柱 %.0f'%(Z1-Z0-60),'左右梁 %.0f'%(2*BW-60),'平衡杆 %.0f'%(2*b.LY+30))
+print('斜梁上边 %.1f 下边 %.1f'%(Lt,Lb),'后梁 %.1f'%(xb-xa),'方管腿 %.1f'%(b.LT-b.LB),'前后梁 %.0f'%LL,'立柱 %.0f'%(Z1-Z0-60),'左右梁 %.0f'%(2*BW-60),'平衡杆 %.0f'%(2*b.LY+30))

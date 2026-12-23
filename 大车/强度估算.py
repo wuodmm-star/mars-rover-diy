@@ -14,15 +14,21 @@ def show(F,n):
     A=lambda n_,v,l,u:print(f'  {n_:　<16}{v:7.0f}  能扛 {l}  用了 {v/u*100:.0f}%')
     M=lambda p,x=b.XF:np.cross(np.array([x,YW,z0])-np.array(p,float),G_)
     b8=lambda mv,mh:abs(mv)/W8+abs(mh)/V8
-    m=M((b.XF,YW-b.W/2,R));A('轮毂电机伸出轴 25',H2(m[0],m[2])/(math.pi*25**3/32*.85),300,300)
-    m=M((b.XF,YS,b.PZ+b.SKP[2][1]));A('腿 4545',(abs(m[0])+abs(m[1]))/W,170,170)
+    m=M((b.XF,YW-b.W/2-b.PROUD,R));A('轮毂电机伸出轴 25',H2(m[0],m[2])/(math.pi*25**3/32*.85),300,300)
     m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30（40Cr 调质）',H2(m[0],m[1])/(math.pi*30**3/32),550,550);A('转向轴承 UCPA206 牛',B_+H2(Fx,Fy),11300,11300)
-    m=M((b.XF,YS,b.PZ-294));A('轴座 SK30 每个 牛',H2(m[0],m[1])/80+H2(Fx,Fy)/2,'约 15000',15000)
-    # U 形板：完整背面（已取消中间掏空舌头！）+ 两边直折边
-    rc=[(b.UM,b.UX1,22.5,b.UY),(b.UM,b.UM+b.UT,b.UY,b.FO),(b.UX1-b.UT,b.UX1,b.UY,b.FO)];ar=[(q[1]-q[0])*(q[3]-q[2]) for q in rc];cx=sum(a*(q[0]+q[1])/2 for a,q in zip(ar,rc))/sum(ar);cy_=sum(a*(q[2]+q[3])/2 for a,q in zip(ar,rc))/sum(ar)
-    Ix=sum(a*((q[3]-q[2])**2/12+((q[2]+q[3])/2-cy_)**2) for a,q in zip(ar,rc));Iy=sum(a*((q[1]-q[0])**2/12+((q[0]+q[1])/2-cx)**2) for a,q in zip(ar,rc))
-    m=M((b.XF+cx,b.YR+cy_,b.PZ-60));A('U 形板 5052 铝8（无掏空）',abs(m[0])/Ix*max(cy_-22.5,b.FO-cy_)+abs(m[1])/Iy*max(cx-b.UM,b.UX1-cx),190,190)
-    A('51206 推力球轴承 轴向 牛',abs(Fz),54000,54000)
+    A('  加上竖直力（0.6 径向+0.5 轴向）',max(B_+H2(Fx,Fy),.6*(B_+H2(Fx,Fy))+.5*abs(Fz)),11300,11300)
+    # 腿：40x40x5 冷拔无缝方管 Q355。上面套住转向轴，下面穿轮轴
+    TW,TT=b.TW,b.TT;I0=(TW**4-(TW-2*TT)**4)/12;Aq=TW**2-(TW-2*TT)**2;W0=I0/(TW/2);Wh=(I0-2*(25.2*TT*(TW/2-TT/2)**2+25.2*TT**3/12))/(TW/2);Wv=(I0-2*TT*25.2**3/12)/(TW/2)
+    m=M((b.XF,YS,b.PZ+b.SB));A('方管腿（轴的下端处）',(abs(m[0])+abs(m[1]))/W0+abs(Fz)/Aq,355,355)
+    A('方管腿上口管壁（局部弯）',1.5*max(H2(m_[0],m_[1])/(1.0*(b.LT-b.SB)*(TW-2*TT)) for m_ in[M((b.XF,YS,b.PZ+b.LT))])*(TW-2*TT)/4*6/(TT**2)/2,355,355)
+    m=M((b.XF,YS,R));A('方管腿（轮轴孔处）',abs(m[0])/Wh+abs(m[1])/Wv+abs(Fz)/(Aq-2*25.2*TT),355,355)
+    A('  轮轴孔壁',(H2(m[0],m[2])/(TW-TT)+H2(Fx,Fz)/2)/(25*TT),530,530);A('  键槽侧面（电机最大 96 牛米）',96000/(12.5+1.65)/(2*TT*3.3),530,530)
+    m=M((b.XF,YS,0));A('横穿的 M10 受剪 每面 牛',abs(m[2])/30,27800,27800)
+    # 转向板：16 厚平板，最弱在上面那排 M14 孔
+    z_=b.PZ+b.ZU;P_=b.HEAD;xs=[]
+    for p,q in zip(P_,P_[1:]+P_[:1]):
+        if (p[1]>b.ZU)!=(q[1]>b.ZU): xs.append(p[0]+(q[0]-p[0])*(b.ZU-p[1])/(q[1]-p[1]))
+    w_=max(xs)-min(xs)-30;m=M((b.XF,YR+22.5+b.HT/2,z_));A('转向板 6061 铝16（孔处）',abs(m[0])/(w_*b.HT**2/6)+abs(m[1])/(b.HT*w_**2/6),240,240)
     J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
     m=M(J);B_=H2(m[0],m[2])/(2*(b.G+8+20))+H2(Fx,Fz)/2;A('关节轴承 UCFL206 牛',B_,11300,11300);A('主摇臂板 铝8（关节处）',B_*110/(8*90**2/6),240,240);A('关节座侧板 钢5',(H2(m[0],m[2])/50+H2(Fx,Fz)/2)*50/(5*84**2/6),235,235)
     fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
@@ -34,16 +40,13 @@ def show(F,n):
     def two(n_,p,q,x=b.XF):
         c=(np.array(p)+np.array(q))/2;m=np.cross(np.array([x,YW,z0])-np.array([c[0],YR,c[1]]),G_);d=H2(p[0]-q[0],p[1]-q[1]);v=(abs(m[1])/d+H2(Fx,Fz)/2)/(1 if 'U 形' in n_ else 2);A(n_+' 牛/面',v,27000,27000);A('  铝型材孔壁（20 钢套）',v*(1 if 'U 形' in n_ else 2)/(20*4.4),240,240)
     two('后梁和主摇臂 M10×2',(b.PX-190,b.PZ+22.5),(b.PX-90,b.PZ-22.5),b.XR)
-    # 夹持式（外侧 U 形板 + 内侧背板 + 梁内 16mm 钢衬套），前后梁均为 3 颗 M10
+    # 外侧转向板有牙，螺丝从梁里侧穿进来；梁内塞钢套。前 3 颗、后 4 颗 M10
     for n_,H_,x_ in(('斜梁',b.FBH,b.XF),('后梁',b.RBH,b.XR)):
         s_=1 if x_>0 else -1;pt=[(x_+s_*x,b.PZ+z) for x,z in H_];c=np.mean(pt,0);n__=len(pt);r=[H2(a-c[0],q-c[1]) for a,q in pt];F_=np.array([Fx,Fy,Fz]);m=np.cross(np.array([x_,YW,z0])-np.array([c[0],YR,c[1]]),F_);v=abs(m[1])*max(r)/sum(q*q for q in r)+H2(Fx,Fz)/n__
-        A(n_+'和 U 形板 M10 每颗 牛',v,27000,27000);A('  铝型材孔壁（20 钢套）',v/(20*4.4),240,240);A('  U 形板孔壁（可到 2 倍屈服）',v/(10*8),380,380)
+        A(n_+'和转向板 M10 每颗 牛',v,27000,27000);A('  铝型材孔壁（20 钢套）',v/(20*4.4),240,240);A('  转向板牙孔壁',v/(9*b.HT),240,240)
         w_=max(x for x,_ in H_)-min(x for x,_ in H_);TT=[max(abs(m[0])*(45-s2*z)/sum((45-s2*q)**2 for _,q in H_) for s2 in(1,-1))+abs(m[2])/w_ for _,z in H_]
-        # 螺丝到最近折边的距离，减掉大垫片
-        gap=[max(5,min(abs(x+55) if z<20 else 99,abs(55-x),40)-b.BWR(x)) for x,z in H_]
-        A(n_+' M10 每颗 牛（拉）',max(TT),35000,35000);A('  螺丝旁边的板 铝8',max(T_*a_/2/((2*a_+2*b.BWR(x))*64/6) for T_,a_,(x,_) in zip(TT,gap,H_)),190,190)
+        A(n_+' M10 每颗 牛（拉）',max(TT),35000,35000);A('  转向板里的牙（剪）',max(TT)/(math.pi*10*b.HT*.75),140,140)
     m=M((b.XF,YS,b.PZ+b.ZL));f=(H2(m[0],m[1])/(b.ZU-b.ZL)+H2(Fx,Fy));A('轴承 M14 每颗 牛（拉）',f*max(.5,42.9/66),60000,60000)
-    m=M((b.XF,YS,b.PZ-294));A('腿上长 M8 每颗 牛（拉）',H2(m[0],m[1])/80/2,'21000',21000)
 DTMAX=max(q.get('diffT',0) for q in J)
 print(f'\n差动平衡杆（最大扭矩 {DTMAX:.1f} Nm，双 UCFL205 跨距 90mm，悬臂 60mm）')
 F_rod=DTMAX*1000/b.LY;M_diff=F_rod*(b.EYE-b.Z1);F_b205=M_diff/90+F_rod
