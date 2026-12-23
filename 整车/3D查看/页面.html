@@ -50,8 +50,7 @@ const car=new T.Group();S.add(car);
 const piv=(par,x,y,z)=>{const a=new T.Group(),b=new T.Group();a.position.set(x,y,z);b.position.set(-x,-y,-z);a.add(b);par.add(a);return{a,b}};
 const put=(n,to)=>lib[n].forEach(([g,m])=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;to.add(o)});
 put('body',car);const pan=new T.Group();car.add(pan);put('pan',pan);const bar=piv(car,K.DX,0,0);put('bar',bar.b);
-const top=(n,to,x,s)=>{const g=new T.Group();g.scale.x=s;g.position.x=s<0?2*x:0;to.add(g);put(n,g)};     // 左右通用的件：右边转半圈
-const side=[1,-1].map(s=>{const m=new T.Group();m.scale.y=s;car.add(m);const r=piv(m,K.PX,0,K.PZ);put('rocker',r.b);const rs=piv(r.b,K.XR,K.YS,0);put('steer_r',rs.b);top('top_r',r.b,K.XR,s);const b=piv(r.b,K.BX,0,K.BZ);put('bogie',b.b);const fs=piv(b.b,K.XF,K.YS,0);put('steer_f',fs.b);top('top_f',b.b,K.XF,s);return{r,b,rs,fs}});
+const side=[1,-1].map(s=>{const m=new T.Group();m.scale.y=s;car.add(m);const r=piv(m,K.PX,0,K.PZ);put('rocker',r.b);const rs=piv(r.b,K.XR,K.YS,0);put('steer_r',rs.b);const b=piv(r.b,K.BX,0,K.BZ);put('bogie',b.b);const fs=piv(b.b,K.XF,K.YS,0);put('steer_f',fs.b);return{r,b,rs,fs}});
 const rm=new T.MeshStandardMaterial({color:COL.steel}),rods=[1,-1].map(()=>{const g=new T.Group(),c=(r,h)=>new T.Mesh(new T.CylinderGeometry(r,r,h,24),rm),o={g,r:c(4,1),a:c(8,7),b:c(8,7)};o.b.rotation.x=Math.PI/2;g.add(o.r,o.a,o.b);o.r.castShadow=true;car.add(g);return o});
 // 平衡杆真实联动：拉杆长度不变
 const ARM=K.EYE-K.PZ,LINK=K.PX-K.DX,eye=a=>[K.PX+ARM*Math.sin(a*D),K.PZ+ARM*Math.cos(a*D)];
@@ -62,7 +61,7 @@ function pose(){const y=sol(y=>F(st.roc,1,y),-35,35),ar=sol(a=>F(a,-1,y),-45,45)
  [st.roc,ar].forEach((a,i)=>{const q=side[i],s=i?-1:1;q.r.a.rotation.y=a*D;q.b.a.rotation.y=(i?st.bogR:st.bog)*D;q.fs.a.rotation.z=sw?s*sw[i]:s*st.st*D;q.rs.a.rotation.z=sw?s*sw[2+i]:-s*st.st*D;
   const A=new T.Vector3(K.DX-s*K.LY*Math.sin(y*D),s*K.LY*Math.cos(y*D),K.EYE),e=eye(a),B=new T.Vector3(e[0],s*K.LY,e[1]),d=B.clone().sub(A),o=rods[i];o.r.scale.y=d.length()-16;o.r.position.copy(A).add(B).multiplyScalar(.5);o.r.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.a.position.copy(A);o.a.rotation.x=Math.PI/2;o.b.position.copy(B);o.b.rotation.x=0});
  for(const k of['roc','bog','st']){$(k).value=st[k];$(k+'v').textContent=Math.round(st[k])+'°'}dirty=true}
-const TAGS=[['双目相机',160,60,505],['平衡杆',-110,-60,428],['主转轴',-10,160,335,0,side[0].r.b],['转向舵机',260,171,400,0,side[0].b.b],['电机',0,120,105,0,side[0].b.b],['轮子 直径 17 厘米',-300,236,172,0,side[0].rs.b],['电脑',75,0,345,1],['电池',94,-60,248,1],['电机驱动板',-60,-40,272,1]].map(t=>{const e=document.createElement('div');e.className='tag';e.textContent=t[0];stage.append(e);return{e,p:new T.Vector3(t[1],t[2],t[3]),inn:t[4],o:t[5]}});
+const TAGS=[['双目相机',160,60,505],['平衡杆',-110,-60,428],['主转轴',-10,160,335,0,side[0].r.b],['转向舵机（在腿里）',260,190,232,0,side[0].b.b],['电机',0,120,105,0,side[0].b.b],['轮子 直径 17 厘米',-300,236,172,0,side[0].rs.b],['电脑',75,0,345,1],['电池',94,-60,248,1],['电机驱动板',-60,-40,272,1]].map(t=>{const e=document.createElement('div');e.className='tag';e.textContent=t[0];stage.append(e);return{e,p:new T.Vector3(t[1],t[2],t[3]),inn:t[4],o:t[5]}});
 let az=.75,el=.42,dist=1650,dirty=true,names=true,W=1,H=1;const ctr=new T.Vector3(-15,0,225);
 const fit=()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=true};const ro=new ResizeObserver(fit);ro.observe(stage);
 const pts=new Map();let pd=0;stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId);pd=0});
