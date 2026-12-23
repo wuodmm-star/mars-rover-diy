@@ -164,7 +164,8 @@ GBT=-20; GTP=38; ENC=GTP+57+13.5; LB=F-37-1                # LB=后盖内面
 wmotor=lambda: add(box(-20,20,F-27,F,GBT,GTP),cyl(9.25,36,'y',0,F-13.5,0,64),*[cyl(3.9,31,'y',x,F-13.5,z,32) for x,z in MS],cyl(18.5,57,'z',0,MY,GTP+28.5,96),cyl(17.5,13.5,'z',0,MY,GTP+63.75,96))
 WSH=-5-(F+4.5)                          # 出轴长（从轴套端面量）：买加长轴，长了就锯
 MS=[(a*14,GBT+b) for a in(1,-1) for b in(9,49)]      # 齿轮箱正面 4 个 M4
-LS=[(a*x,z) for a in(1,-1) for x,z in((23,-8),(23,88),(17.3,168))]   # 后盖螺丝 M3 自攻
+LS=[(a*x,z) for a in(1,-1) for x,z in((23,-8),(23,88))]       # 电机舱后盖
+LV=[(a*x,z) for a in(1,-1) for x,z in((12,62),(14.1,168))]        # 舵机舱后盖   # 后盖螺丝 M3 自攻
 ZT_=112                                 # 壳的上端
 MC=43                                   # 中轮夹座中心离轮轴（沿斜梁）：上下两面都有，翻过来就是另一边
 SIDE=lambda:[box(*sorted((k*25,k*30)),-84,-56,a,b) for k in(1,-1) for a,b in((-2,45),(59,97))]   # 两侧浅坑，减重
@@ -182,25 +183,34 @@ CP0=158; CP1=175.2; LT=214               # 连接套下端、上端（=下轴承
 OUTL=[(-26.5,BOT),(26.5,BOT),(26.5,96),(20,126),(20,178),(-20,178),(-20,126),(-26.5,96)]
 yzp=lambda P,w:f"extrude2d([{', '.join(f'({a}, {b})' for a,b in P)}], {-w}, {w}) | rot(90, 0, 0) | rot(0, 0, 90)"
 edge=lambda x,y,c:[f"(box({c}, {c}, 500, at=(0, 0, 0)) | rot(0, 0, 45) | move({k*x}, {y}, 0))" for k in(1,-1)]
-def wleg():         # 前后四个角：整条腿一个件，电机、舵机都从后面放进去
-    calf=cut(yzp([(-62,90),(-47,90),(-24.5,112),(-24.5,152),(-46,184),(-62,184)],17),*edge(17,-24.5,7))
-    s=add(cut(xzp(OUTL,LB,F+3),*edge(26.5,F+3,8)),cut(box(-22,22,F,F+9,-14,34),*edge(22,F+9,6)),cyl(13,24,'y',0,F+12,0,96),cyl(19,LT-170,'z',0,-65,(LT+170)/2,96),calf)
-    return cut(s,*shcut(),*SIDE(),box(-10.3,10.3,-75.3,-34.7,SVB-1,SVT+.3),box(-10.3,10.3,-60,-27.6,138.2,141.3),box(-14.6,14.6,LB-3,-75,108,CP1),
-      cyl(14.6,CP1-SVT-.1,'z',0,-65,(CP1+SVT+.1)/2,96),box(-14.6,14.6,LB-3,-65,SVT+.1,CP1),cyl(12.05,6.4,'z',0,-65,CP1+2.9,96),cyl(9.5,60,'z',0,-65,CP1+30,96),cyl(12.05,6.1,'z',0,-65,LT-2.95,96))
+HW=16.5                                 # 细腿半宽
+tilt=lambda e:f"(({e}) | rot(0, -45, 0))"                   # 电机舱：前轮的朝后上方斜 45 度，后轮的左右翻过来
+POD=117                                 # 电机舱封口端
+def pod(): return add(shell(),box(-26.5,26.5,LB,F+3,ZT_-1,POD))
+def wleg():         # 前后四个角：细腿 + 斜着的电机舱，一个件。这是左前/右后用的；右前/左后是镜像
+    e=lambda y,c,x=HW:edge(x,y,c)
+    blade=cut(xzp([(HW,20),(HW,184),(-HW,184),(-HW,112),(-46,83.5),(-10,46)],LB,F+3),*e(F+3,6))
+    calf=cut(yzp([(-62,92),(-47,92),(-24.5,112),(-24.5,152),(-46,182),(-62,182)],HW-1.5),*edge(HW-1.5,-24.5,7))
+    s=add(tilt(pod()),blade,calf,cyl(16.5,LT-170,'z',0,-65,(LT+170)/2,96))
+    return cut(s,*[tilt(c) for c in shcut()],tilt(box(8,42,-84.5,-78,40,52)),box(-9,9,LB-3,-76,55,112),box(-11.5,11.5,LB-3,-53,69,109.5),
+      box(-10.3,10.3,-75.3,-34.7,SVB-1,SVT+.3),box(-10.3,10.3,-60,-27.6,138.2,141.3),box(-11.6,11.6,LB-3,-75,108,CP1),
+      cyl(11.6,CP1-SVT-.1,'z',0,-65,(CP1+SVT+.1)/2,96),box(-11.6,11.6,LB-3,-65,SVT+.1,CP1),cyl(12.05,6.4,'z',0,-65,CP1+2.9,96),box(-12.05,12.05,LB-3,-65,CP1-.1,CP1+6.1),cyl(9.5,60,'z',0,-65,CP1+30,96),cyl(12.05,6.1,'z',0,-65,LT-2.95,96),
+      *[cyl(1.25,14,'y',x,LB+6,z,24) for x,z in LV])
 def fixed():        # 固定座：夹住转向轴，贴在方管外侧；左右前后通用
     s=add(box(-30,30,-81,-61,218,244),box(-30,30,-101,-61,238.2,244),box(-14,14,-70,-46,216,244),cyl(8.5,3,'z',0,-65,215.5,64))
     return cut(s,cyl(6.1,60,'z',0,-65,230,96),box(-1,1,-65,-40,213,245),*[cyl(2.2,60,'x',0,-53.5,z,24) for z in(221,239)],*[cyl(2.2,60,'y',x,-70,228,24) for x in HA],*[cyl(4.2,40,'y',x,-46,228,24) for x in HA],cyl(2.2,30,'z',0,-91,238,24))
 def coup():         # 舵机圆盘和转向轴的连接套
-    s=add(cyl(14,CP1-1.2-CP0,'z',0,-65,(CP1-1.2+CP0)/2,96),cyl(8.3,3,'z',0,-65,CP1-1.5,64))
-    return cut(s,cyl(6.1,20,'z',0,-65,CP0+15.6,96),*[cyl(1.3,5.4,'z',a,-65+b,CP0+2.6,24) for a,b in((7,0),(-7,0),(0,7),(0,-7))],cyl(2.2,20,'y',0,-75,169,24),box(-3.6,3.6,-75.3,-71.9,165.4,180))
+    s=add(cyl(11,CP1-1.2-CP0,'z',0,-65,(CP1-1.2+CP0)/2,96),cyl(8.3,3,'z',0,-65,CP1-1.5,64))
+    return cut(s,cyl(6.1,20,'z',0,-65,CP0+15.6,96),*[cyl(1.3,5.4,'z',a,-65+b,CP0+2.6,24) for a,b in((7,0),(-7,0),(0,7),(0,-7))],cyl(2.2,20,'y',0,-75,169,24),box(-3.6,3.6,-74.9,-71.5,165.4,180))
 def wmid():         # 中轮：同一个壳，躺成顺着斜梁的方向，直接夹在斜梁上（斜梁坐标，X=斜梁方向）
-    s=add(f"({shell()} | rot(0, 90, 0))",box(ZT_-1,ZT_+5,LB,F+3,-26.5,26.5),*[xzp([(MC-46,k*24),(MC+52,k*24),(MC+30,k*(MN+16)),(MC-30,k*(MN+16))],-81,-62) for k in(1,-1)],*[box(MC-30,MC+30,-101,-55,*sorted((k*(MN+10.2),k*(MN+16)))) for k in(1,-1)])
-    return cut(s,*[f"({c} | rot(0, 90, 0))" for c in shcut()],*[box(MC-15,MC+15,-83,-64,*sorted((k*29,k*(MN+10.3)))) for k in(1,-1)],*[cyl(2.2,60,'y',MC+x,-70,k*MN,24) for x in HA for k in(1,-1)],*[cyl(4.2,30,'y',MC+x,-51,k*MN,24) for x in HA for k in(1,-1)])
+    s=add(f"({shell()} | rot(0, 90, 0))",box(ZT_-1,POD,LB,F+3,-26.5,26.5),*[xzp([(MC-46,k*24),(MC+52,k*24),(MC+30,k*(MN+16)),(MC-30,k*(MN+16))],-81,-62) for k in(1,-1)],*[box(MC-30,MC+30,-101,-55,*sorted((k*(MN+10.2),k*(MN+16)))) for k in(1,-1)])
+    return cut(s,*[f"({c} | rot(0, 90, 0))" for c in shcut()],box(108,125,LB-3,LB+6,-4,4),*[box(MC-15,MC+15,-83,-64,*sorted((k*29,k*(MN+10.3)))) for k in(1,-1)],*[cyl(2.2,60,'y',MC+x,-70,k*MN,24) for x in HA for k in(1,-1)],*[cyl(4.2,30,'y',MC+x,-51,k*MN,24) for x in HA for k in(1,-1)])
 PR['wleg']=wleg(); PR['wmid']=wmid()
 PR['fixed']=fixed(); PR['coup']=coup()
-PR['wlid']=cut(add(xzp(OUTL,LB-3,LB-.1),box(-18,18,LB-.2,F-32.2,-12,GTP-2),box(-4,4,LB-.2,-75.4,120,132)),*CH(),box(-4,4,LB-9,LB+9,171,181),*[cyl(1.7,20,'y',x,LB-1,z,24) for x,z in LS])
+PR['wlid']=cut(add(box(-26.5,26.5,LB-3,LB-.1,BOT,POD),box(-18,18,LB-.2,F-32.2,-12,GTP-2)),*CH(),*[cyl(1.7,20,'y',x,LB-1,z,24) for x,z in LS])     # 电机舱后盖，六个轮子一样
+PR['slid']=cut(add(box(-HW,HW,LB-3,LB-.1,54,184),box(-4,4,LB-.2,-75.4,120,132)),box(-4,4,LB-9,LB+9,170,176),*[cyl(1.7,20,'y',x,LB-1,z,24) for x,z in LV])            # 舵机舱后盖
 for k in('mid','cap','plug_l'): PR.pop(k)
-MT={'wlidm':cut(PR['wlid'],box(-40,40,-120,0,ZT_,300)),'servo2':add(box(-10,10,-75,-35,SVB,SVT),box(-10,10,-82,-28,138.5,141)),'horn2':cyl(10,6,'z',0,-65,SVT+3.3),'shaft2':cyl(6,80,'z',0,-65,203.8),'brg2':cut(add(cyl(12,6,'z',0,-65,CP1+3),cyl(12,6,'z',0,-65,LT-3)),cyl(6,80,'z',0,-65,195)),
+MT={'servo2':add(box(-10,10,-75,-35,SVB,SVT),box(-10,10,-82,-28,138.5,141)),'horn2':cyl(10,6,'z',0,-65,SVT+3.3),'shaft2':cyl(6,80,'z',0,-65,203.8),'brg2':cut(add(cyl(12,6,'z',0,-65,CP1+3),cyl(12,6,'z',0,-65,LT-3)),cyl(6,80,'z',0,-65,195)),
     'wmotor':wmotor(),'wshaft':cyl(4,WSH,'y',0,F+4.5+WSH/2,0,48),'wbrg':cut(cyl(8,5,'y',0,F+21.5,0,64),cyl(4,9,'y',0,F+21.5,0,48))}
 WM=[('wmotor','steel'),('wshaft','steel'),('wbrg','steel'),('wlid','orange')]
 wscr=lambda: [(f'wl{i}',bolt('y',x,0,z,LB-3,-80,10,rs=1.2,nut=0,hh=2),'steel') for i,(x,z) in enumerate(LS)]+[(f'wm{i}',bolt('y',x,0,z,F+6,F-4,10,nut=0),'steel') for i,(x,z) in enumerate(MS)]
@@ -239,7 +249,9 @@ def groups(steer=0):
             if steer and m in STEER: e+=f" | move(0, 65, 0) | rot(0, 0, {steer}) | move(0, -65, 0)"
             g[grp].append((f"{'f' if x>0 else 'r'}_{m}",e+f" | move({x}, {YW}, {WR})",mats[m]))
         f='f' if x>0 else 'r';T=(f" | move(0, 65, 0) | rot(0, 0, {steer}) | move(0, -65, 0)" if steer else '')+f" | move({x}, {YW}, {WR})"
-        g[grp]+=[(f'{f}_leg','_wleg'+T,'orange')]+[(f'{f}_leg{n}','_'+n+T,c) for n,c in WM]+[(f'{f}_leg{n}',e+T,c) for n,e,c in wscr()]
+        K=' | rot(0, -45, 0)'+('' if x>0 else ' | scale(-1, 1, 1)');K1='' if x>0 else ' | scale(-1, 1, 1)'
+        g[grp]+=[(f'{f}_leg','_wleg'+K1+T,'orange')]+[(f'{f}_leg{n}','_'+n+K+T,c) for n,c in WM]+[(f'{f}_leg{n}',e+K+T,c) for n,e,c in wscr()]
+        g[grp]+=[(f'{f}_legslid','_slid'+T,'orange')]+[(f'{f}_legsl{i}',bolt('y',a_,0,z_,LB-3,-80,10,rs=1.2,nut=0,hh=2)+T,'steel') for i,(a_,z_) in enumerate(LV)]
         T0=f" | move({x}, {YW}, {WR})"
         g[grp]+=[(f'{f}_{n}','_'+e+(T if q else T0),c) for n,e,c,q in TOP]+[(f'b_hc{f}{z}',bolt('x',0,-53.5,z,14,-14,35)+T0,'steel') for z in(221,239)]
     for m in('flange','adapter','tyre'): g['bogie'].append((f"m_{m}",f"_{m} | move(0, {YW}, {WR})",mats[m]))
@@ -248,7 +260,7 @@ def groups(steer=0):
     N=lambda q:[round(z,1) for z in q];MB=MA+MC
     fr=[SR-a for a in AH]
     P=lambda k,x,z=-JO:bg(f"_{k} | move({x}, 0, {z})")
-    g['bogie']+=[('m_mid',f"_wmid | rot(0, -45, 0) | move(0, {YW}, {WR})",'orange'),*[('m_'+n,f"_{n}{'m' if n=='wlid' else ''} | rot(0, 45, 0) | move(0, {YW}, {WR})",c) for n,c in WM],*[('m_'+n,f"{e} | rot(0, 45, 0) | move(0, {YW}, {WR})",c) for n,e,c in wscr() if n not in('wl2','wl5')],
+    g['bogie']+=[('m_mid',f"_wmid | rot(0, -45, 0) | move(0, {YW}, {WR})",'orange'),*[('m_'+n,f"_{n} | rot(0, 45, 0) | move(0, {YW}, {WR})",c) for n,c in WM],*[('m_'+n,f"{e} | rot(0, 45, 0) | move(0, {YW}, {WR})",c) for n,e,c in wscr()],
       ('beam',bg(tube('斜梁','x',round(Lr,1),Cr,0,-JO,2,N([MB+d-Cr for d in HA]+[d-Cr for d in HA]+[a-Cr for a in fr]))),'alu'),('bblock',bg('_bblock'),'blue'),
       ('ftube',tube('前短梁','x',FL,246,YR,PZ,2,HF,(XF-246,)),'alu'),('plug_f',f"_plug_f | move(246, {YR}, {PZ})",'yellow'),
       ('plugm',P('plug_a',MB),'yellow'),('plugb',P('plug_a',0),'yellow'),('plugd',bg(f"_plug_d | scale(-1, 1, 1) | move({SR-51}, 0, {-JO})"),'yellow'),
