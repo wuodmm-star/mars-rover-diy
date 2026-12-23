@@ -29,19 +29,20 @@ def build(b):
         A('tyre',at(TY,x,y,R),'rubber',S,1,m0+[(EXP,EX2,(0,120,0)),e2(0,150,0)]);A('rim',at(RI,x,y,R),'steel',S,1,m0+[(EXP,EX2,(0,120,0))])
         A('hub',at(HU,x,y,R),'black',S,1,m0);A('lug',at(LUG,x,y,R),'steel',S,1,m0+[(EXP,EX2,(0,190,0)),e2(0,180,0)])
     # ---- 四个转向头和腿。模块=电机座+电机+联轴器+两个轴承+转向轴+腿，四颗长 M12 把它和两块板夹在一起
-    for w,x,m,PL,PH,base,par in(('f',XF,1,FP,FPH,[bog],'bogie'),('r',XR,-1,RP,RPH,[roc],'rocker')):
+    for w,x,m,BH,base,par in(('f',XF,1,FBH,[bog],'bogie'),('r',XR,-1,RBH,[roc],'rocker')):
         T=lambda e:f"({e} | scale({m}, 1, 1) | move({x}, {YR}, {PZ}))";TS=lambda e:f"({e} | scale({m}, 1, 1) | move({x}, {YS}, {PZ}))"
-        nm='fplate' if w=='f' else 'rplate';u12=XZ(HCH,13);bh=XZ(PH,11)
-        A(nm,T(plate(PL,PH,22.5,30.5)),'steel',par,1,base+[e1(70)]);A(nm,T(plate(PL,PH,-30.5,-22.5)),'steel',par,1,base+[e1(-60)])
-        A('b10L',T(by(bh,30.5,1,72,10)),'steel',par,1,base+[e1(170)]);A('n10',T(ny(bh,-30.5,1,10)),'steel',par,1,base+[e1(-105)])
-        A('spa',T(add(*[ring(12,6,44.8,'y',a,0,z) for a,z in u12])),'steel',par,1,base)
-        S='steer_'+w;md=[(1.4,2,(0,210,0))]+base
-        A('b12L',T(by(u12,50,1,95,12)),'steel',par,1,[(1,1.4,(0,110,0))]+md);A('n12',T(ny(u12,-30.5,1,12)),'steel',par,1,[(1,1.4,(0,-25,0))]+base+[e1(-80)])
-        A('seat',T(seat()),'steel',par,1,md+[(8.2,8.6,(0,-50,0))])
+        S='steer_'+w;md=[(1.4,2,(0,210,0))]+base;ld=md+[(7.08,7.2,(0,0,40)),(7.2,7.4,(0,250,0))];lo=B12[2:];up2=B12[:2]
+        A('upl',T(upl()),'steel',par,1,md);A('lid',T(lidp()),'teal',par,1,ld)
+        A('n12',T(ny(lo,UD+2,-1,12)),'steel',par,1,md+[(7,7.08,(0,60,0))])
+        A('b10L',T(by(BH,UY+3,1,73,10)),'steel',par,1,md+[e1(95)])
+        A('wash',T(add(*[ring(15,5.2,3,'y',a,-24,z) for a,z in BH])),'steel',par,1,[(1,1.3,(0,-20,0))]+base);A('n10',T(ny(BH,-25.5,1,10)),'steel',par,1,[(1,1.3,(0,-45,0))]+base)
+        A('wash',T(add(*[ring(BWR(a),5.2,3,'y',a,UY+1.5,z) for a,z in BH])),'steel',par,1,md+[e1(60)])
+        A('b12s',T(by(up2,22.5,-1,40,12)),'steel',par,1,md+[e1(-60)]);A('b12L',T(by(lo,22.5,-1,135,12)),'steel',par,1,md+[e1(-150)])
+        A('n12',T(ny(up2+lo,UY+15.5,-1,12)),'steel',par,1,md+[e1(190)])
         mot=cut(add(cyl(36,42,'z',0,O,ZM+31,48),*[cyl(8,14,'z',a,O+c,ZM+7,20) for a,c in M6],cyl(31,104,'x',-88,O+35,ZM+35,48)+" | bevel(outer_rim, 6, segs=2)",cyl(14,60,'x',-12,O+35,ZM+35,32),cyl(5,48,'z',0,O,ZM-12,24)),*[cyl(3.15,20,'z',a,O+c,ZM,20) for a,c in M6])
-        A('smotor',T(mot),'blue',par,1,md+[(7.1,7.5,(0,0,140))]);A('b6',T(bz([(a,O+c) for a,c in M6],ZM-4,-1,13,6)),'steel',par,1,md+[(8,8.2,(0,0,-30)),(8.5,9,(0,0,-30))])
-        for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*hy([(60.5,z),(-60.5,z)],13))),'blue',par,1,md+[(8.5,9,(0,75,0))])
-        A('coup',TS(cut(cyl(27.5,78,'z',0,0,-45,48),cyl(15.12,40,'z',0,0,-68,48),cyl(5.12,40,'z',0,0,-16,32))),'red',S,1,md+[(7.6,8,(0,120,0))])
+        A('smotor',T(mot),'blue',par,1,md+[(7.4,7.65,(0,0,160))]);A('b6',T(bz([(a,O+c) for a,c in M6],ZM-UT,-1,17,6)),'steel',par,1,md+[(8,8.2,(0,0,-30))])
+        for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*hy([(60.5,z),(-60.5,z)],13))),'blue',par,1,md+[(8.5,9,(0,130,0))])
+        A('coup',TS(cut(cyl(27.5,78,'z',0,0,-49,48),cyl(15.12,44,'z',0,0,-70,48),cyl(5.12,48,'z',0,0,-24,32))),'red',S,1,md+[(7.65,8,(0,120,0))])
         lm=md+[(7,7.5,(0,0,-250))];dn2=(EXP,EX2,(0,0,-150));ax=[(LX,R-PZ+z) for _,z,_2 in AXH];s4=[(y,z) for y,z,_ in SKH]
         A('shaft30',TS(cyl(15,-50-SB,'z',0,0,(SB-50)/2,40)),'steel',S,1,lm)
         for z in(-254,-334): A('sk',TS(cut(sk(z),cyl(15.12,60,'z',0,0,z,64),*[cyl(5.4,60,'x',SKX+6,y,z,20) for y in(32,-32)])),'blue',S,1,lm+[dn2,(8.6,9,(70*m,0,0))])
@@ -53,23 +54,22 @@ def build(b):
         A('col25',TS(ring(22,12.5,15,'y',0,4,R-PZ)),'blue',S,1,lm+[dn2])
     # ---- 主摇臂（原点=主转轴）
     T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=XZ(ARMH,15);f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
-    rb=[(XR-PX-x,z) for x,z in XZ(RPH,11)];xa,xb=XR+45-PX,-62
+    rb=[(XR-PX-x,z) for x,z in RBH];xa,xb=XR-85-PX,-62
     A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,11))),'alu',K,1,o)
-    for yy,dy in(((G,G+8),70),((-G-8,-G),-60)): A('arm',T(plate(ARM,ARMH,*yy)),'steel',K,1,o+[e1(dy)])
-    A('lever',T(plate(LEV,LEVH,-G,-G+8)),'blue',K,1,o+[e1(-35)])
+    A('arm',T(plate(ARM,ARMH,G,G+8)),'steel',K,1,o+[e1(70)]);A('armi',T(plate(ARMI,ARMIH,-G-8,-G)),'steel',K,1,o+[e1(-60)])
     for s,dy in((1,30),(-1,-25)): A('wash',T(add(*[ring(10,5,6.3,'y',x,s*(22.5+3.2),z) for x,z in ra])),'steel',K,1,o+[e1(dy)])
     A('b10L',T(by(ra,G+8,1,86,10)),'steel',K,1,o+[e1(230)]);A('n10',T(ny(ra,-G-8,1,10)),'steel',K,1,o+[e1(-105)])
     u8=fl((87.5,50),51,30,40,144,15);u6=fl((74,40),40,25,30,117,13)
     A('ucfl208',T(f"(({u8}) | rot(0, 0, 67.5) | rot(-90, 0, 0) | scale(1, 1, -1) | move(0, {G+8}, 0))"),'blue',K,1,o+[e1(150)]);A('ucfl208',T(f"(({u8}) | rot(0, 0, 67.5) | rot(90, 0, 0) | move(0, {-G-8}, 0))"),'blue',K,1,o+[e1(-120)])
-    A('b14L',T(by(h8,G+22,1,117,14)),'steel',K,1,o+[e1(290)]);A('n14',T(ny(h8,-G-22,1,14)),'steel',K,1,o+[e1(-165)]);A('spa',T(add(*[ring(12,7,2*G-8.2,'y',x,4,z) for x,z in h8])),'steel',K,1,o)
+    A('b14L',T(by(h8,G+22,1,117,14)),'steel',K,1,o+[e1(290)]);A('n14',T(ny(h8,-G-22,1,14)),'steel',K,1,o+[e1(-165)]);A('spa',T(add(*[ring(12,7,2*G-.4,'y',x,0,z) for x,z in h8])),'steel',K,1,o)
     for s,dy in((1,125),(-1,-110)): A('ucfl206',J(f"(({u6}) | rot({-90*s}, 0, 0) | move(0, {s*(G+8)}, 0))"),'blue',K,1,o+[e1(dy)])
     A('b12L',J(by(f6,G+22,1,115,12)),'steel',K,1,o+[e1(260)]);A('n12',J(ny(f6,-G-22,1,12)),'steel',K,1,o+[e1(-155)])
     A('pin',J(add(*[ring(15,6,2*G-.4,'y',x,0,0) for x,_ in f6])),'steel',K,1,o)
     A('shaft30',cyl(15,2*(G+8+42),'y',BX,YR,BZ,40),'steel',K,1,[(5,5.4,(0,240,0)),roc])
     # ---- 前中摇臂（关节坐标，X 顺着斜梁）
-    K='bogie';o=[bog];hi=SR-10;Xe=((EX-BX)+(PZ-BZ))*r2;zb=-JO
-    sd=XZ(SADH,11);fh=[(Xe-40,zb-22.5),(Xe-125,zb+22.5)];mh=[(MA+44,zb-22.5),(MA+98,zb+22.5)];sk2=[(32,0),(-32,0)]
-    A('beamb',J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,11),*[cyl(5.4,24,'z',x,0,45+zb,20) for x in(32,-32)])),'alu',K,1,o)
+    K='bogie';o=[bog];hi=XEB+112;zb=-JO
+    sd=XZ(SADH,11);fh=[(XEB+((XF+x-EX)+z)*r2,zb+(z-(XF+x-EX))*r2) for x,z in FBH];mh=[(MA+44,zb-22.5),(MA+98,zb+22.5)];sk2=[(32,0),(-32,0)]
+    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,11),*[cyl(5.4,24,'z',x,0,45+zb,20) for x in(32,-32)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
     for yy,dy in(((22.5,27.5),60),((-27.5,-22.5),-50)): A('sad',J(plate(SAD,SADH,*yy)),'steel',K,1,o+[e1(dy)])
     A('b10L',J(by(sd,27.5,1,66,10)),'steel',K,1,o+[e1(150)]);A('n10',J(ny(sd,-27.5,1,10)),'steel',K,1,o+[e1(-90)])
     q=60*r2;A('sk',J(cut(add(box(-42,42,-14,14,45-JO,57-JO),box(-24,24,-14,14,45-JO,18)),cyl(15.12,60,'y',0,0,0,64),*[cyl(5.4,60,'z',x,0,50-JO,20) for x in(32,-32)])),'blue',K,1,o+[e2(-q,0,q)])
@@ -114,7 +114,7 @@ def build(b):
     A('b6',bz([(DX,28),(DX,-28)],DZ-23,-1,14,6),'steel',K,0,ub+[(EXP,9,(0,0,-50))])
     K='rod';zr=EYE;ru=[(4.4,5,(0,0,430)),up];ly=LY
     A('rod',cut(add(cyl(5,PX-DX-20,'x',(PX+DX)/2,ly,zr,24),cyl(13,14,'z',DX,ly,zr,32),cyl(13,14,'y',PX,ly,zr,32)),cyl(4.2,30,'z',DX,ly,zr,24),cyl(5.2,30,'y',PX,ly,zr,24)),'steel',K,1,ru)
-    A('b10e',by([(PX,zr)],ly+7,1,40,10),'steel',K,1,[(4,4.4,(0,75,0)),*ru]);A('n10',ny([(PX,zr)],YR-G,1,10),'steel',K,1,[(4,4.4,(0,-45,0)),*ru])
+    A('b10e',by([(PX,zr)],ly+7,1,40,10),'steel',K,1,[(4,4.4,(0,75,0)),*ru]);A('n10',ny([(PX,zr)],YR-G-8,1,10),'steel',K,1,[(4,4.4,(0,-45,0)),*ru])
     A('spc',ring(8,4,7.6,'z',DX,ly,DZ+19),'steel',K,1,[(4.4,5,(0,0,365)),up]);A('b8s',bz([(DX,ly)],zr+7,1,29,8),'steel',K,1,[(4,4.4,(0,0,50)),*ru])
     return P
-STEPS=['把车架起来，松开轮子轴上的轴环，六个轮子往外抽','每个转向头抽出四颗长螺丝，电机、轴承、腿一整个模块往外拿','松开顶盖四角的螺丝，顶盖连着相机往前滑出来','电池、电脑、驱动器依次从上面拿出来','松开拉杆两头，拉杆、平衡杆和轴承往上拿','抽出关节轴，前面的斜梁往前下方拿开','整个主摇臂从大钢轴上往外滑出来','拆主转轴座板，车身上下两圈分开；转向模块里先提电机、再抽出腿','全部散开：先抽螺丝，再分开板子；面板从槽里退出来']
+STEPS=['把车架起来，松开轮子轴上的轴环，六个轮子往外抽','每个转向头只松两三颗螺母，电机、轴承、腿整个头往外拿','松开顶盖四角的螺丝，顶盖连着相机往前滑出来','电池、电脑、驱动器依次从上面拿出来','松开拉杆两头，拉杆、平衡杆和轴承往上拿','抽出关节轴，前面的斜梁往前下方拿开','整个主摇臂从大钢轴上往外滑出来','拆主转轴座板，车身上下两圈分开；转向头松两颗螺母提下盖子，提出电机，抽出腿','全部散开：先抽螺丝，再分开板子；面板从槽里退出来']

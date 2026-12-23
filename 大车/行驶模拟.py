@@ -26,8 +26,8 @@ def urdf(mass_extra=0.):
     for sd,t in((1,'L'),(-1,'R')):
         y=sd*v.YR/1000;yw=sd*v.YW/1000;ys=sd*v.YS/1000;P=m(v.PX,0,v.PZ);Bp=m(v.BX,0,v.BZ)
         rel=lambda x,yy,z,o:(x/1000-o[0],yy,z/1000-o[2])
-        L.append(link('rk'+t,14.,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
-        L.append(link('bg'+t,13.5,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(185,y,425,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
+        L.append(link('rk'+t,14.6,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
+        L.append(link('bg'+t,13.7,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(225,y,440,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
         for q,par,X,o in(('f','bg',v.XF,Bp),('r','rk',v.XR,P)):
             L.append(link(q+'s'+t,4.6,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
             L.append(link(q+'w'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
