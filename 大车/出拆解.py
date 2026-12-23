@@ -17,4 +17,5 @@ if __name__=='__main__':
         V=T.reshape(-1,3);c=(V.min(0)+V.max(0))/2;u,ix=np.unique(np.round((V-c)*30).astype(np.int16),axis=0,return_inverse=True)
         D.append(dict(k=k,m=m,g=g,s=s,mv=mv,c=[round(float(q),2) for q in c],z=[round(float(q),1) for q in V.max(0)-V.min(0)],p=b64(u.astype('<i2')),i=b64(ix.reshape(-1).astype('<u2')),n=len(T)));assert len(u)<65536
     open('3D查看/拆解数据.js','w',encoding='utf8').write('const PT='+json.dumps(D,separators=(',',':'))+';\nconst STEPS='+json.dumps(STEPS,ensure_ascii=False)+';\n');print(len(D),'件',sum(d['n'] for d in D),'面',os.path.getsize('3D查看/拆解数据.js')//1024,'KB')
-    t=open('3D查看/拆开看_页面.html',encoding='utf8').read();open('3D查看/大车拆开看.html','w',encoding='utf8').write(t.replace('/*DATA*/',open('3D查看/拆解数据.js',encoding='utf8').read()))
+    import subprocess;print(subprocess.run(['D:/anconda/envs/pytorch/python.exe','-X','utf8','线束.py'],capture_output=True,text=True,encoding='utf8',check=True).stdout)      # 零件改了就重新查一遍线
+    t=open('3D查看/拆开看_页面.html',encoding='utf8').read();open('3D查看/大车拆开看.html','w',encoding='utf8').write(t.replace('/*DATA*/',open('3D查看/拆解数据.js',encoding='utf8').read()).replace('/*WIRE*/',open('线束数据.json',encoding='utf8').read()))

@@ -114,13 +114,13 @@ def build(b):
         f=lambda e:f"(({e}) | rot(0, 0, {t}) | move({cx-6}, {(1 if t>0 else -1)*72}, {Z1+143}))"
         A('cam',f(box(5,31,-85,85,-28,28)),'orange',K,0,cmv+[(EXP,9,(0,0,60))]);A('lens',f(add(*[cyl(15,8,'x',35.1,d,0,40) for d in(50,-50)])),'black',K,0,cmv+[(EXP,9,(0,0,60))])
     K='pan';c=3
-    A('pant',cut(box(X0-c,X1-38,-BW-c,BW+c,Z1,Z1+4),box(X0-20,DX+68,-40,40,Z1-5,Z1+9),*[cyl(4.5,20,'z',x,y,Z1,20) for x,y in((X1-50,yb),(X1-50,-yb),(-60,yb),(-60,-yb))]),'teal',K,0,lid);A('b8s',bz([(X1-50,yb),(X1-50,-yb),(-60,yb),(-60,-yb)],Z1+4,1,10,8),'steel',K,0,[(2.05,2.2,(0,0,20)),(2.2,2.55,(420,0,0)),(2.55,2.9,(0,0,580)),up])
+    A('pant',cut(box(X0-c,X1-38,-BW-c,BW+c,Z1,Z1+4),box(X1-50,X1-30,-16,16,Z1-5,Z1+9),box(X0-20,DX+68,-40,40,Z1-5,Z1+9),*[cyl(4.5,20,'z',x,y,Z1,20) for x,y in((X1-50,yb),(X1-50,-yb),(-60,yb),(-60,-yb))]),'teal',K,0,lid);A('b8s',bz([(X1-50,yb),(X1-50,-yb),(-60,yb),(-60,-yb)],Z1+4,1,10,8),'steel',K,0,[(2.05,2.2,(0,0,20)),(2.2,2.55,(420,0,0)),(2.55,2.9,(0,0,580)),up])
     # 顶盖后片：盖住给平衡杆轴承让出来的口子，往后抽
     rm=[(2.05,2.2,(-240,0,0)),(2.2,2.5,(0,0,500)),up];fo=[(DX-67.5,-15),(DX-37,-37.5),(DX+200,-37.5),(DX+200,37.5),(DX-37,37.5),(DX-67.5,15)]
     A('panr',cut(box(X0-c,DX+76,-52,52,Z1+4,Z1+7),xyp(fo,Z1,Z1+12),*[cyl(4.5,30,'z',X0+h,y,Z1,20) for y in(25,-25)]),'teal',K,0,rm);A('b8s',bz([(X0+h,25),(X0+h,-25)],Z1+7,1,12,8),'steel',K,0,[(2,2.05,(0,0,30)),*rm])
     ZP=(Z0+23,Z1-23)
     for a,b_,d in((X0+23,PX-SKB-8,-40),(PX+SKB+8,X1-23,40)): A('pans',box(a,b_,yb-1.5,yb+1.5,*ZP),'teal',K,1,[(EXP,EX2,(d,0,0))])
-    A('pans',cut(box(PX-SKB+8,PX+SKB-8,yb-1.5,yb+1.5,*ZP),box(PX-31,PX+31,yb-9,yb+9,PZ-37,PZ+90),box(PX-SKB,PX+SKB,yb-9,yb+9,PZ+24,PZ+90)),'teal',K,1)
+    A('pans',cut(box(PX-SKB+8,PX+SKB-8,yb-1.5,yb+1.5,*ZP),box(PX-31,PX+31,yb-9,yb+9,PZ-37,PZ+90),box(PX-SKB,PX+SKB,yb-9,yb+9,PZ+24,PZ+90),cyl(14.6,20,'y',0,yb,568,40),cyl(11,20,'y',-62,yb,570,40)),'teal',K,1)      # 两个过线孔，波纹管从这里进车身
     for x,k,d in((X1-h,'panf',60),(X0+h,'panb',-60)): A(k,cut(box(x-1.5,x+1.5,-BW+23,BW-23,*ZP),*[box(x-9,x+9,*sorted((s*(BW-32),s*BW)),*zz) for s in(1,-1) for zz in((Z0,Z0+30.2),(Z1-30.2,Z1))]),'teal',K,0,[(EXP,EX2,(d,0,0))])
     for a,b_,d in((X0+23,PX-8,-22),(PX+8,107,7),(123,177,21),(193,X1-23,35)): A('pand',box(a,b_,-BW+23,BW-23,Z0+h-1.5,Z0+h+1.5),'teal',K,0,[dnn,(EX2,9,(d,0,0))])
     # ---- 平衡杆（降低偏心至 DZ=EYE=830 + 贯穿 165mm 轴穿过双 UCFL205 + 鱼眼关节拉杆）

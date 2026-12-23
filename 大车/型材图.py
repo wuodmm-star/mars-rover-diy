@@ -47,17 +47,17 @@ def pan(name,w,hh,n,holes=(),cuts=(),tip=''):
     if tip: txt(50,tip,19,(90,90,90))
     X=lambda x:70+x*K;Y=lambda z:y+(hh-z)*K;d.rectangle((X(0),Y(hh),X(w),Y(0)),fill=(225,240,240),outline='black',width=3)
     for x0,x1,z0,z1 in cuts: d.rectangle((X(x0),Y(z1),X(x1),Y(z0)),fill='white',outline=(200,40,40),width=3)
-    for x,z,D in holes: d.ellipse((X(x)-D/2,Y(z)-D/2,X(x)+D/2,Y(z)+D/2),outline=(200,40,40),width=2,fill='white')
+    for x,z,D in holes: d.ellipse((X(x)-D*K/2,Y(z)-D*K/2,X(x)+D*K/2,Y(z)+D*K/2),outline=(200,40,40),width=2,fill='white')
     q=[f'缺口：左右 {a:.0f}～{c:.0f}，上下 {e:.0f}～{g:.0f}' for a,c,e,g in cuts]+[f'孔 {D:g}：离左边 {x:.0f}，离下边 {z:.0f}' for x,z,D in holes];yy=y;x_=max(X(w)+40,620)
     for i,t in enumerate(q): d.text((x_,yy+i*27),t,font=f(19),fill=(170,30,30))
     y=int(max(Y(0),yy+27*len(q)))+36
 a0,a1=X0+23,PX-b.SKB-8;pan('侧面后块',a1-a0,hz,2);a0,a1=PX+b.SKB+8,X1-23;pan('侧面前块',a1-a0,hz,2)
 a0,a1=PX-b.SKB+8,PX+b.SKB-8;w=a1-a0;zz=Z0+23
-pan('侧面中块（主转轴两边）',w,hz,2,cuts=[(PX-31-a0,PX+31-a0,b.PZ-37-zz,b.PZ+25-zz),(0,w,b.PZ+24-zz,hz)],tip='上半截让开 SK40 轴座')
+pan('侧面中块（主转轴两边）',w,hz,2,holes=[(0-a0,568-zz,29.2),(-62-a0,570-zz,22)],cuts=[(PX-31-a0,PX+31-a0,b.PZ-37-zz,b.PZ+25-zz),(0,w,b.PZ+24-zz,hz)],tip='上半截让开 SK40 轴座；下面两个圆孔过线')
 pan('前后面板',wy,hz,2,tip='四个角各切掉 9×8 的小缺口，让开横梁')
 for n,(a,c) in zip(('底板 1（最后）','底板 2','底板 3','底板 4（最前）'),((X0+23,PX-8),(PX+8,107),(123,177),(193,X1-23))): pan(n,c-a,wy,1)
 yb=BW-h;tw=X1-38-(X0-3);td=2*BW+6
-pan('顶盖',tw,td,1,holes=[(x-(X0-3),s_*yb+td/2,9) for x in(X1-50,-60) for s_ in(1,-1)],cuts=[(0,DX+68-(X0-3),td/2-40,td/2+40)],tip='4 毫米厚')
+pan('顶盖',tw,td,1,holes=[(x-(X0-3),s_*yb+td/2,9) for x in(X1-50,-60) for s_ in(1,-1)],cuts=[(0,DX+68-(X0-3),td/2-40,td/2+40),(X1-50-(X0-3),tw,td/2-16,td/2+16)],tip='4 毫米厚；右边中间的小缺口过相机线')
 pan('顶盖后片',DX+76-(X0-3),104,1,holes=[(h+3,52+s_*25,9) for s_ in(1,-1)],cuts=[(DX-52-(X0-3),DX+76-(X0-3),52-37.5,52+37.5)],tip='缺口尖头那边切 45 度斜角更贴合，切成方的也能用，缝里贴泡棉')
 im.crop((0,0,W,y+20)).save('钢板切割/面板裁切图.png')
 print('斜梁上边 %.1f 下边 %.1f'%(Lt,Lb),'后梁 %.1f'%(xb-xa),'方管腿 %.1f'%(b.LT-b.LB),'前后梁 %.0f'%LL,'立柱 %.0f'%(Z1-Z0-60),'左右梁 %.0f'%(2*BW-60),'平衡杆 %.0f'%(2*b.LY+30))
