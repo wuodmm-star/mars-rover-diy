@@ -51,8 +51,8 @@ def build(b):
         cm=[(7.15,7.4,(0,0,330))]
         A('mcap',T(cap),'alu',par,1,md+cm);A('b5',T(bz(CPH,ZM+3,1,10,5)),'steel',par,1,md+[(7,7.15,(0,0,20)),*cm])
         # 角度传感器：轴环外面套一圈打印齿轮，带动旁边的小齿轮，小齿轮轴上的磁铁对着芯片
-        A('enc',T(add(cyl(14,10,'z',-47.2,O,-44,40),cyl(3,18,'z',-47.2,O,-31,16))),'black',par,1,up1(115)+[(8.5,9,(0,0,-22))])
-        A('gear',TS(ring(33,27,10,'z',0,0,-44)),'orange',S,1,md+[(7.65,8,(0,90,0))])
+        A('enc',T(g28()),'black',par,1,up1(115)+[(8.5,9,(0,0,-22))])
+        A('gear',TS(g66()),'orange',S,1,md+[(7.65,8,(0,90,0))])
         for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*[cyl(7.1,18,'y',x,UY+9,z,24) for x in(33,-33)])),'blue',par,1,md+[(8.5,9,(0,130,0))])
         A('coup',TS(cut(cyl(27.5,78,'z',0,0,5,48),cyl(15.12,40,'z',0,0,-16,48),cyl(5.12,60,'z',0,0,34,32))),'red',S,1,md+[(7.65,8,(0,120,0))])
         A('col30',TS(ring(27,15.05,15,'z',0,0,-43.5)),'blue',S,1,md+[(7.65,8,(0,90,0))])      # 上轴承上方 30 开口夹紧轴环（防轮子悬空下落）
@@ -60,38 +60,38 @@ def build(b):
         A('shim',TS(ring(21,15.05,3,'z',0,0,-238.5)),'steel',S,1,md+[(7,7.5,(0,0,-140))])       # 30x42x3 标准调整垫片
         lm=md+[(7,7.5,(0,0,-250))];dn2=(EXP,EX2,(0,0,-150));ax=[(LX,R-PZ+z) for _,z,_2 in AXH];s4=[(y,z) for y,z,_ in SKH]
         A('shaft30',TS(cyl(15,ST-SB,'z',0,0,(SB+ST)/2,40)),'steel',S,1,lm)
-        for z in(-254,-334): A('sk',TS(cut(sk(z),cyl(15.12,60,'z',0,0,z,64),*[cyl(5.4,60,'x',SKX+6,y,z,20) for y in(32,-32)])),'blue',S,1,lm+[dn2,(8.6,9,(70*m,0,0))])
-        A('b10L',TS(bx(s4,SKX+12,1,80,10)),'steel',S,1,lm+[dn2,(8.5,9,(170*m,0,0))]);A('n10',TS(nx(s4,LX-30.5,1,10)),'steel',S,1,lm+[dn2,(8.5,9,(-85*m,0,0))])
-        A('skp',TS(cut(box(LX-30.5,LX-22.5,-43,43,-348,-240),*[cyl(5.5,30,'x',LX-26,y,z,20) for y,z in s4])),'steel',S,1,lm+[dn2,(8.5,9,(-45*m,0,0))])
+        for z in(-254,-334): A('sk',TS(cut(sk(z),cyl(15.12,60,'z',0,0,z,64),*[cyl(4.5,60,'x',SKX+6,y,z,20) for y in(32,-32)])),'blue',S,1,lm+[dn2,(8.6,9,(70*m,0,0))])
+        A('b8L',TS(bx(s4,SKX+12,1,80,8)),'steel',S,1,lm+[dn2,(8.5,9,(170*m,0,0))]);A('n8',TS(nx(s4,LX-30.5,1,8)),'steel',S,1,lm+[dn2,(8.5,9,(-85*m,0,0))])
+        A('skp',TS(cut(box(LX-30.5,LX-22.5,-43,43,-348,-240),*[cyl(4.5,30,'x',LX-26,y,z,20) for y,z in s4])),'steel',S,1,lm+[dn2,(8.5,9,(-45*m,0,0))])
         A('leg',TS(cut(prof('z',LT-(R-25-PZ),LX,0,(LT+R-25-PZ)/2),*hy(ax,16.2))),'alu',S,1,lm+[dn2])
         A('slv',TS(add(*[ring(8,5.15,44.6,'y',a,0,z) for a,z in ax])),'steel',S,1,lm+[dn2])
         for yy,dy in(((22.5,30.5),45),((-30.5,-22.5),-40)): A('axp',TS(M(cut(plate(AXP,AXH,*yy),*KEYH(*yy)),0,0,R-PZ)),'steel',S,1,lm+[dn2,(8.5,9,(0,dy,0))])
         A('b10L',TS(by(ax,30.5,1,80,10)),'steel',S,1,lm+[dn2,(8.5,9,(0,145,0))]);A('n10',TS(ny(ax,-30.5,1,10)),'steel',S,1,lm+[dn2,(8.5,9,(0,-80,0))])
         A('col25',TS(ring(23,12.5,15,'y',0,4,R-PZ)),'blue',S,1,lm+[dn2])      # 25 双开夹紧轴环（取代顶丝轴环）
     # ---- 主摇臂（原点=主转轴）
-    T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=XZ(ARMH,15);f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
+    T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=B8;f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
     rb=[(XR-PX-x,z) for x,z in RBH];xa,xb=XR-85-PX,-62
     A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,20.2))),'alu',K,1,o)
     A('slv',T(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in ra])),'steel',K,1,o)
     A('arm',T(plate(ARM,ARMH,G,G+8)),'steel',K,1,o+[e1(70)]);A('armi',T(plate(ARMI,ARMIH,-G-8,-G)),'steel',K,1,o+[e1(-60)])
     for s,dy in((1,30),(-1,-25)): A('armp',T(plate(ARMP,ARMPH,s*22.5 if s>0 else -G,G if s>0 else -22.5)),'steel',K,1,o+[e1(dy)])      # 8mm 整块铝垫板取代 4 片平垫
     A('b10L',T(by(ra,G+8,1,90,10)),'steel',K,1,o+[e1(230)]);A('n10',T(ny(ra,-G-8,1,10)),'steel',K,1,o+[e1(-105)])
-    u8=fl((87.5,50),51,30,40,144,15);u6=fl((74,40),40,25,30,117,13)
+    u8=fl((87.5,50),51,30,40,144,16);u6=fl((74,40),40,25,30,117,16)
     A('ucfl208',T(f"(({u8}) | rot(0, 0, 67.5) | rot(-90, 0, 0) | scale(1, 1, -1) | move(0, {G+8}, 0))"),'blue',K,1,o+[e1(150)]);A('ucfl208',T(f"(({u8}) | rot(0, 0, 67.5) | rot(90, 0, 0) | move(0, {-G-8}, 0))"),'blue',K,1,o+[e1(-120)])
     A('b14L',T(by(h8,G+22,1,120,14)),'steel',K,1,o+[e1(290)]);A('n14',T(ny(h8,-G-22,1,14)),'steel',K,1,o+[e1(-165)]);A('spa',T(add(*[ring(12,7,2*G-.4,'y',x,0,z) for x,z in h8])),'steel',K,1,o)
     for s,dy in((1,125),(-1,-110)): A('ucfl206',J(f"(({u6}) | rot({-90*s}, 0, 0) | move(0, {s*(G+8)}, 0))"),'blue',K,1,o+[e1(dy)])
-    A('b12L',J(by(f6,G+22,1,120,12)),'steel',K,1,o+[e1(260)]);A('n12',J(ny(f6,-G-22,1,12)),'steel',K,1,o+[e1(-155)])
-    A('pin',J(add(*[ring(15,6,2*G-.4,'y',x,0,0) for x,_ in f6])),'steel',K,1,o)
+    A('b14L',J(by(f6,G+22,1,120,14)),'steel',K,1,o+[e1(260)]);A('n14',J(ny(f6,-G-22,1,14)),'steel',K,1,o+[e1(-155)])
+    A('pin',J(add(*[ring(15,7,2*G-.4,'y',x,0,0) for x,_ in f6])),'steel',K,1,o)
     A('shaft30',cyl(15,2*(G+8+42),'y',BX,YR,BZ,40),'steel',K,1,[(5,5.4,(0,240,0)),roc])
     # ---- 前中摇臂（关节坐标，X 顺着斜梁）
     K='bogie';o=[bog];hi=XEB+112;zb=-JO
     sd=XZ(SADH,11);fh=[(XEB+((XF+x-EX)+z)*r2,zb+(z-(XF+x-EX))*r2) for x,z in FBH];mh=[(MA+44,zb-22.5),(MA+98,zb+22.5)];sk2=[(32,0),(-32,0)]
-    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(5.4,24,'z',x,0,45+zb,20) for x in(32,-32)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
+    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(4.5,24,'z',x,0,45+zb,20) for x in(32,-32)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
     A('slv',J(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in sd+mh])),'steel',K,1,o)
     for yy,dy in(((22.5,27.5),60),((-27.5,-22.5),-50)): A('sad',J(plate(SAD,SADH,*yy)),'steel',K,1,o+[e1(dy)])
     A('b10L',J(by(sd,27.5,1,70,10)),'steel',K,1,o+[e1(150)]);A('n10',J(ny(sd,-27.5,1,10)),'steel',K,1,o+[e1(-90)])
-    q=60*r2;A('sk',J(cut(add(box(-42,42,-14,14,45-JO,57-JO),box(-24,24,-14,14,45-JO,18)),cyl(15.12,60,'y',0,0,0,64),*[cyl(5.4,60,'z',x,0,50-JO,20) for x in(32,-32)])),'blue',K,1,o+[e2(-q,0,q)])
-    A('b10s',J(bz(sk2,57-JO,1,20,10)),'steel',K,1,o+[e2(-2.2*q,0,2.2*q)])
+    q=60*r2;A('sk',J(cut(add(box(-42,42,-14,14,45-JO,57-JO),box(-24,24,-14,14,45-JO,18)),cyl(15.12,60,'y',0,0,0,64),*[cyl(4.5,60,'z',x,0,50-JO,20) for x in(32,-32)])),'blue',K,1,o+[e2(-q,0,q)])
+    A('b8s',J(bz(sk2,57-JO,1,20,8)),'steel',K,1,o+[e2(-2.2*q,0,2.2*q)])
     F=lambda e:f"(({e}) | rot(0, 45, 0) | move(0, {YR}, {R}))";mz=XZ(MXH,11)
     for yy,dy in(((22.5,30.5),50),((-30.5,-22.5),-45)): A('mxp',F(cut(plate(MXP,MXH,*yy),*KEYH(*yy))),'steel',K,1,o+[e1(dy)])
     A('b10L',F(by(mz,30.5,1,80,10)),'steel',K,1,o+[e1(145)]);A('n10',F(ny(mz,-30.5,1,10)),'steel',K,1,o+[e1(-85)]);A('col25',F(ring(22,12.5,15,'y',0,4,0)),'blue',K,1,o)
@@ -113,8 +113,8 @@ def build(b):
     A('shaft40',cut(cyl(20,2*(YR+G+59),'y',PX,0,PZ,48),cyl(12,2*(YR+G+65),'y',PX,0,PZ,40)),'steel',K,0)
     A('batt',box(95,205,-138,138,Z0+30,Z0+156),'red',K,0,[(3,3.4,(0,0,470)),up]);A('pc',box(0,93,-90,90,Z0+16.5,Z0+72.5),'black',K,0,[(3.4,3.43,(0,0,18)),(3.43,3.6,(104,0,0)),(3.6,3.8,(0,0,390)),up]);A('drv',box(-290,-110,-130,130,Z0+16.5,Z0+43),'pcb',K,0,[(3.8,3.83,(0,0,18)),(3.83,3.92,(312,0,0)),(3.92,4,(0,0,292)),up])
     bpt=[(DX+49.5,0),(DX-49.5,0)]
-    A('ucfl205',M(fl((66,36),32,24,25,99,13),DX,0,Z1),'blue',K,0,[(4.4,5,(0,0,160)),up]);A('b8s',bz(bpt,Z1+14,1,20,8),'steel',K,0,[(4.4,5,(0,0,215)),up])
-    A('ucfl205',M(f"({fl((66,36),32,24,25,99,13)} | scale(1, 1, -1))",DX,0,Z1-90),'blue',K,0,[(4.4,5,(0,0,-80)),up]);A('b8s',bz(bpt,Z1-104,-1,20,8),'steel',K,0,[(4.4,5,(0,0,-120)),up])      # 双 UCFL205 轴承（跨距 90mm 扛 415Nm 倾覆弯矩）
+    A('ucfl205',M(fl((66,36),32,24,25,99,16),DX,0,Z1),'blue',K,0,[(4.4,5,(0,0,160)),up]);A('b8s',bz(bpt,Z1+17,1,25,8),'steel',K,0,[(4.4,5,(0,0,235)),up]);A('bush',add(*[f_ for x,_ in bpt for f_ in(ring(7.95,4.2,14,'z',x,0,Z1+7),ring(14,4.2,3,'z',x,0,Z1+15.5))]),'steel',K,0,[(4.4,5,(0,0,195)),up])
+    A('ucfl205',M(f"({fl((66,36),32,24,25,99,16)} | scale(1, 1, -1))",DX,0,Z1-90),'blue',K,0,[(4.4,5,(0,0,-80)),up]);A('b8s',bz(bpt,Z1-107,-1,25,8),'steel',K,0,[(4.4,5,(0,0,-145)),up]);A('bush',add(*[f_ for x,_ in bpt for f_ in(ring(7.95,4.2,14,'z',x,0,Z1-97),ring(14,4.2,3,'z',x,0,Z1-105.5))]),'steel',K,0,[(4.4,5,(0,0,-110)),up])      # 双 UCFL205 轴承（跨距 90mm 扛 415Nm 倾覆弯矩）
     # 相机立柱直接锁在前 3030 横梁上（不压在 3mm PC 顶盖上，防抖动），顶盖可单独往上提
     cx=X1-15;lid=[(2.2,2.55,(420,0,0)),(2.55,2.9,(0,0,560)),up];cmv=[(2,2.2,(0,0,260)),(2.6,2.9,(0,0,360)),up]
     tray=lambda t_:f"(({box(3,33,-85 if t_>0 else -12,12 if t_>0 else 85,-36,-28)}) | rot(0, 0, {t_}) | move({cx-6}, {(1 if t_>0 else -1)*72}, {Z1+143}))"
@@ -136,8 +136,8 @@ def build(b):
     # ---- 平衡杆（降低偏心至 DZ=EYE=830 + 贯穿 165mm 轴穿过双 UCFL205 + 鱼眼关节拉杆）
     K='bar';ub=[(4.4,5,(0,0,300)),up]
     A('bar',cut(prof('y',2*LY+30,DX,0,DZ,30),*[cyl(5.2,34,'z',DX,s*LY,DZ+8,20) for s in(1,-1)]),'alu',K,0,ub+[(EXP,9,(0,0,40))]);A('shaft25',cyl(12.5,175,'z',DX,0,DZ-103,32),'steel',K,0,ub+[(EXP,9,(0,0,-45))])
-    A('shf',M(cut(add(cyl(36,10,'z',0,0,-20.5,40),cyl(20,20,'z',0,0,-30.5,40)),cyl(12.62,80,'z',0,0,-30,48),*[cyl(4.3,30,'z',0,y,-20.5,20) for y in(28,-28)]),DX,0,DZ),'red',K,0,ub)
-    A('b8s',bz([(DX,28),(DX,-28)],DZ-25.5,-1,16,8),'steel',K,0,ub+[(EXP,9,(0,0,-50))])
+    A('shf',M(cut(add(cyl(36,10,'z',0,0,-20.5,40),cyl(20,20,'z',0,0,-30.5,40)),cyl(12.62,80,'z',0,0,-30,48),*[cyl(3.5,30,'z',0,y,-20.5,20) for y in(28,-28)]),DX,0,DZ),'red',K,0,ub)
+    A('b6',bz([(DX,28),(DX,-28)],DZ-25.5,-1,18.4,6),'steel',K,0,ub+[(EXP,9,(0,0,-50))])
     K='rod';zr=EYE;ru=[(4.4,5,(0,0,430)),up];ly=LY
     A('rod',cut(add(cyl(5,PX-DX-24,'x',(PX+DX)/2,ly,zr,24),cyl(14,14,'z',DX,ly,zr,32),cyl(14,14,'y',PX,ly,zr,32)),cyl(5.2,30,'z',DX,ly,zr,24),cyl(5.2,30,'y',PX,ly,zr,24)),'steel',K,1,ru)      # M10 鱼眼关节轴承拉杆
     A('b10e',by([(PX,zr)],ly+7,1,40,10),'steel',K,1,[(4,4.4,(0,75,0)),*ru]);A('n10',ny([(PX,zr)],YR-G-8,1,10),'steel',K,1,[(4,4.4,(0,-45,0)),*ru])

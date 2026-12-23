@@ -43,10 +43,12 @@ def show(F,n):
         gap=[max(5,min(abs(x+55) if z<20 else 99,abs(55-x),40)-b.BWR(x)) for x,z in H_]
         A(n_+' M10 每颗 牛（拉）',max(TT),35000,35000);A('  螺丝旁边的板 铝8',max(T_*a_/2/((2*a_+2*b.BWR(x))*64/6) for T_,a_,(x,_) in zip(TT,gap,H_)),190,190)
     m=M((b.XF,YS,b.PZ+b.ZL));f=(H2(m[0],m[1])/(b.ZU-b.ZL)+H2(Fx,Fy));A('轴承 M14 每颗 牛（拉）',f*max(.5,42.9/66),60000,60000)
-    m=M((b.XF,YS,b.PZ-294));A('腿上长 M10 每颗 牛（拉）',H2(m[0],m[1])/80/2,'35000',35000)
+    m=M((b.XF,YS,b.PZ-294));A('腿上长 M8 每颗 牛（拉）',H2(m[0],m[1])/80/2,'21000',21000)
 DTMAX=max(q.get('diffT',0) for q in J)
 print(f'\n差动平衡杆（最大扭矩 {DTMAX:.1f} Nm，双 UCFL205 跨距 90mm，悬臂 60mm）')
 F_rod=DTMAX*1000/b.LY;M_diff=F_rod*(b.EYE-b.Z1);F_b205=M_diff/90+F_rod
 print(f'  单侧鱼眼拉杆拉力　　　　 {F_rod:7.0f}  能扛 18000(SI10)  用了 {F_rod/18000*100:.0f}%')
 print(f'  双 UCFL205 轴承径向 牛   {F_b205:7.0f}  能扛 7850  用了 {F_b205/7850*100:.0f}%')
+print(f'  平衡杆 3030（要 T6）       {F_rod*b.LY/S30[1]:7.0f}  能扛 170  用了 {F_rod*b.LY/S30[1]/170*100:.0f}%')
+print(f'  法兰座 M6 每颗 牛（拉）  {2*F_rod*(b.EYE-b.DZ+15)/15/2:7.0f}  能扛 约 5000  用了 {2*F_rod*(b.EYE-b.DZ+15)/15/2/5000*100:.0f}%')
 for F,n in(((0,0,FZ),'最狠一下'),((FX,0,300),'正面撞'),((0,FY,300),'侧面蹭'),((FX*.7,FY*.7,FZ*.7),'三向组合(0.7峰值)')): show(F,n)

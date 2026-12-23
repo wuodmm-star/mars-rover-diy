@@ -26,7 +26,7 @@ def job(p):
         U[n+'后臂']=un(G['rocker'])+rr+m;U[n+'前臂']=un(G['bogie'])+rb+rr+m;U[n+'前轮腿']=un(G['steer_f'])+S(b.XF,t)+rb+rr+m;U[n+'后轮腿']=un(G['steer_r'])+S(b.XR,-t)+rr+m
     K=[k for k in U];I=[(i,j) for i,j in itertools.combinations(range(len(K)),2) if not(K[i][0] in'左右' and K[j][0] in'左右' and K[i][0]!=K[j][0] and abs(ro)<1 and 0)]
     c='\n'.join(f'_u{i} = {U[k]}' for i,k in enumerate(K))+'\n_mk = box(1, 1, 1, at=(0, 0, 3000))\n'+''.join(f'_w{i} = _u{i} | add(_mk)\n' for i in range(len(K)))+''.join(f'r{i}x{j} = _w{i} | intersect(_w{j})\n' for i,j in I)
-    t=o.ev('bc'+str(abs(hash(p))),c);D={}
+    t=o.ev('bc'+'_'.join(map(str,p)).replace('-','m').replace('.','d'),c);D={}
     for i,j in I:
         m=re.search(rf'- r{i}x{j}: .*?vol=([-\d.]+)',t);D[K[i]+'-'+K[j]]=round(float(m[1])-1) if m else 'ERR'+t[-150:]
     return p,D

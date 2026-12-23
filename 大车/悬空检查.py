@@ -5,7 +5,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 H=os.path.dirname(os.path.abspath(__file__));os.chdir(H)
 s=importlib.util.spec_from_file_location('b','大车.py');b=importlib.util.module_from_spec(s);s.loader.exec_module(b);P=b.parts()[0];Z=np.load('拆解缓存.npz');T=[Z[str(i)].astype('f8') for i in range(len(P))]
-MULTI={'wash','spa','pin','lug','lens','slv'}      # 一组好几个的小件，本来就是分开的
+MULTI={'bush','wash','spa','pin','lug','lens','slv'}      # 一组好几个的小件，本来就是分开的
 def bodies(t):
     u,ix=np.unique(np.round(t.reshape(-1,3),2),axis=0,return_inverse=True);f=ix.reshape(-1,3);n=len(u);e=np.r_[f[:,:2],f[:,1:]];return connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)),directed=False)[0]
 def surf(t,g=2.5):
