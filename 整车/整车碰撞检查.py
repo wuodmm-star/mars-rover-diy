@@ -14,6 +14,7 @@ def pose(bog,roc,steer):
                 x=e
                 if k=='bogie': x+=rot(v.BX,v.BZ,b)
                 if k!='body': x+=rot(v.PX,v.PZ,r)
+                if side and n[2:] in('housing','tower','servo'): x=re.sub(r'^_(\w+)',r'_\1 | scale(-1, 1, 1)',x)     # 左右通用：右边是转半圈
                 if side: x+=" | scale(1, -1, 1)"
                 if st and n[:2] in('f_','r_') and (n[2:] in v.STEER+['cap'] or n[2:5]=='leg'): k2=k+'轮'+n[0]
                 else: k2=k

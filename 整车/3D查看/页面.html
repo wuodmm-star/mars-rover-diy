@@ -32,7 +32,7 @@ small{font-size:14px}
 <div><label for="roc">左右摆臂 <b id="rocv"></b></label><input type="range" id="roc" min="-20" max="20" step="0.5" value="0">
 <label for="bog">左侧前中轮的梁 <b id="bogv"></b></label><input type="range" id="bog" min="-29" max="29" step="0.5" value="0">
 <label for="st">车轮转向 <b id="stv"></b></label><input type="range" id="st" min="-45" max="45" step="1" value="0"></div>
-<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 14.5 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>摆臂和转弯只看动作；下面三段按真实尺寸和估算重量算出来，沙子不算下陷</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
+<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 15.1 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>摆臂和转弯只看动作；下面三段按真实尺寸和估算重量算出来，沙子不算下陷</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*DATA*/</script>
@@ -50,7 +50,8 @@ const car=new T.Group();S.add(car);
 const piv=(par,x,y,z)=>{const a=new T.Group(),b=new T.Group();a.position.set(x,y,z);b.position.set(-x,-y,-z);a.add(b);par.add(a);return{a,b}};
 const put=(n,to)=>lib[n].forEach(([g,m])=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;to.add(o)});
 put('body',car);const pan=new T.Group();car.add(pan);put('pan',pan);const bar=piv(car,K.DX,0,0);put('bar',bar.b);
-const side=[1,-1].map(s=>{const m=new T.Group();m.scale.y=s;car.add(m);const r=piv(m,K.PX,0,K.PZ);put('rocker',r.b);const rs=piv(r.b,K.XR,K.YS,0);put('steer_r',rs.b);const b=piv(r.b,K.BX,0,K.BZ);put('bogie',b.b);const fs=piv(b.b,K.XF,K.YS,0);put('steer_f',fs.b);return{r,b,rs,fs}});
+const top=(n,to,x,s)=>{const g=new T.Group();g.scale.x=s;g.position.x=s<0?2*x:0;to.add(g);put(n,g)};     // 左右通用的件：右边转半圈
+const side=[1,-1].map(s=>{const m=new T.Group();m.scale.y=s;car.add(m);const r=piv(m,K.PX,0,K.PZ);put('rocker',r.b);const rs=piv(r.b,K.XR,K.YS,0);put('steer_r',rs.b);top('top_r',r.b,K.XR,s);const b=piv(r.b,K.BX,0,K.BZ);put('bogie',b.b);const fs=piv(b.b,K.XF,K.YS,0);put('steer_f',fs.b);top('top_f',b.b,K.XF,s);return{r,b,rs,fs}});
 const rm=new T.MeshStandardMaterial({color:COL.steel}),rods=[1,-1].map(()=>{const g=new T.Group(),c=(r,h)=>new T.Mesh(new T.CylinderGeometry(r,r,h,24),rm),o={g,r:c(4,1),a:c(8,7),b:c(8,7)};o.b.rotation.x=Math.PI/2;g.add(o.r,o.a,o.b);o.r.castShadow=true;car.add(g);return o});
 // 平衡杆真实联动：拉杆长度不变
 const ARM=K.EYE-K.PZ,LINK=K.PX-K.DX,eye=a=>[K.PX+ARM*Math.sin(a*D),K.PZ+ARM*Math.cos(a*D)];

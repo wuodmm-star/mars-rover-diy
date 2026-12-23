@@ -24,7 +24,7 @@ def low(x,y,z,sd,mid):
     '''电机支架下半截和护板（y=轮子中心）。没有护板时中轮支架是斜着的'''
     if UP:                                         # 一整条竖壳，齿轮箱下端离轴 20 毫米；中轮顺着斜梁斜 45 度
         a=math.pi/4 if mid else 0;f=lambda d:(x+d*math.sin(a),y-sd*.0685,z+d*math.cos(a))
-        return cb(f(.046),(.054,.044,.132),a)
+        return cb(f(.0445),(.054,.044,.135),a)
     o=cb((x,y-sd*.067,z),(.048,.034,.048),math.pi/4 if mid and not GUARD else 0)
     if GUARD:
         a=math.radians(v.GA);g=v.GL_/1000;c=-sd*.098
