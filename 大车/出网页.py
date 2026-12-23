@@ -11,7 +11,7 @@ def one(a):
     r=o.ev(f'big_{w}_{m}',s,'--out',out)
     if not os.path.exists(out): return (w,m),r[:500]
     d=open(out,'rb').read();os.remove(out);n=struct.unpack('<I',d[80:84])[0];T=np.frombuffer(d[84:],dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]))['v'].reshape(-1,3)
-    u,ix=np.unique(np.round(T*40).astype(np.int16),axis=0,return_inverse=True);b64=lambda x:base64.b64encode(x.tobytes()).decode()
+    u,ix=np.unique(np.round(T*25).astype(np.int16),axis=0,return_inverse=True);b64=lambda x:base64.b64encode(x.tobytes()).decode()
     return dict(g=w,m=m,p=b64(u.astype('<i2')),i=b64(ix.reshape(-1).astype('<u4'))),[n,T.min(0).round(),T.max(0).round()]
 if __name__=='__main__':
     with cf.ThreadPoolExecutor(8) as e: R=list(e.map(one,B.items()))

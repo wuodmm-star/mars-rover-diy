@@ -4,7 +4,7 @@ import pybullet as p,numpy as np,math,os,sys,time,json,importlib.util,tempfile
 from concurrent.futures import ProcessPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__))
 s=importlib.util.spec_from_file_location('v',os.path.join(H,'大车.py'));v=importlib.util.module_from_spec(s);s.loader.exec_module(v)
-G=9.81;DT=1/1000;R=v.WR/1000;W=.13
+G=9.81;DT=1/1000;R=v.WR/1000;W=.165
 # 轮毂电机：卖家只写 100 牛米，没写转速电压；这里保守按极限 60 牛米、空转 100 转/分算。转向电机按 15 牛米
 CAP=float(os.environ.get('CAP','60'));STALL=CAP*2;W0=100*2*math.pi/60;SERVO=15.;BLIM=float(os.environ.get('BLIM','25'));RLIM=float(os.environ.get('RLIM','18'))
 m=lambda *a:tuple(x/1000 for x in a)
@@ -18,20 +18,20 @@ def joint(n,a,b,o,ax,lim=None):
     t='revolute' if lim else 'continuous';l=f'<limit lower="{-lim}" upper="{lim}" effort="1000" velocity="100"/>' if lim else ''
     return f'<joint name="{n}" type="{t}"><parent link="{a}"/><child link="{b}"/><origin xyz="{o[0]} {o[1]} {o[2]}"/><axis xyz="{ax}"/>{l}</joint>'
 # 车身各块重量(公斤)和重心(毫米)：管子接头 / 面板 / 电池 / 电脑 / 电路板线材 / 相机 / 轴承座平衡杆等
-BODY=[(5.0,-15,0,500),(2.5,-15,0,500),(8.,150,0,480),(1.5,30,0,440),(2.5,-150,0,430),(1.2,195,0,740),(3.,-100,0,640),(3.,-15,0,540)]      # 骨架、面板、电池、电脑、驱动器线、相机、平衡杆、主轴座螺丝
+BODY=[(7.,-18,0,620),(4.3,-18,0,620),(13.,150,0,580),(1.5,30,0,540),(2.5,-150,0,530),(1.2,250,0,890),(3.5,-150,0,790),(3.5,-18,0,670)]      # 骨架、面板、电池、电脑、驱动器线、相机、平衡杆、主轴座螺丝
 extra=0
 def urdf(mass_extra=0.):
     B=BODY+([(mass_extra,-15,0,640)] if mass_extra else []);M=sum(b[0] for b in B);c=[sum(b[0]*b[i] for b in B)/M/1000 for i in(1,2,3)]
-    L=[link('base',M,c,(.5,.38,.3),cb(m(-15,0,502),m(500,386,250)))];J=[]
+    L=[link('base',M,c,(.62,.47,.36),cb(m(-18,0,620),m(615,476,304)))];J=[]
     for sd,t in((1,'L'),(-1,'R')):
         y=sd*v.YR/1000;yw=sd*v.YW/1000;ys=sd*v.YS/1000;P=m(v.PX,0,v.PZ);Bp=m(v.BX,0,v.BZ)
         rel=lambda x,yy,z,o:(x/1000-o[0],yy,z/1000-o[2])
-        L.append(link('rk'+t,5.6,rel(-230,y,550,P),(.55,.06,.15),cb(rel(-300,y,560,P),(.45,.04,.04))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
-        L.append(link('bg'+t,6.2,rel(270,y,470,Bp),(.5,.06,.35),cb(rel(150,y,345,Bp),(.12,.05,.12))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
+        L.append(link('rk'+t,8.2,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
+        L.append(link('bg'+t,9.2,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(185,y,425,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
         for q,par,X,o in(('f','bg',v.XF,Bp),('r','rk',v.XR,P)):
-            L.append(link(q+'s'+t,1.8,(0,0,.28),(.07,.07,.32),cb((0,0,.28),(.04,.04,.3))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
-            L.append(link(q+'w'+t,7.,(0,0,0),(.24,.13,.24),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
-        L.append(link('mw'+t,7.,(0,0,0),(.24,.13,.24),cy((0,0,0),R,W)));J.append(joint('mw'+t,'bg'+t,'mw'+t,(-Bp[0],yw,R-Bp[2]),'0 1 0'))
+            L.append(link(q+'s'+t,2.6,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
+            L.append(link(q+'w'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
+        L.append(link('mw'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint('mw'+t,'bg'+t,'mw'+t,(-Bp[0],yw,R-Bp[2]),'0 1 0'))
     f=os.path.join(tempfile.gettempdir(),f'osr_{os.getpid()}_{time.time_ns()}.urdf')
     with open(f,'w') as q: q.write('<robot name="osr">'+'\n'+'\n'.join(L+J).replace('><','>\n<')+'\n</robot>')
     return f
@@ -50,7 +50,7 @@ class Car:
         s.steer=dict.fromkeys(['fsL','fsR','rsL','rsR'],0.);s.tau={k:0 for k in s.w};s.log=[];s.hit={};s.mh=0;s.mF=0.;s.W=0.;s.E=0.
     def step(s,vel):
         st={k:p.getJointState(s.id,i) for k,i in s.J.items()}
-        e=st['rkL'][0]+st['rkR'][0];de=st['rkL'][1]+st['rkR'][1];T=-6000*e-250*de                     # 平衡杆：左右反向联动
+        e=st['rkL'][0]+st['rkR'][0];de=st['rkL'][1]+st['rkR'][1];T=-11000*e-450*de                     # 平衡杆：左右反向联动
         for k in('rkL','rkR'): p.setJointMotorControl2(s.id,s.J[k],p.TORQUE_CONTROL,force=T)
         s.diff=T
         for k in s.w:
@@ -83,7 +83,7 @@ def ground(mu=1):
     c=p.createCollisionShape(p.GEOM_BOX,halfExtents=[30,30,.5]);g=p.createMultiBody(0,c,-1,[0,0,-.5]);p.changeDynamics(g,-1,lateralFriction=1)
 def boxes(L):
     for x,y,z,a,b,c in L: g=p.createMultiBody(0,p.createCollisionShape(p.GEOM_BOX,halfExtents=[a/2,b/2,c/2]),-1,[x,y,z]);p.changeDynamics(g,-1,lateralFriction=1)
-def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.6,extra=0.,goal=None,rec=0,steer=None,settle=.8):
+def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.,extra=0.,goal=None,rec=0,steer=None,settle=.8):
     vel=min(vel,W0*.93);world(tilt);(terrain(*hills) if hills else ground());boxes(obs);c=Car(mu,crr,extra=extra);A=[];tm=[];Fp=np.zeros(3);Nmax=0;D=0;st0=None
     for i in range(int(T/DT)):
         t=i*DT;
@@ -142,15 +142,15 @@ def servo(name,mu,crr,roll,N=1.):
             st=p.getJointState(c.id,c.J[k]);q[k].append(abs(st[3]));err.append(abs(st[0]-c.steer[k])) if t>1 else 0
     m_=max(np.sqrt(np.mean(np.square(x[1000:]))) for x in q.values());pk=max(np.percentile(x[1000:],99) for x in q.values());p.disconnect()
     return dict(name=name,servo_rms=round(float(m_),2),servo_peak=round(float(pk),2),servo_max=round(SERVO,2),err=round(math.degrees(max(err)),1),mass=round(c.mass,1))
-STEP=lambda h,x=1.0,L=5,y=0,w=3:[(x+L/2,y,h/2,L,w,h)]
+STEP=lambda h,x=1.15,L=5,y=0,w=3:[(x+L/2,y,h/2,L,w,h)]
 def jobs():
     d=math.radians;J=[(drive,('硬平地',.8,.03),{}),(drive,('松沙平地',.55,.2),{}),(drive,('很松的沙',.5,.3),{})]
     J+=[(drive,(f'沙坡{a}度',.55,.2,(d(a),0)),dict(T=10)) for a in(10,15,17,20)]+[(drive,(f'硬土坡{a}度',.8,.05,(d(a),0)),dict(T=10)) for a in(20,30)]
     J+=[(drive,(f'横着走沙坡{a}度',.55,.2,(0,d(a))),dict(T=8)) for a in(20,)]
-    J+=[(drive,(f'两侧台阶{round(h*100)}厘米 摩擦{mu}',mu,.05),dict(obs=STEP(h),T=22,vel=2.,goal=2.4)) for h in(.1,.15,.2,.25,.3) for mu in(.6,.8)]
-    J+=[(drive,(f'单侧台阶{round(h*100)}厘米',.7,.05),dict(obs=STEP(h,y=1.5),T=20,vel=2.,goal=2.4)) for h in(.2,.3)]
-    J+=[(drive,(f'碎石坑洼{round(h*100)}厘米 第{q}片',.6,.12),dict(obs=field(q,h,60),T=36,vel=2.6,goal=8.)) for h in(.1,.15,.2) for q in(1,2,3)]
-    al=math.atan2(v.XF/1000,.285);w=2.
+    J+=[(drive,(f'两侧台阶{round(h*100)}厘米 摩擦{mu}',mu,.05),dict(obs=STEP(h),T=22,vel=2.,goal=2.7)) for h in(.15,.2,.25,.3,.35) for mu in(.6,.8)]
+    J+=[(drive,(f'单侧台阶{round(h*100)}厘米',.7,.05),dict(obs=STEP(h,y=1.5),T=20,vel=2.,goal=2.7)) for h in(.2,.3)]
+    J+=[(drive,(f'碎石坑洼{round(h*100)}厘米 第{q}片',.6,.12),dict(obs=field(q,h,60),T=36,vel=2.6,goal=8.)) for h in(.15,.2,.25) for q in(1,2,3)]
+    al=math.atan2(v.XF/1000,.36);w=2.
     J+=[(drive,('原地转圈 松沙',.55,.2),dict(T=10,steer=(dict(fsL=-al,fsR=al,rsL=al,rsR=-al),dict(fwL=-w,mwL=-w*.65,rwL=-w,fwR=w,mwR=w*.65,rwR=w))))]
     return J+[(tip,(k,),{}) for k in('side','up','down')]
 def run(j):
