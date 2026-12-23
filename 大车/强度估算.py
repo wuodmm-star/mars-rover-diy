@@ -22,20 +22,22 @@ def show(F,n):
     rc=[(b.UM,b.UX1,22.5,b.UY),(b.UM,b.UM+b.UT,b.UY,b.FO),(b.UX1-b.UT,b.UX1,b.UY,b.FO)];ar=[(q[1]-q[0])*(q[3]-q[2]) for q in rc];cx=sum(a*(q[0]+q[1])/2 for a,q in zip(ar,rc))/sum(ar);cy_=sum(a*(q[2]+q[3])/2 for a,q in zip(ar,rc))/sum(ar)
     Ix=sum(a*((q[3]-q[2])**2/12+((q[2]+q[3])/2-cy_)**2) for a,q in zip(ar,rc));Iy=sum(a*((q[1]-q[0])**2/12+((q[0]+q[1])/2-cx)**2) for a,q in zip(ar,rc))
     m=M((b.XF+cx,b.YR+cy_,b.PZ-60));A('U 形板 5052 铝8（无掏空）',abs(m[0])/Ix*max(cy_-22.5,b.FO-cy_)+abs(m[1])/Iy*max(cx-b.UM,b.UX1-cx),190,190)
-    A('51106 推力球轴承 轴向 牛',abs(Fz),37500,37500)
+    A('51206 推力球轴承 轴向 牛',abs(Fz),54000,54000)
     J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
     m=M(J);B_=H2(m[0],m[2])/(2*(b.G+8+20))+H2(Fx,Fz)/2;A('关节轴承 UCFL206 牛',B_,11300,11300);A('主摇臂板 铝8（关节处）',B_*110/(8*90**2/6),240,240);A('关节座侧板 钢5',(H2(m[0],m[2])/50+H2(Fx,Fz)/2)*50/(5*84**2/6),235,235)
     fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
     m=np.cross(fr-np.array([b.PX,YR,b.PZ]),G_);A('主转轴轴承 UCFL208 牛',H2(m[0],m[2])/(2*(b.G+8+25))+H2(Fx,Fz)/2,17800,17800)
-    m=np.cross(fr-np.array([b.PX,b.BW+8,b.PZ]),G_);A('主转轴 40 空心',H2(m[0],m[2])/(math.pi*(40**4-24**4)/32/40),350,350)
+    m=np.cross(fr-np.array([b.PX,b.BW+3,b.PZ]),G_);A('主转轴 40 空心',H2(m[0],m[2])/(math.pi*(40**4-24**4)/32/40),350,350)
+    # 车身座 SK40：侧倾的力矩变成左右两个轴座一上一下、一前一后；往下拉时靠两颗 M8 和槽里的螺母
+    q_=2*(b.BW-15);v_=abs(m[0])/q_+abs(Fz)/2;f_=abs(m[2])/q_+abs(Fx)/2;A('SK40 每颗 M8 往下拉 牛',v_/2,5000,5000);A('SK40 上面的 3030 梁',v_*2*b.SKB/4/S30[1],170,170);A('SK40 前后推两边立柱 牛',f_,9000,9000)
     # 每处只有两颗斜对角的 M10 + 外径 16 钢衬套（真实双层外墙承压厚 4.4mm，不再虚算 14mm）
     def two(n_,p,q,x=b.XF):
-        c=(np.array(p)+np.array(q))/2;m=np.cross(np.array([x,YW,z0])-np.array([c[0],YR,c[1]]),G_);d=H2(p[0]-q[0],p[1]-q[1]);v=(abs(m[1])/d+H2(Fx,Fz)/2)/(1 if 'U 形' in n_ else 2);A(n_+' 牛/面',v,27000,27000);A('  铝型材孔壁(16衬套/4.4壁)',v*(1 if 'U 形' in n_ else 2)/(16*4.4),240,240)
+        c=(np.array(p)+np.array(q))/2;m=np.cross(np.array([x,YW,z0])-np.array([c[0],YR,c[1]]),G_);d=H2(p[0]-q[0],p[1]-q[1]);v=(abs(m[1])/d+H2(Fx,Fz)/2)/(1 if 'U 形' in n_ else 2);A(n_+' 牛/面',v,27000,27000);A('  铝型材孔壁（20 钢套）',v*(1 if 'U 形' in n_ else 2)/(20*4.4),240,240)
     two('后梁和主摇臂 M10×2',(b.PX-190,b.PZ+22.5),(b.PX-90,b.PZ-22.5),b.XR)
     # 夹持式（外侧 U 形板 + 内侧背板 + 梁内 16mm 钢衬套），前后梁均为 3 颗 M10
     for n_,H_,x_ in(('斜梁',b.FBH,b.XF),('后梁',b.RBH,b.XR)):
         s_=1 if x_>0 else -1;pt=[(x_+s_*x,b.PZ+z) for x,z in H_];c=np.mean(pt,0);n__=len(pt);r=[H2(a-c[0],q-c[1]) for a,q in pt];F_=np.array([Fx,Fy,Fz]);m=np.cross(np.array([x_,YW,z0])-np.array([c[0],YR,c[1]]),F_);v=abs(m[1])*max(r)/sum(q*q for q in r)+H2(Fx,Fz)/n__
-        A(n_+'和 U 形板 M10 每颗 牛',v,27000,27000);A('  铝型材孔壁(16衬套/4.4壁)',v/(16*4.4),240,240);A('  U 形板孔壁（可到 2 倍屈服）',v/(10*8),380,380)
+        A(n_+'和 U 形板 M10 每颗 牛',v,27000,27000);A('  铝型材孔壁（20 钢套）',v/(20*4.4),240,240);A('  U 形板孔壁（可到 2 倍屈服）',v/(10*8),380,380)
         w_=max(x for x,_ in H_)-min(x for x,_ in H_);TT=[max(abs(m[0])*(45-s2*z)/sum((45-s2*q)**2 for _,q in H_) for s2 in(1,-1))+abs(m[2])/w_ for _,z in H_]
         # 螺丝到最近折边的距离，减掉大垫片
         gap=[max(5,min(abs(x+55) if z<20 else 99,abs(55-x),40)-b.BWR(x)) for x,z in H_]

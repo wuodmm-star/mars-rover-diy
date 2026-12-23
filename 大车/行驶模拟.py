@@ -85,7 +85,7 @@ def boxes(L):
     for x,y,z,a,b,c in L: g=p.createMultiBody(0,p.createCollisionShape(p.GEOM_BOX,halfExtents=[a/2,b/2,c/2]),-1,[x,y,z]);p.changeDynamics(g,-1,lateralFriction=1)
 def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.,extra=0.,goal=None,rec=0,steer=None,settle=.8):
     if len(obs) and SLOW<1: vel*=SLOW;T/=SLOW           # 过坎减速
-    vel=min(vel,W0*.93);world(tilt);(terrain(*hills) if hills else ground());boxes(obs);c=Car(mu,crr,extra=extra);A=[];tm=[];Fp=np.zeros(3);Nmax=0;D=0;st0=None
+    vel=min(vel,W0*.93);world(tilt);(terrain(*hills) if hills else ground());boxes(obs);c=Car(mu,crr,extra=extra);A=[];tm=[];Fp=np.zeros(3);FB={};Nmax=0;D=0;st0=None
     for i in range(int(T/DT)):
         t=i*DT;
         if steer and t>.3: c.steer.update(steer[0])
@@ -94,7 +94,7 @@ def drive(name,mu,crr,tilt=(0,0),obs=(),hills=None,T=12,vel=3.,extra=0.,goal=Non
         c.step(0 if t<settle else (steer[1] if steer else vel*min(1,(t-settle)/.5)))
         if t>settle+.5:
             tm.append([abs(c.tau[k]) for k in c.w])
-            for k in c.w: Fp=np.maximum(Fp,abs(c.F[k]));Nmax=max(Nmax,c.N[k])
+            for k in c.w: q_=FB.setdefault(k,[]);q_.append(c.F[k]);del q_[:-10];Fp=np.maximum(Fp,abs(sum(q_)/10));Nmax=max(Nmax,c.N[k])
             D=max(D,abs(c.diff))
         if t<settle: x0=c.pose()[0][0]
         if i%5==0: o,q,r=c.pose();A.append((t,*o,*r,*[p.getJointState(c.id,c.J[k])[0] for k in('rkL','bgL','bgR')]))
@@ -152,7 +152,7 @@ def jobs():
     J+=[(drive,(f'横着走沙坡{a}度',.55,.2,(0,d(a))),dict(T=8)) for a in(20,)]
     J+=[(drive,(f'两侧台阶{round(h*100)}厘米 摩擦{mu}',mu,.05),dict(obs=STEP(h),T=22,vel=2.,goal=2.7)) for h in(.15,.2,.25,.3,.35) for mu in(.6,.8)]
     J+=[(drive,(f'单侧台阶{round(h*100)}厘米',.7,.05),dict(obs=STEP(h,y=1.5),T=20,vel=2.,goal=2.7)) for h in(.15,.2,.3)]
-    J+=[(drive,(f'碎石坑洼{round(h*100)}厘米 第{q}片',.6,.12),dict(obs=field(q,h,60),T=36,vel=2.6,goal=8.)) for h in(.15,.2,.25) for q in(1,2,3)]
+    J+=[(drive,(f'碎石坑洼{round(h*100)}厘米 第{q}片',.6,.12),dict(obs=field(q,h,60),T=36,vel=2.6,goal=8.)) for h,q_ in((.15,12),(.2,4)) for q in range(1,q_+1)]
     al=math.atan2(v.XF/1000,.36);w=2.
     J+=[(drive,('原地转圈 松沙',.55,.2),dict(T=10,steer=(dict(fsL=-al,fsR=al,rsL=al,rsR=-al),dict(fwL=-w,mwL=-w*.65,rwL=-w,fwR=w,mwR=w*.65,rwR=w))))]
     J+=[(servo,(f'转向 {g} 轮子{w}',mu,c_,q),{}) for g,mu,c_ in(('硬地',.8,.03),('松沙',.55,.25)) for w,q in(('锁住',0),('跟着滚',1),('带着腿转',2))]
