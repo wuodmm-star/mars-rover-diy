@@ -7,6 +7,7 @@ def sec(a,op,t,ri,core,w,n=900):
     return S.sum()*da,(Y**2*S).sum()*da/h,S.sum()*da*2.7e-3
 S40=sec(45,10,2.2,4,14,2.2);S30=sec(30,8.2,2,3.4,11,2);print('4545 面积 %.0f 抗弯 %.0f 每米 %.2f 公斤'%S40,'| 3030 面积 %.0f 抗弯 %.0f 每米 %.2f'%S30)
 W=S40[1];I40=W*22.5;W8=2*(I40+S40[0]*22.5**2)/45;V8=2*W;print('4590 竖向抗弯 %.0f 横向 %.0f 每米 %.2f'%(W8,V8,2*S40[2]));YW,YS,YR,R=b.YW,b.YS,b.YR,b.R
+WT=7740      # 4590 抗扭（膜比拟算的，壁厚按 2.2；1.8 是 6690，3 是 11680）。6063-T6 只能扛 98
 import json
 J=json.load(open(os.path.join(H,'结果.json'),encoding='utf8'));FX,FY,FZ=[max(q['F_peak'][i] for q in J if 'F_peak' in q) for i in range(3)];print('模拟最大力 前后 %.0f 侧向 %.0f 竖直 %.0f'%(FX,FY,FZ))
 def show(F,n):
@@ -29,9 +30,9 @@ def show(F,n):
     for p,q in zip(P_,P_[1:]+P_[:1]):
         if (p[1]>b.ZU)!=(q[1]>b.ZU): xs.append(p[0]+(q[0]-p[0])*(b.ZU-p[1])/(q[1]-p[1]))
     w_=max(xs)-min(xs)-30;m=M((b.XF,YR+22.5+b.HT/2,z_));A('转向板 6061 铝16（孔处）',abs(m[0])/(w_*b.HT**2/6)+abs(m[1])/(b.HT*w_**2/6),240,240)
-    J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
+    J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁受扭（剪，6061-T6）',abs(T)/WT,139,139);A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
     m=M(J);B_=H2(m[0],m[2])/(2*(b.G+8+20))+H2(Fx,Fz)/2;A('关节轴承 UCFL206 牛',B_,11300,11300);A('主摇臂板 铝8（关节处）',B_*110/(8*90**2/6),240,240);A('关节座侧板 钢5',(H2(m[0],m[2])/50+H2(Fx,Fz)/2)*50/(5*84**2/6),235,235)
-    fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
+    fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁受扭（剪，6061-T6）',abs(m[0])/WT,139,139);A('后梁 4590',b8(m[1],m[2]),170,170)
     m=np.cross(fr-np.array([b.PX,YR,b.PZ]),G_);A('主转轴轴承 UCFL208 牛',H2(m[0],m[2])/(2*(b.G+8+25))+H2(Fx,Fz)/2,17800,17800)
     m=np.cross(fr-np.array([b.PX,b.BW+3,b.PZ]),G_);A('主转轴 40 空心',H2(m[0],m[2])/(math.pi*(40**4-24**4)/32/40),350,350)
     # 车身座 SK40：侧倾的力矩变成左右两个轴座一上一下、一前一后；往下拉时靠两颗 M8 和槽里的螺母
@@ -48,8 +49,8 @@ def show(F,n):
         A(n_+' M10 每颗 牛（拉）',max(TT),35000,35000);A('  转向板里的牙（剪）',max(TT)/(math.pi*10*b.HT*.75),140,140)
     m=M((b.XF,YS,b.PZ+b.ZL));f=(H2(m[0],m[1])/(b.ZU-b.ZL)+H2(Fx,Fy));A('轴承 M14 每颗 牛（拉）',f*max(.5,42.9/66),60000,60000)
 DTMAX=max(q.get('diffT',0) for q in J)
-print(f'\n差动平衡杆（最大扭矩 {DTMAX:.1f} Nm，双 UCFL205 跨距 90mm，悬臂 60mm）')
-F_rod=DTMAX*1000/b.LY;M_diff=F_rod*(b.EYE-b.Z1);F_b205=M_diff/90+F_rod
+print(f'\n差动平衡杆（最大扭矩 {DTMAX:.1f} Nm，双 UCFL205 跨距 60mm，悬臂 60mm）')
+F_rod=DTMAX*1000/b.LY;M_diff=F_rod*(b.EYE-b.Z1);F_b205=M_diff/60+F_rod
 print(f'  单侧鱼眼拉杆拉力　　　　 {F_rod:7.0f}  能扛 18000(SI10)  用了 {F_rod/18000*100:.0f}%')
 print(f'  双 UCFL205 轴承径向 牛   {F_b205:7.0f}  能扛 7850  用了 {F_b205/7850*100:.0f}%')
 print(f'  平衡杆 3030（要 T6）       {F_rod*b.LY/S30[1]:7.0f}  能扛 170  用了 {F_rod*b.LY/S30[1]/170*100:.0f}%')

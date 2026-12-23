@@ -34,4 +34,4 @@ if __name__=='__main__':
     P=eval(sys.argv[1]) if len(sys.argv)>1 else [(0,0,0),(25,0,0),(-25,0,0),(0,18,0),(0,-18,0),(25,18,45),(-25,-18,-45),(25,-18,45),(-25,18,-45),(0,0,55),(0,0,-55),(20,18,-55),(-20,-18,55)]
     with cf.ThreadPoolExecutor(6) as e: L=list(e.map(job,P))
     z=L[0][1];print('静止重叠',{k:v for k,v in z.items() if v})
-    for p,D in L[1:]: print(p,{k:v for k,v in D.items() if isinstance(v,str) or v>max(z[k]*1.15,z[k]+300)} or '不碰')
+    for p,D in L[1:]: print(p,{k:v for k,v in D.items() if isinstance(v,str) or v>max(z[k]*1.15,z[k]+50)} or '不碰')

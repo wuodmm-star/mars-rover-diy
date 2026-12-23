@@ -36,3 +36,17 @@ for i,(p,t) in enumerate(zip(P,T)):
         q=surf(t[np.isin(lb,g)],1.5);lo,hi=q.min(0)-2,q.max(0)+2;near=[j for j in range(N) if j!=i and P[j][1]!='wash' and np.all(L[j][0]<hi) and np.all(L[j][1]>lo) and (K[j].query(q,distance_upper_bound=1.6)[0]<9).sum()>6]
         if len(near)<2: bad.append((p[0],np.round(q.mean(0)).tolist(),[P[j][0] for j in near]))
 print('没夹住东西的螺丝:',bad or '没有')
+# 4 车身的每根梁：两头都要顶着别的梁或立柱（只被轴承、螺丝挂着不算）
+FR=[i for i,p in enumerate(P) if p[1] in('raily','railx','post')];bad=[]
+AL=[(T[i]*np.array([1,q,1]),i) for i in FR for q in((1,-1) if P[i][5]==1 else (1,))]
+AB=[(t.min((0,1)),t.max((0,1)),i) for t,i in AL]
+for lo,hi,i in AB:
+    a=int((hi-lo).argmax())
+    if P[i][1]=='railx': continue
+    for e in(lo[a],hi[a]):
+        ok=False
+        for l2,h2,j in AB:
+            if j==i and np.allclose(l2,lo): continue
+            if min(abs(e-l2[a]),abs(e-h2[a]))<.6 and all(min(hi[c],h2[c])-max(lo[c],l2[c])>5 for c in range(3) if c!=a): ok=True
+        if not ok: bad.append((P[i][0],'xyz'[a],round(float(e))))
+print('有一头没接上的梁:',bad or '没有')
