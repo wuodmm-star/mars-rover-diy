@@ -37,7 +37,7 @@ def sheet(L,fn,title):
         xs=[p[0] for p in O];zs=[p[1] for p in O];x0,x1,z0,z1=min(xs),max(xs),min(zs),max(zs);w,h=x1-x0,z1-z0;print(n,'%.0fx%.0f'%(w,h),t,'x',q,'%.1f公斤'%w_,'边距 %.1f 孔距 %.1f'%(m,g));assert m>5 and g>5,n
         d.text((50,y),f'{n}   {w:.0f}×{h:.0f}   {"6061-T6 铝板" if mt=="铝" else "Q235 钢板"} {t} 毫米   切 {q} 片',font=f(27),fill='black')
         if wait: d.text((1100,y),f'等{wait}样品量过再切',font=f(25),fill=(210,90,0))
-        d.text((50,y+38),tip,font=f(21),fill=(90,90,90));y+=82;Q=lambda p:(100+(p[0]-x0)*K,y+(z1-p[1])*K)
+        tp=[tip[i:i+64] for i in range(0,len(tip),64)] or [''];d.text((50,y+38),'\n'.join(tp),font=f(21),fill=(90,90,90));y+=82+30*(len(tp)-1);Q=lambda p:(100+(p[0]-x0)*K,y+(z1-p[1])*K)
         d.polygon([Q(p) for p in O],fill=(238,241,244));d.line([Q(p) for p in O+O[:1]],fill='black',width=3)
         for k_ in X: d.polygon([Q(p) for p in k_],fill='white');d.line([Q(p) for p in k_+k_[:1]],fill=(200,40,40),width=3)
         for x,z,D in C: c=Q((x,z));R=D/2*K;d.ellipse((c[0]-R,c[1]-R,c[0]+R,c[1]+R),outline=(200,40,40),width=3,fill='white')
