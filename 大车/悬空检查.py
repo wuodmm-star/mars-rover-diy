@@ -5,7 +5,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 H=os.path.dirname(os.path.abspath(__file__));os.chdir(H)
 s=importlib.util.spec_from_file_location('b','大车.py');b=importlib.util.module_from_spec(s);s.loader.exec_module(b);P=b.parts()[0];Z=np.load('拆解缓存.npz');T=[Z[str(i)].astype('f8') for i in range(len(P))]
-MULTI={'wash','spa','pin','lug','lens'}      # 一组好几个的小件，本来就是分开的
+MULTI={'wash','spa','pin','lug','lens','slv'}      # 一组好几个的小件，本来就是分开的
 def bodies(t):
     u,ix=np.unique(np.round(t.reshape(-1,3),2),axis=0,return_inverse=True);f=ix.reshape(-1,3);n=len(u);e=np.r_[f[:,:2],f[:,1:]];return connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)),directed=False)[0]
 def surf(t,g=2.5):
@@ -20,3 +20,19 @@ for i in range(N):
             q=S[i];q=q[np.all((q>L[j][0])&(q<L[j][1]),1)]
             if len(q) and K[j].query(q,distance_upper_bound=float(sys.argv[1]) if len(sys.argv)>1 else 2.2)[0].min()<9: G[i,j]=G[j,i]=1
 n,c=connected_components(coo_matrix(G),directed=False);m=np.bincount(c).argmax();print('没挨着车的零件:',[P[i][0] for i in range(N) if c[i]!=m] or '没有')
+# 3 每颗螺丝至少挨着两个别的零件（不然就是拧在空气里）
+import collections
+bad=[]
+for i,(p,t) in enumerate(zip(P,T)):
+    if not p[1].startswith('b') or not p[1][1:2].isdigit(): continue
+    u,ix=np.unique(np.round(t.reshape(-1,3),2),axis=0,return_inverse=True);f=ix.reshape(-1,3);e=np.r_[f[:,:2],f[:,1:]];lb=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(u),len(u))),directed=False)[1][f[:,0]]
+    cs={}      # 杆和头是两块叠在一起的，按中心线合并
+    ax=[(t[lb==k].min((0,1))+t[lb==k].max((0,1)))/2 for k in range(lb.max()+1)];grp=[]
+    for k,c_ in enumerate(ax):
+        for g in grp:
+            if np.sort(abs(ax[g[0]]-c_))[1]<.6: g.append(k);break
+        else: grp.append([k])
+    for g in grp:
+        q=surf(t[np.isin(lb,g)],1.5);lo,hi=q.min(0)-2,q.max(0)+2;near=[j for j in range(N) if j!=i and P[j][1]!='wash' and np.all(L[j][0]<hi) and np.all(L[j][1]>lo) and (K[j].query(q,distance_upper_bound=1.6)[0]<9).sum()>6]
+        if len(near)<2: bad.append((p[0],np.round(q.mean(0)).tolist(),[P[j][0] for j in near]))
+print('没夹住东西的螺丝:',bad or '没有')

@@ -16,7 +16,7 @@ def show(F,n):
     b8=lambda mv,mh:abs(mv)/W8+abs(mh)/V8
     m=M((b.XF,YW-b.W/2,R));A('轮毂电机伸出轴 25',H2(m[0],m[2])/(math.pi*25**3/32*.85),300,300)
     m=M((b.XF,YS,b.PZ+b.SKP[2][1]));A('腿 4545',(abs(m[0])+abs(m[1]))/W,170,170)
-    m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30',H2(m[0],m[1])/(math.pi*30**3/32),350,350);A('转向轴承 UCPA206 牛',B_+H2(Fx,Fy),11300,11300)
+    m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30（40Cr 调质）',H2(m[0],m[1])/(math.pi*30**3/32),550,550);A('转向轴承 UCPA206 牛',B_+H2(Fx,Fy),11300,11300)
     m=M((b.XF,YS,b.PZ-294));A('轴座 SK30 每个 牛',H2(m[0],m[1])/80+H2(Fx,Fy)/2,'约 15000',15000)
     # U 形板：完整背面（已取消中间掏空舌头！）+ 两边直折边
     rc=[(b.UM,b.UX1,22.5,b.UY),(b.UM,b.UM+b.UT,b.UY,b.FO),(b.UX1-b.UT,b.UX1,b.UY,b.FO)];ar=[(q[1]-q[0])*(q[3]-q[2]) for q in rc];cx=sum(a*(q[0]+q[1])/2 for a,q in zip(ar,rc))/sum(ar);cy_=sum(a*(q[2]+q[3])/2 for a,q in zip(ar,rc))/sum(ar)

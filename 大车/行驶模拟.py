@@ -18,7 +18,7 @@ def joint(n,a,b,o,ax,lim=None):
     t='revolute' if lim else 'continuous';l=f'<limit lower="{-lim}" upper="{lim}" effort="1000" velocity="100"/>' if lim else ''
     return f'<joint name="{n}" type="{t}"><parent link="{a}"/><child link="{b}"/><origin xyz="{o[0]} {o[1]} {o[2]}"/><axis xyz="{ax}"/>{l}</joint>'
 # 车身各块重量(公斤)和重心(毫米)：管子接头 / 面板 / 电池 / 电脑 / 电路板线材 / 相机 / 轴承座平衡杆等
-BODY=[(12.,-18,0,620),(4.3,-18,0,620),(13.,150,0,580),(1.5,30,0,540),(2.5,-150,0,530),(1.2,250,0,890),(3.5,-150,0,790),(3.5,-18,0,670)]      # 骨架、面板、电池、电脑、驱动器线、相机、平衡杆、主轴座螺丝
+BODY=[(12.,-18,0,620),(4.3,-18,0,620),(13.,150,0,580),(1.5,30,0,540),(2.5,-150,0,530),(1.2,250,0,890),(3.5,-150,0,790),(3.5,-18,0,670),(4.,-60,0,680)]      # 骨架、面板、电池、电脑、驱动器线、相机、平衡杆、主轴座螺丝
 extra=0
 def urdf(mass_extra=0.):
     B=BODY+([(mass_extra,-15,0,640)] if mass_extra else []);M=sum(b[0] for b in B);c=[sum(b[0]*b[i] for b in B)/M/1000 for i in(1,2,3)]
@@ -26,10 +26,10 @@ def urdf(mass_extra=0.):
     for sd,t in((1,'L'),(-1,'R')):
         y=sd*v.YR/1000;yw=sd*v.YW/1000;ys=sd*v.YS/1000;P=m(v.PX,0,v.PZ);Bp=m(v.BX,0,v.BZ)
         rel=lambda x,yy,z,o:(x/1000-o[0],yy,z/1000-o[2])
-        L.append(link('rk'+t,14.6,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
-        L.append(link('bg'+t,13.7,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(225,y,440,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
+        L.append(link('rk'+t,16.1,rel(-280,y,680,P),(.68,.07,.18),cb(rel(-370,y,690,P),(.55,.045,.09))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
+        L.append(link('bg'+t,14.8,rel(330,y,580,Bp),(.62,.07,.43),cb(rel(225,y,440,Bp),(.15,.05,.15))));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
         for q,par,X,o in(('f','bg',v.XF,Bp),('r','rk',v.XR,P)):
-            L.append(link(q+'s'+t,4.6,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
+            L.append(link(q+'s'+t,4.9,(0,0,.36),(.08,.08,.42),cb((0,0,.36),(.045,.045,.4))));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
             L.append(link(q+'w'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
         L.append(link('mw'+t,9.,(0,0,0),(.3,.165,.3),cy((0,0,0),R,W)));J.append(joint('mw'+t,'bg'+t,'mw'+t,(-Bp[0],sd*v.YWM/1000,R-Bp[2]),'0 1 0'))
     f=os.path.join(tempfile.gettempdir(),f'osr_{os.getpid()}_{time.time_ns()}.urdf')
@@ -129,31 +129,33 @@ def terrain(seed,amp,wl):
     global LASTZ;LASTZ=(x,y,Z)
     c=p.createCollisionShape(p.GEOM_HEIGHTFIELD,meshScale=[d,d,1],heightfieldData=Z.T.flatten().tolist(),numHeightfieldRows=n[0],numHeightfieldColumns=n[1])
     g=p.createMultiBody(0,c);p.resetBasePositionAndOrientation(g,[(x[0]+x[-1])/2,0,(Z.max()+Z.min())/2],[0,0,0,1]);p.changeDynamics(g,-1,lateralFriction=1)
+KST=float(os.environ.get('KST','12'))
 def servo(name,mu,crr,roll,N=1.):
     '''车停着，四个轮子一起从 0 打到 45 度再打回来。roll=轮子跟着慢慢滚'''
+    global SERVO;s0=SERVO;SERVO=7.4 if roll>1 else s0      # 带着腿转时只用 GW6280 的 7.4 牛米
     world();ground();c=Car(mu,crr);q={k:[] for k in c.steer};err=[];T=0
     for i in range(int(5/DT)):
         t=i*DT;a=math.radians(45)*(min(1,max(0,(t-1)/1.2))-min(1,max(0,(t-3)/1.2)));da=math.radians(45)/1.2*((1<t<2.2)-(3<t<4.2))
         for k in c.steer: c.steer[k]=a*(1 if k[2]=='L' else -1)*(1 if k[0]=='f' else -1)
         vel={k:0. for k in c.w}
-        if roll:
-            for k in c.steer: vel[k[0]+'w'+k[2]]=-da*(1 if k[0]=='f' else -1)*(v.YW-v.YS)/1000/R
+        if roll:      # 轮子跟着滚；roll=2 时腿没到位就多滚一点，让轮子把腿带过去
+            for k in c.steer: vel[k[0]+'w'+k[2]]=-(da*(1 if k[0]=='f' else -1)+(KST*(c.steer[k]-p.getJointState(c.id,c.J[k])[0])*(1 if k[2]=='L' else -1) if roll>1 else 0))*(v.YW-v.YS)/1000/R
         c.step(vel)
         for k in c.steer:
             st=p.getJointState(c.id,c.J[k]);q[k].append(abs(st[3]));err.append(abs(st[0]-c.steer[k])) if t>1 else 0
-    m_=max(np.sqrt(np.mean(np.square(x[1000:]))) for x in q.values());pk=max(np.percentile(x[1000:],99) for x in q.values());p.disconnect()
-    return dict(name=name,servo_rms=round(float(m_),2),servo_peak=round(float(pk),2),servo_max=round(SERVO,2),err=round(math.degrees(max(err)),1),mass=round(c.mass,1))
+    m_=max(np.sqrt(np.mean(np.square(x[1000:]))) for x in q.values());pk=max(np.percentile(x[1000:],99) for x in q.values());p.disconnect();sm=SERVO;SERVO=s0
+    return dict(name=name,servo_rms=round(float(m_),2),servo_peak=round(float(pk),2),servo_max=round(sm,2),err=round(math.degrees(max(err)),1),mass=round(c.mass,1))
 STEP=lambda h,x=1.15,L=5,y=0,w=3:[(x+L/2,y,h/2,L,w,h)]
 def jobs():
     d=math.radians;J=[(drive,('硬平地',.8,.03),{}),(drive,('松沙平地',.55,.2),{}),(drive,('很松的沙',.5,.3),{})]
     J+=[(drive,(f'沙坡{a}度',.55,.2,(d(a),0)),dict(T=10)) for a in(10,15,17,20)]+[(drive,(f'硬土坡{a}度',.8,.05,(d(a),0)),dict(T=10)) for a in(20,30)]
     J+=[(drive,(f'横着走沙坡{a}度',.55,.2,(0,d(a))),dict(T=8)) for a in(20,)]
     J+=[(drive,(f'两侧台阶{round(h*100)}厘米 摩擦{mu}',mu,.05),dict(obs=STEP(h),T=22,vel=2.,goal=2.7)) for h in(.15,.2,.25,.3,.35) for mu in(.6,.8)]
-    J+=[(drive,(f'单侧台阶{round(h*100)}厘米',.7,.05),dict(obs=STEP(h,y=1.5),T=20,vel=2.,goal=2.7)) for h in(.2,.3)]
+    J+=[(drive,(f'单侧台阶{round(h*100)}厘米',.7,.05),dict(obs=STEP(h,y=1.5),T=20,vel=2.,goal=2.7)) for h in(.15,.2,.3)]
     J+=[(drive,(f'碎石坑洼{round(h*100)}厘米 第{q}片',.6,.12),dict(obs=field(q,h,60),T=36,vel=2.6,goal=8.)) for h in(.15,.2,.25) for q in(1,2,3)]
     al=math.atan2(v.XF/1000,.36);w=2.
     J+=[(drive,('原地转圈 松沙',.55,.2),dict(T=10,steer=(dict(fsL=-al,fsR=al,rsL=al,rsR=-al),dict(fwL=-w,mwL=-w*.65,rwL=-w,fwR=w,mwR=w*.65,rwR=w))))]
-    J+=[(servo,(f'转向 {g} 轮子{w}',mu,c_,q),{}) for g,mu,c_ in(('硬地',.8,.03),('松沙',.55,.25)) for w,q in(('锁住',0),('跟着滚',1))]
+    J+=[(servo,(f'转向 {g} 轮子{w}',mu,c_,q),{}) for g,mu,c_ in(('硬地',.8,.03),('松沙',.55,.25)) for w,q in(('锁住',0),('跟着滚',1),('带着腿转',2))]
     return J+[(tip,(k,),{}) for k in('side','up','down')]
 def run(j):
     f,a,k=j
