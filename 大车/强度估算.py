@@ -16,12 +16,12 @@ def show(F,n):
     b8=lambda mv,mh:abs(mv)/W8+abs(mh)/V8
     m=M((b.XF,YW-b.W/2,R));A('轮毂电机伸出轴 25',H2(m[0],m[2])/(math.pi*25**3/32*.85),300,300)
     m=M((b.XF,YS,b.PZ+b.SKP[2][1]));A('腿 4545',(abs(m[0])+abs(m[1]))/W,170,170)
-    m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30',H2(m[0],m[1])/(math.pi*30**3/32),350,350);A('转向轴承 UCP206 牛',B_+H2(Fx,Fy),11300,11300)
+    m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30',H2(m[0],m[1])/(math.pi*30**3/32),350,350);A('转向轴承 UCPA206 牛',B_+H2(Fx,Fy),11300,11300)
     m=M((b.XF,YS,b.PZ-294));A('轴座 SK30 每个 牛',H2(m[0],m[1])/80+H2(Fx,Fy)/2,'约 15000',15000)
     # U 形板：背面 + 两边折边，最弱在小台子开口那一圈
-    rc=[(b.UM,-35,22.5,b.UY),(35,b.UX1,22.5,b.UY),(b.UM,b.UM+b.UT,b.UY,108),(b.UX1-b.UT,b.UX1,b.UY,108)];ar=[(q[1]-q[0])*(q[3]-q[2]) for q in rc];cx=sum(a*(q[0]+q[1])/2 for a,q in zip(ar,rc))/sum(ar);cy_=sum(a*(q[2]+q[3])/2 for a,q in zip(ar,rc))/sum(ar)
+    rc=[(b.UM,-32,22.5,b.UY),(32,b.UX1,22.5,b.UY),(b.UM,b.UM+b.UT,b.UY,b.FO),(b.UX1-b.UT,b.UX1,b.UY,b.FO)];ar=[(q[1]-q[0])*(q[3]-q[2]) for q in rc];cx=sum(a*(q[0]+q[1])/2 for a,q in zip(ar,rc))/sum(ar);cy_=sum(a*(q[2]+q[3])/2 for a,q in zip(ar,rc))/sum(ar)
     Ix=sum(a*((q[3]-q[2])**2/12+((q[2]+q[3])/2-cy_)**2) for a,q in zip(ar,rc));Iy=sum(a*((q[1]-q[0])**2/12+((q[0]+q[1])/2-cx)**2) for a,q in zip(ar,rc))
-    m=M((b.XF+cx,b.YR+cy_,b.PZ-60));A('U 形板 5052 铝8',abs(m[0])/Ix*max(cy_-22.5,108-cy_)+abs(m[1])/Iy*max(cx-b.UM,b.UX1-cx),190,190)
+    m=M((b.XF+cx,b.YR+cy_,b.PZ-60));A('U 形板 5052 铝8',abs(m[0])/Ix*max(cy_-22.5,b.FO-cy_)+abs(m[1])/Iy*max(cx-b.UM,b.UX1-cx),190,190)
     J=(b.BX,YR,b.BZ);m=M((b.BX+40,YR,b.BZ-40));u=np.array([b.R2,0,b.R2]);T=m@u;m=m-T*u;A('斜梁 4590',b8(m[1],H2(m[0],m[2])),170,170)
     m=M(J);B_=H2(m[0],m[2])/(2*(b.G+8+20))+H2(Fx,Fz)/2;A('关节轴承 UCFL206 牛',B_,11300,11300);A('主摇臂板 铝8（关节处）',B_*110/(8*90**2/6),240,240);A('关节座侧板 钢5',(H2(m[0],m[2])/50+H2(Fx,Fz)/2)*50/(5*84**2/6),235,235)
     fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
@@ -37,8 +37,8 @@ def show(F,n):
         A(n_+'和 U 形板 M10 每颗 牛',v,27000,27000);A('  铝型材孔壁',v/(10*14),240,240);A('  U 形板孔壁（可到 2 倍屈服）',v/(10*8),380,380)
         w_=max(x for x,_ in H_)-min(x for x,_ in H_);TT=[max(abs(m[0])*(45-s2*z)/sum((45-s2*q)**2 for _,q in H_) for s2 in(1,-1))+abs(m[2])/w_ for _,z in H_]
         # 螺丝到最近折边（或小台子折角）的距离，减掉大垫片
-        gap=[max(5,min(abs(x+92) if z<20 else 99,abs(92-x),40)-b.BWR(x)) for x,z in H_]
+        gap=[max(5,min(abs(x+55) if z<20 else 99,abs(55-x),40)-b.BWR(x)) for x,z in H_]
         A(n_+' M10 每颗 牛（拉）',max(TT),35000,35000);A('  螺丝旁边的板 铝8',max(T_*a_/2/((2*a_+2*b.BWR(x))*64/6) for T_,a_,(x,_) in zip(TT,gap,H_)),190,190)
-    m=M((b.XF,YR,b.PZ-160));A('轴承 M12 每颗 牛',H2(m[0],m[1])/100/2+H2(Fx,Fz)/4,'45000',45000)
+    m=M((b.XF,YS,b.PZ+b.ZL));f=(H2(m[0],m[1])/(b.ZU-b.ZL)+H2(Fx,Fy));A('轴承 M14 每颗 牛（拉）',f*max(.5,42.9/66),60000,60000)
     m=M((b.XF,YS,b.PZ-294));A('腿上长 M10 每颗 牛（拉）',H2(m[0],m[1])/80/2,'35000',35000)
 for F,n in(((0,0,FZ),'最狠一下'),((FX,0,300),'正面撞'),((0,FY,300),'侧面蹭')): show(F,n)

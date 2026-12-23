@@ -36,11 +36,10 @@ def build(b):
         A('b10L',T(by(BH,UY+3,1,73,10)),'steel',par,1,md+[e1(95)])
         A('wash',T(add(*[ring(15,5.2,3,'y',a,-24,z) for a,z in BH])),'steel',par,1,[(1,1.3,(0,-20,0))]+base);A('n10',T(ny(BH,-25.5,1,10)),'steel',par,1,[(1,1.3,(0,-45,0))]+base)
         A('wash',T(add(*[ring(BWR(a),5.2,3,'y',a,UY+1.5,z) for a,z in BH])),'steel',par,1,md+[e1(60)])
-        A('b12s',T(by(B12,22.5,-1,40,12)),'steel',par,1,md+[e1(-60)])
-        A('n12',T(ny(B12,UY+15.5,-1,12)),'steel',par,1,md+[e1(190)])
+        A('b14s',T(by(B14,22.5,-1,25,14)),'steel',par,1,md+[e1(-60)])
         mot=cut(add(cyl(36,42,'z',0,O,ZM+31,48),*[cyl(8,14,'z',a,O+c,ZM+7,20) for a,c in M6],cyl(31,104,'x',-88,O+35,ZM+35,48)+" | bevel(outer_rim, 6, segs=2)",cyl(14,60,'x',-12,O+35,ZM+35,32),cyl(5,48,'z',0,O,ZM-12,24)),*[cyl(3.15,20,'z',a,O+c,ZM,20) for a,c in M6])
         A('smotor',T(mot),'blue',par,1,md+[(7.4,7.65,(0,0,160))]);A('b6',T(bz([(a,O+c) for a,c in M6],ZM-UT,-1,17,6)),'steel',par,1,md+[(8,8.2,(0,0,-30))])
-        for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*hy([(60.5,z),(-60.5,z)],13))),'blue',par,1,md+[(8.5,9,(0,130,0))])
+        for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*[cyl(7.1,18,'y',x,UY+9,z,24) for x in(33,-33)])),'blue',par,1,md+[(8.5,9,(0,130,0))])
         A('coup',TS(cut(cyl(27.5,78,'z',0,0,-49,48),cyl(15.12,44,'z',0,0,-70,48),cyl(5.12,48,'z',0,0,-24,32))),'red',S,1,md+[(7.65,8,(0,120,0))])
         lm=md+[(7,7.5,(0,0,-250))];dn2=(EXP,EX2,(0,0,-150));ax=[(LX,R-PZ+z) for _,z,_2 in AXH];s4=[(y,z) for y,z,_ in SKH]
         A('shaft30',TS(cyl(15,-50-SB,'z',0,0,(SB-50)/2,40)),'steel',S,1,lm)
