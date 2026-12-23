@@ -10,7 +10,7 @@ def scene(b=(0,0),roc=0,st=0,skip=(),nopan=True):
         g=v.groups(st*sg)
         for k in g:
             if k=='body' and side: continue
-            for nm,e,m in g[k]:
+            for nm,e,m in v.show(g[k]):
                 if nm in skip or (nopan and nm.startswith('pan')): continue
                 x=e
                 if k=='bogie': x+=rot(v.BX,v.BZ,b[side])

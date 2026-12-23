@@ -38,6 +38,7 @@ const $=i=>document.getElementById(i),T=THREE,stage=$('stage');
 const P1='自己用 PETG 塑料打印',S1='五金店',W1='网上买';
 // 名字, 分类, 干什么用, 材料, 哪里来, 怎么装
 const KI={
+rim:['轮毂','车轮角','轮子中间的硬圈，和轮胎是一整个买来的。轮辐的样子是示意，以买到的为准。','塑料',W1+'，和轮胎一起','和轮子一起装'],
 tyre:['轮子','车轮角','车靠它走。胎面宽，在沙地上不容易陷。','橡胶胎、塑料轮毂',W1+'，约 87.5 元一个','套在轮子转接件上，中间拧一颗 M5 螺丝'],
 adapter:['轮子转接件','车轮角','把轮子和电机轴上的圆盘连起来。','铝，或者不做','先不做：轮子到手后，看能不能把圆盘直接固定到轮毂上','一面贴圆盘，一面插进轮子'],
 flange:['电机轴上的圆盘','车轮角','套在电机轴上，把电机的转动传给轮子。','金属',W1+'，约 5.5 元一个','套上 8 毫米的电机轴，用小螺丝顶紧'],
@@ -102,7 +103,7 @@ const kind=p=>{let n=p.n.replace(/_[lr]$/,'');const w=n.match(/^(?:[fr]_leg|m_)(
 const sec=k=>KI[k][1];
 // 拆开时往哪边走（毫米）。悬挂和车轮角按左侧写，右侧镜像
 const X=(a,b=0,c=0)=>[a,b,c],add=(a,b)=>a.map((q,i)=>q+b[i]);
-const COR={tyre:X(0,230),adapter:X(0,165),flange:X(0,110),leg:X(0),motor:X(0,-110),mshaft:X(0,60),mbrg:X(0,45),lid:X(0,-190),m3s:X(0,-225),servo:X(0,-120,45),horn:X(0,-60,75),coupler:X(0,-60,105),brg:X(75,0,95),shaft:X(0,0,150),housing:X(0,0,215)};
+const COR={tyre:X(0,230),rim:X(0,230),adapter:X(0,165),flange:X(0,110),leg:X(0),motor:X(0,-110),mshaft:X(0,60),mbrg:X(0,45),lid:X(0,-190),m3s:X(0,-225),servo:X(0,-120,45),horn:X(0,-60,75),coupler:X(0,-60,105),brg:X(75,0,95),shaft:X(0,0,150),housing:X(0,0,215)};
 const SUS={mid:X(-60,40,-90),beam:X(0,40,-60),bblock:X(0,40,-60),ftube:X(120,40,60),espacer:X(75,40,45),top:X(-120,30,40),down:X(35,30,-30),pclamp:X(0,30,100),jshaft:X(0,170,-60),tube:X(0,-60,0)};
 const BO=X(-10,0,280);
 const out=(p,k)=>{const o=raw(p,k);return o&&p.g!='body'?[o[0],o[1]+250,o[2]]:o};
@@ -132,7 +133,7 @@ function raw(p,k){const n=p.n,c=p.pos,isB=k[0]=='b'&&/^b\d/.test(k),L=p.L;let o;
  if(k=='rn'||/^bs\d/.test(n)){const s=n.match(/^(?:rn|bs)(\d)/)[1];o=X((c[0]+10)*.45,0,(355-7-280)*1*(s>5?0:1)+(k=='rn'?14:38));if(/^bs\d/.test(n)&&s>5)o[2]=60;return o}
  if(isB){if(/^bbr/.test(n))return X(Math.sign(c[0]+10)*75,y*105,0);o=add(o,L[2]=='z'?X(0,0,Math.sign(c[2]-282)*45):X(0,y*45))}
  return o}
-const COL={rubber:0x2b2a2c,steel:0xa9adb5,alu:0xdfe3e8,black:0x30343f,orange:0xe8702a,blue:0x2f72c4,green:0x3f9a66,red:0xc53a3f,yellow:0xe9bd3c};
+const COL={rubber:0x232326,teal:0x2ba79b,steel:0xb4bac1,alu:0xc3c9cf,black:0x1f242c,orange:0x3b434d,blue:0x1f4f8b,green:0x1f4f8b,red:0xe2641e,yellow:0x8f979f};
 const mk=(c,e)=>new T.MeshStandardMaterial({color:c,emissive:e||0,flatShading:true,roughness:.65,metalness:.05,side:T.DoubleSide});
 const MAT={};for(const k in COL)MAT[k]=mk(COL[k]);const HOT=mk(0xff4a12,0x7a1c00),WARM=mk(0xffa070,0x3a1200);
 const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(R.domElement);

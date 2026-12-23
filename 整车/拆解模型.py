@@ -2,7 +2,7 @@
 import json,struct,base64,os,re,sys,concurrent.futures as cf,importlib.util
 import numpy as np
 s=importlib.util.spec_from_file_location('o','出件.py');o=importlib.util.module_from_spec(s);s.loader.exec_module(o);v=o.v
-L=[(k,n,e,m) for k,P in v.groups().items() for n,e,m in P]+[('body',n,e,m) for n,e,m in v.linkage(0)]
+L=[(k,n,e,m) for k,P in v.groups().items() for n,e,m in v.show(P)]+[('body',n,e,m) for n,e,m in v.linkage(0)]
 HD=v.header()
 def one(a):
     i,e=a;out=f't_x{i}.stl';r=o.ev(f'x{i}',HD+f'\nall_x = {e}\n','--out',out)

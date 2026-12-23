@@ -46,4 +46,4 @@ assert CR+3<=92-26 and abs(CR-CT)>=8 and abs(CT-36)>=4
 for name,H in(('主转轴折角板',v.AR),('前折角板',v.AF)):
     A=max(H)+(9 if H==v.AR else 6)
     o=[(x+A,z+80) for x,z in v.eline(A)]
-    save(f'{name}_铝3毫米_切4片',o,[(x+A,z+80,4.5) for x,z in v.eholes(H)]+[(A,80,30.2)])
+    save(f'{name}_铝3毫米_切4片',o,[(x+A,z+80,4.5) for x,z in v.eholes(H)]+([(A,80,30.2)] if H==v.AR else []))

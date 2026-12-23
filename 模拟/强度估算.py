@@ -12,7 +12,7 @@ def report(F,name):
     M=lambda at,w:np.cross(w-np.array(at,float),F)
     q=lambda a:v.PX-a
     J=(v.BX+v.JO*v.R2,v.YR,v.BZ-v.JO*v.R2);u=(v.R2,0,v.R2)
-    m=M((v.XF,v.YW+v.MY,v.WR+45),f);rows=[('打印的腿（电机那段，两侧壁薄处 6.1）',abs(m[0])/(2*6.1*38**3/12/19)+abs(m[1])/(2*6.1*38*22**2/25),'PETG 顺着层约 40，按 15 用'),('打印的腿（电机上面 32×36 那段）',(lambda q:abs(q[0])/((32*36**3-18*21**3)/12/18)+abs(q[1])/((36*32**3-21*18**3)/12/16))(M((v.XF,v.YS,v.WR+130),f)),'同上'),
+    m=M((v.XF,v.YW+v.MY,v.WR+45),f);rows=[('打印的腿（电机那段，两侧壁薄处 6.1）',abs(m[0])/(2*6.1*38**3/12/19)+abs(m[1])/(2*6.1*38*22**2/25),'PETG 顺着层约 40，按 15 用'),('打印的腿（舵机上面、开口那段）',(lambda q:abs(q[0])/3500+abs(q[1])/((45*40**3-37.6*29.2**3)/12/20))(M((v.XF,v.YS,v.WR+165),f)),'同上'),
      ('斜梁（关节夹座边）',tube(M((J[0]+34*v.R2,v.YR,J[2]+34*v.R2),f),u),'6061 240 / 6063 110'),
      ('后梁（折角板外端螺丝处）',tube(M((q(v.AR[-1]),v.YR,v.PZ),r),(1,0,0)),'6061 240 / 6063 110')]
     m=M((q(v.AR[0]),v.YR,v.PZ),r);hh=2*getattr(v,'EHH',10);W=2*3*(hh**3-4.5**3)/12/(hh/2);rows.append(('折角铝板（内侧螺丝处）',abs(m[1])/W+abs(m[2])/26/(3*hh)*1,'5052 约 190'))
@@ -20,7 +20,7 @@ def report(F,name):
     d=v.AF[-1]-v.AF[0];rows.append(('前短梁螺丝孔边挤压',abs(M((v.EX+sum(v.AF)/2,v.YR,v.PZ),f)[1])/d/2/(4*1.5),'6061 约 380 / 6063 约 170'))
     a=np.linalg.norm(np.cross(np.array([0,v.YW-v.YS,0]),F)) if F[2] else np.linalg.norm(F)*200;rows.append(('转向轴 12 毫米',a/(math.pi*12**3/32),'45 钢 约 350'))
     rows.append(('电机出轴 8 毫米',(85 if F[1] else 28.5)*np.linalg.norm(F)/(math.pi*8**3/32),'一般 300 以上；力臂算到新加的小轴承'))
-    rows.append(('腿顶座打印件（夹轴处压力）',a/26/(12*19),'PETG 约 40，按 15 用'))
+    Mb=np.linalg.norm((lambda q:(q[0],q[1]))(M((v.XF,v.YS,v.WR+195),f)));rows.append(('转向轴承 6901 每个受力（牛）',Mb/32.8,'静止约 1450'));rows.append(('腿上压轴承的地方',Mb/32.8/(24*6),'PETG 约 40，按 15 用'))
     for n,x,l in rows: print(f'  {n:　<16}{x:7.0f}   允许：{l}')
 if __name__=='__main__':
     report((0,0,50),'平时');report((0,0,250),'较猛的颠簸');report((0,0,500),'模拟里最狠的一下');report((250,0,0),'正面撞石头');report((0,130,0),'侧向刮蹭')

@@ -32,13 +32,13 @@ small{font-size:14px}
 <div><label for="roc">左右摆臂 <b id="rocv"></b></label><input type="range" id="roc" min="-20" max="20" step="0.5" value="0">
 <label for="bog">左侧前中轮的梁 <b id="bogv"></b></label><input type="range" id="bog" min="-29" max="29" step="0.5" value="0">
 <label for="st">车轮转向 <b id="stv"></b></label><input type="range" id="st" min="-45" max="45" step="1" value="0"></div>
-<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 15.1 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>摆臂和转弯只看动作；下面三段按真实尺寸和估算重量算出来，沙子不算下陷</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
+<dl><dt>大小</dt><dd>长约 73、宽约 56 厘米</dd><dt>重量</dt><dd>约 15.0 公斤（估算，没称过）</dd><dt>车架</dt><dd>铝方管，管里用打印接头</dd><dt>悬挂</dt><dd>外形照 JPL 原版</dd><dt>状态</dt><dd>只有图纸，还没做出实物</dd><dt>演示</dt><dd>摆臂和转弯只看动作；下面三段按真实尺寸和估算重量算出来，沙子不算下陷</dd><dt>没画的</dt><dd>电线、插头、面板螺丝；轮胎花纹是简化的</dd></dl>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*DATA*/</script>
 <script>{
 const $=i=>document.getElementById(i),T=THREE,D=Math.PI/180,stage=$('stage');
-const COL={rubber:0x2b2a2c,steel:0xa9adb5,alu:0xdfe3e8,black:0x30343f,orange:0xe8702a,blue:0x2f72c4,green:0x3f9a66,red:0xc53a3f,yellow:0xe9bd3c,pcb:0x1f7a4d};
+const COL={rubber:0x232326,teal:0x2ba79b,steel:0xb4bac1,alu:0xc3c9cf,black:0x1f242c,orange:0x3b434d,blue:0x1f4f8b,green:0x1f4f8b,red:0xe2641e,yellow:0x8f979f,pcb:0x1f7a4d};
 const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,10,9000);C.up.set(0,0,1);
 S.add(new T.HemisphereLight(0xffffff,0xb08050,.62));const L=new T.DirectionalLight(0xffffff,.75);L.position.set(500,700,1100);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-700,right:700,top:700,bottom:-700,near:100,far:3000});L.shadow.bias=-.002;S.add(L);

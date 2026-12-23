@@ -4,9 +4,9 @@ import numpy as np
 def load(n,f):
     s=importlib.util.spec_from_file_location(n,f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 o=load('o','出件.py');v=o.v;g=v.groups();B={}
-STEER=v.STEER+['cap']
+STEER=v.STEER+['cap','rim']
 for k in g:
-    for n,e,m in g[k]:
+    for n,e,m in v.show(g[k]):
         w=k
         if n in('nuc','batt','board','brain','pi','rc1','rc2','rc3'): m={'nuc':'black','batt':'red'}.get(n,'pcb' if n[:2]!='rc' and n!='pi' else 'red')
         if n.startswith('pan'): w='pan'
