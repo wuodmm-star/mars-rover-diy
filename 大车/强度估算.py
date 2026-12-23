@@ -24,5 +24,11 @@ def show(F,n):
     fr=np.array([b.XR,YW,z0]);m=np.cross(fr-np.array([b.PX-90,YR,b.PZ]),G_);A('后梁 4590',b8(m[1],m[2]),170,170)
     m=np.cross(fr-np.array([b.PX,YR,b.PZ]),G_);A('主转轴轴承 UCFL208 牛',H2(m[0],m[2])/(2*(b.G+8+25))+H2(Fx,Fz)/2,17800,17800)
     m=np.cross(fr-np.array([b.PX,b.BW+8,b.PZ]),G_);A('主转轴 40 空心',H2(m[0],m[2])/(math.pi*(40**4-24**4)/32/40),350,350)
-    e=H2(*(np.array([22.5,22.5])))*4;m=np.cross(fr-np.array([b.PX-140,YR,b.PZ]),G_);A('后梁螺栓 M8 每颗 牛',abs(m[1])/(4*H2(50,22.5))/2+H2(Fx,Fz)/8,17500,17500)
+    # 每处只有两颗斜对角的 M10：弯矩靠两颗的距离扛，每颗两个剪切面（一面能扛 27000）
+    def two(n_,p,q,x=b.XF):
+        c=(np.array(p)+np.array(q))/2;m=np.cross(np.array([x,YW,z0])-np.array([c[0],YR,c[1]]),G_);d=H2(p[0]-q[0],p[1]-q[1]);v=(abs(m[1])/d+H2(Fx,Fz)/2)/2;A(n_+' 牛/面',v,27000,27000);A('  铝型材孔壁',v*2/(10*14),240,240)
+    two('后梁和主摇臂 M10×2',(b.PX-190,b.PZ+22.5),(b.PX-90,b.PZ-22.5),b.XR);two('后梁和转向板 M10×2',(b.XR+145,b.PZ+22.5),(b.XR+80,b.PZ-22.5),b.XR)
+    u=lambda a,w:(b.EX-a*b.R2+w*b.R2,b.PZ-a*b.R2-w*b.R2);two('斜梁和前转向板 M10×2',u(40,22.5),u(125,-22.5))
+    m=M((b.XF,YR,b.PZ-160));A('转向模块长 M12 每颗 牛',H2(m[0],m[1])/100/2+H2(Fx,Fz)/4,'45000',45000)
+    m=M((b.XF,YS,b.PZ-294));A('腿上长 M10 每颗 牛（拉）',H2(m[0],m[1])/80/2,'35000',35000)
 for F,n in(((0,0,FZ),'最狠一下'),((FX,0,300),'正面撞'),((0,FY,300),'侧面蹭')): show(F,n)

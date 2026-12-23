@@ -15,7 +15,9 @@ def inside(T,Q):                       # 点在不在网格里：沿 (0.013,0.00
         z=T[:,0,2]+u*(T[:,1,2]-T[:,0,2])+v*(T[:,2,2]-T[:,0,2]);c[k:k+2000]=((u>=0)&(v>=0)&(u+v<=1)&(z>q[k:k+2000,2:3])).sum(1)
     r[ok]=c%2==1;return r
 def pts(i,g=3.):
-    T=TR[i];lo,hi=T.min((0,1)),T.max((0,1));n=np.clip(np.ceil((hi-lo)/g).astype(int),3,26);ax=[lo[k]+(np.arange(n[k])+.5)*(hi[k]-lo[k])/n[k] for k in range(3)];Q=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3);return Q[inside(T,Q)]
+    T=TR[i];lo,hi=T.min((0,1)),T.max((0,1));n=np.clip(np.ceil((hi-lo)/g).astype(int),3,26);ax=[lo[k]+(np.arange(n[k])+.5)*(hi[k]-lo[k])/n[k] for k in range(3)];Q=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3);Q=Q[inside(T,Q)]
+    if len(Q)>=40 or g<3: return Q
+    q=(T.min(1)+T.max(1))/2;V=np.unique(np.round(T.reshape(-1,3)/6),axis=0)*6;Q=(V[:,None]+np.array([(a,b,c) for a in(-4,-2,0,2,4) for b in(-4,-2,0,2,4) for c in(-4,-2,0,2,4)])[None]).reshape(-1,3);return Q[inside(T,Q)]      # 小零件：在表面附近多取点
 def off(i,t): return sum((np.array(v,float)*min(1,max(0,(t-a)/(b-a))) for a,b,v in PI[i][2]),np.zeros(3))
 def work(a):
     i,ts=a;Q=pts(i);R=[];lo,hi=Q.min(0),Q.max(0);O=[off(i,t) for t in ts]
@@ -34,7 +36,7 @@ def work(a):
             if seen[k]: R.append((t,j,seen[k]))
     return i,len(Q),R
 if __name__=='__main__':
-    ts=[float(x) for x in sys.argv[1].split(',')] if len(sys.argv)>1 else [0]+[round(k*.1+.05,2) for k in range(100)]+[10];L={}
+    ts=[float(x) for x in sys.argv[1].split(',')] if len(sys.argv)>1 else [0]+[round(k*.08+.04,2) for k in range(112)]+[9];L={}
     with cf.ProcessPoolExecutor(8) as e:
         for i,n,R in e.map(work,[(i,ts) for i in range(len(PI))]):
             for t,j,c in R:

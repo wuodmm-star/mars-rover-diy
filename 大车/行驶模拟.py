@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__))
 s=importlib.util.spec_from_file_location('v',os.path.join(H,'大车.py'));v=importlib.util.module_from_spec(s);s.loader.exec_module(v)
 G=9.81;DT=1/1000;R=v.WR/1000;W=.165
 # 轮毂电机：卖家只写 100 牛米，没写转速电压；这里保守按极限 60 牛米、空转 100 转/分算。转向电机按 15 牛米
-CAP=float(os.environ.get('CAP','60'));STALL=CAP*2;W0=100*2*math.pi/60;SERVO=float(os.environ.get('SERVO','15'));SLOW=float(os.environ.get('SLOW','1'));BLIM=float(os.environ.get('BLIM','25'));RLIM=float(os.environ.get('RLIM','18'))
+CAP=float(os.environ.get('CAP','60'));STALL=CAP*2;W0=100*2*math.pi/60;SERVO=float(os.environ.get('SERVO','15'));SLOW=float(os.environ.get('SLOW','1'));BLIM=float(os.environ.get('BLIM','24'));RLIM=float(os.environ.get('RLIM','18'))
 m=lambda *a:tuple(x/1000 for x in a)
 def link(name,mass,com,size,cols=''):
     a,b,c=size;I=[mass*(b*b+c*c)/12,mass*(a*a+c*c)/12,mass*(a*a+b*b)/12];o=' '.join(map(str,com))
