@@ -19,6 +19,7 @@ button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:va
 button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--hot)}#tv{min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
 dl{margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 24px}dt{font-size:14px}dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-2px}#key[hidden]{display:none}
 #note{margin:4px 0 0;max-width:70ch}
 </style></head><body>
 <div id="stage"><header><h1>大火星车运行</h1><p id="msg">正在加载模型…</p></header><div id="tip"></div></div>
@@ -26,9 +27,9 @@ dl{margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130p
 <div class="row" id="scenes"><span>路面</span></div>
 <div class="row"><button id="play" aria-pressed="false">播放</button><button id="slow" aria-pressed="false">放慢 5 倍</button><input type="range" id="tl" min="0" max="1" step="0.001" value="0" aria-label="时间"><span id="tv" style="flex:0 0 auto;font-weight:400"></span></div>
 <div class="row" id="views"><span>看哪</span></div>
-<div class="row"><span>外壳</span><button id="xray" aria-pressed="false">变透明，看里面</button></div>
-<dl><div><dt>车速</dt><dd id="r0"></dd></div><div><dt>左主摇臂</dt><dd id="r1"></dd></div><div><dt>右主摇臂</dt><dd id="r2"></dd></div><div><dt>车顶平衡杆</dt><dd id="r3"></dd></div><div><dt>左前中梁</dt><dd id="r4"></dd></div><div><dt>左前腿转向</dt><dd id="r5"></dd></div><div><dt>左前轮</dt><dd id="r6"></dd></div></dl>
-<p id="note">车的动作是物理计算的结果：重量、摩擦、电机力气都算在内，拉杆和平衡杆靠球头真的互相推。轴上的白线用来看它转没转。转向电机和轮毂电机的内部、轴承里的滚珠是示意，厂家没给内部图。</p>
+<div class="row"><span>外壳</span><button id="xray" aria-pressed="false">变透明，看里面</button><button id="heat" aria-pressed="false">看哪里吃力</button><span id="key" style="flex:0 1 auto;font-weight:400" hidden><i style="background:#2f9e5b"></i>轻松 <i style="background:#e8b321"></i>用到一半 <i style="background:#d3261c"></i>到极限</span></div>
+<dl><div><dt>车速</dt><dd id="r0"></dd></div><div><dt>左主摇臂</dt><dd id="r1"></dd></div><div><dt>右主摇臂</dt><dd id="r2"></dd></div><div><dt>车顶平衡杆</dt><dd id="r3"></dd></div><div><dt>左前中梁</dt><dd id="r4"></dd></div><div><dt>左前腿转向</dt><dd id="r5"></dd></div><div><dt>左前轮</dt><dd id="r6"></dd></div><div style="grid-column:span 2"><dt>这半秒最吃力的地方</dt><dd id="r7"></dd></div></dl>
+<p id="note">车的动作是专业越野车模拟器 Chrono 算出来的：每个零件的重量都从图上量，后梁、斜梁、腿和轴会弯会拧，沙子会被压下去。画面里梁的弯曲太小，看不出来，用颜色表示。轮毂电机的重量和轴的钢号是估的，拿到样品再改。轴上的白线用来看它转没转。转向电机和轮毂电机的内部、轴承里的滚珠是示意，厂家没给内部图。</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/*DATA*/</script>
@@ -85,13 +86,29 @@ const tex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;co
 const sand=new T.MeshStandardMaterial({map:tex,roughness:1}),rock=std(0x8c6a4b,{roughness:1}),post=std(0x6d5a48,{roughness:1}),wire=std(0x7d858d);
 const flat=(()=>{const g=new T.PlaneGeometry(60000,60000),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*50,u.getY(i)*50);const o=new T.Mesh(g,sand);o.receiveShadow=true;S.add(o);return o})();
 const RUN=SIM.map(m=>{const A=bin(m.d,Float32Array),g=G(S);g.visible=false;for(const b of m.box){const o=box(g,rock,b[3]*1000,b[4]*1000,b[5]*1000,b[0]*1000,b[1]*1000,b[2]*1000);o.castShadow=o.receiveShadow=true}
- if(m.hill){const h=m.hill,Z=bin(h.z,Int16Array),v=[],uv=[],ix=[],at=(i,j)=>Z[i*h.ny+j]/10;for(let i=0;i<h.nx;i++)for(let j=0;j<h.ny;j++){const x=h.x0+i*h.d,y=h.y0+j*h.d;v.push(x*1000,y*1000,at(i,j));uv.push(x/1.2,y/1.2)}for(let i=0;i<h.nx-1;i++)for(let j=0;j<h.ny-1;j++){const a=i*h.ny+j;ix.push(a,a+h.ny,a+1,a+1,a+h.ny,a+h.ny+1)}
+ if(m.hill&&m.hill.t){const h=m.hill,Z=bin(h.z,Int16Array),t=bin(h.t,Int16Array),q=new T.BufferGeometry(),v=new Float32Array(h.nx*h.ny*3),uv=[],ix=[];for(let i=0;i<h.nx;i++)for(let j=0;j<h.ny;j++){const a=i*h.ny+j,x=h.x0+i*h.d,y=h.y0+j*h.d;v[a*3]=x*1000;v[a*3+1]=y*1000;uv.push(x/1.2,y/1.2);if(i<h.nx-1&&j<h.ny-1)ix.push(a,a+h.ny,a+1,a+1,a+h.ny,a+h.ny+1)}
+  q.setAttribute('position',new T.BufferAttribute(v,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(ix);const o=new T.Mesh(q,sand);o.receiveShadow=true;g.add(o);m.rut={q,v,Z,t,at:-1};
+  const X0=h.x0*1000,X1=X0+(h.nx-1)*h.d*1000,Y0=h.y0*1000,Y1=Y0+(h.ny-1)*h.d*1000;for(const[a,b,c,d]of[[-30000,X0,-30000,30000],[X1,30000,-30000,30000],[X0,X1,-30000,Y0],[X0,X1,Y1,30000]]){const p=new T.PlaneGeometry(b-a,d-c),u=p.attributes.uv,s=p.attributes.position;for(let i=0;i<4;i++)u.setXY(i,(s.getX(i)+(a+b)/2)/1200,(s.getY(i)+(c+d)/2)/1200);const w=new T.Mesh(p,sand);w.position.set((a+b)/2,(c+d)/2,0);w.receiveShadow=true;g.add(w)}}
+ else if(m.hill){const h=m.hill,Z=bin(h.z,Int16Array),v=[],uv=[],ix=[],at=(i,j)=>Z[i*h.ny+j]/10;for(let i=0;i<h.nx;i++)for(let j=0;j<h.ny;j++){const x=h.x0+i*h.d,y=h.y0+j*h.d;v.push(x*1000,y*1000,at(i,j));uv.push(x/1.2,y/1.2)}for(let i=0;i<h.nx-1;i++)for(let j=0;j<h.ny-1;j++){const a=i*h.ny+j;ix.push(a,a+h.ny,a+1,a+1,a+h.ny,a+h.ny+1)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(ix);q.computeVertexNormals();const o=new T.Mesh(q,sand);o.receiveShadow=o.castShadow=true;g.add(o);
   const hz=(x,y)=>at(Math.max(0,Math.min(h.nx-1,Math.round((x-h.x0)/h.d))),Math.round((y-h.y0)/h.d));let pr=null;for(let x=-2.5;x<12.6;x+=2){const z=hz(x,1.75),o=add(g,new T.CylinderGeometry(38,45,1500,10),post,x*1000,1750,z+500);o.rotation.x=Math.PI/2;o.castShadow=true;for(const k of[350,700,1050,1200])if(pr){const a=new T.Vector3(pr[0],1750,pr[1]+k),b=new T.Vector3(x*1000,1750,z+k),e=b.clone().sub(a),w=add(g,new T.CylinderGeometry(4,4,e.length(),6),wire);w.position.copy(a).add(b).multiplyScalar(.5);w.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),e.normalize());w.castShadow=true}pr=[x*1000,z]}}
- return{A,g,n:m.n,w:m.w,hz:m.hz,hill:!!m.hill,T:(m.n-1)/m.hz}});
+ return{A,g,rut:m.rut,col:m.col,n:m.n,w:m.w,hz:m.hz,hill:!!m.hill,T:(m.n-1)/m.hz}});
 // ---- 播放
 let sc=0,t=0,play=false,slow=false,xr=false,view='全车',dirty=true,last=0;const qa=new T.Quaternion(),qb=new T.Quaternion(),VX=new T.Vector3(1,0,0),v1=new T.Vector3(),v2=new T.Vector3(),mx=new T.Matrix4();let yaw=0;
 const val=(r,f,k)=>{const i=Math.min(r.n-2,Math.floor(f)),u=f-i,a=r.A[i*r.w+k];return a+(r.A[(i+1)*r.w+k]-a)*u};
+// 受力颜色：绿=轻松，黄=一半，红=到极限；其余零件变灰
+const WHO={beamb:'斜梁',beamr:'后梁',leg:'腿',shaft40:'主轴',bar:'平衡杆',shaft25:'平衡杆轴',hub:'轮轴',ucp:'转向下轴承'},HM=[],GREY=std(0x8d949c,{transparent:true,opacity:.22,depthWrite:false});let heat=false;
+for(const o of M){const k=o.userData.k;let n=null,gp=o.parent;const d=SD.findIndex(d=>{let q=gp;while(q){if(q===d.m)return true;q=q.parent}return false}),s=d<0?'':'LR'[d];
+ if(k=='shaft40')n=['主轴'];else if(k=='bar')n=['平衡杆'];else if(k=='shaft25')n=['平衡杆轴'];
+ else if(d>=0){const D_=SD[d],w=gp==D_.fw.b||gp==D_.fs.b?'f':gp==D_.rw.b||gp==D_.rs.b?'r':gp==D_.mw.b?'m':'';
+  if(k=='beamb')n=['斜梁'+s];else if(k=='beamr')n=['后梁'+s];else if(k=='leg')n=['腿'+w+s,'腿上段'+w+s];else if(k=='shaft30'&&w)n=['转向轴'+w+s];else if(k=='hub')n=['轮轴'+w+s,'轮轴根'+w+s];else if(k=='ucp')n=['转向下轴承'+(gp==D_.b.b?'f':'r')+s]}
+ if(n)HM.push({o,n,m:std(0x2f9e5b,{metalness:0})})}
+const c0=new T.Color(0x2f9e5b),c1=new T.Color(0xe8b321),c2=new T.Color(0xd3261c),HOT=new Set(HM.map(h=>h.o)),SEE=new Set(['tyre','rim']);
+const paint=()=>{for(const o of M)if(HOT.has(o)){const h=HM.find(h=>h.o===o);o.material=heat?h.m:xr&&GLASS.has(o.userData.k)?GLS[o.userData.m]:MAT[o.userData.m];if(heat){o.castShadow=o.userData.sh;o.renderOrder=0}}else if(heat){o.material=GREY;o.renderOrder=2;o.castShadow=false}else{const g=xr&&GLASS.has(o.userData.k);o.material=g?GLS[o.userData.m]:MAT[o.userData.m];o.castShadow=!g&&o.userData.sh;o.renderOrder=g?2:0}dirty=true};
+const NM={f:'前',m:'中',r:'后',L:'左',R:'右'},nice=k=>{const a=k.match(/^(.*?)([fmr]?)([LR]?)$/),b={'轮轴根':'轮子的轴','轮轴':'轮子的轴','腿上段':'腿','主轴':'大钢轴','平衡杆轴':'平衡杆的轴'}[a[1]]||a[1];return(a[3]?NM[a[3]]:'')+(a[2]?NM[a[2]]:'')+b};
+function strain(r,f){const F=Math.floor(f),u={};let b=0,bk='';r.col.forEach((k,j)=>{let v=0;for(let q=Math.max(0,F-15);q<=F;q++)v=Math.max(v,r.A[q*r.w+34+j]);u[k]=v;if(v>b){b=v;bk=k}});
+ $('r7').textContent=bk?nice(bk)+' '+Math.round(b*100)+'%':'';if(heat)for(const h of HM){const v=Math.min(1,Math.max(...h.n.map(k=>u[k]||0)));v<.5?h.m.color.copy(c0).lerp(c1,v*2):h.m.color.copy(c1).lerp(c2,v*2-1)}
+ if(r.rut){const R_=r.rut,n=Math.floor(f);if(n!=R_.at){for(let a=0;a<R_.t.length;a++)R_.v[a*3+2]=R_.t[a]>=0&&R_.t[a]<=n?R_.Z[a]/10:0;R_.at=n;R_.q.attributes.position.needsUpdate=true;R_.q.computeVertexNormals()}}}
 function pose(){const r=RUN[sc],f=Math.min(r.n-1.001,t*r.hz),q=k=>val(r,f,k),i=Math.floor(f)*r.w,A=r.A;car.position.set(q(0)*1000,q(1)*1000,q(2)*1000);qa.set(A[i+3],A[i+4],A[i+5],A[i+6]);qb.set(...A.subarray(i+r.w+3,i+r.w+7));car.quaternion.copy(qa).slerp(qb,f-Math.floor(f));
  v1.copy(VX).applyQuaternion(car.quaternion);yaw=Math.atan2(v1.y,v1.x);const by=q(21);bar.a.rotation.z=by;j5.forEach(g=>g.rotation.z=.4*by);
  SD.forEach((d,n)=>{const s=d.s,rk=q(7+n),bg=q(9+n),f_=s*q(11+n),r_=s*q(13+n);d.r.a.rotation.y=rk;d.b.a.rotation.y=bg;d.fs.a.rotation.z=f_;d.rs.a.rotation.z=r_;[d.fw,d.mw,d.rw].forEach((w,j)=>{const a=q(15+2*j+n);w.a.rotation.y=a;d.hb[j].forEach(g=>g.rotation.y=-.4*a)});
@@ -101,18 +118,18 @@ function pose(){const r=RUN[sc],f=Math.min(r.n-1.001,t*r.hz),q=k=>val(r,f,k),i=M
   const h=K.EYE-K.PZ;v1.set(K.DX-s*K.LY*Math.sin(by),s*K.LY*Math.cos(by),K.EYE);v2.set(K.PX+h*Math.sin(rk),s*K.LY,K.PZ+h*Math.cos(rk)).sub(v1).normalize();const y=new T.Vector3(0,0,1).cross(v2).normalize(),z=v2.clone().cross(y);d.rod.position.copy(v1);d.rod.quaternion.setFromRotationMatrix(mx.makeBasis(v2,y,z))});
  const a=Math.max(0,f-6),b=Math.min(r.n-1.001,f+6),dt=(b-a)/r.hz,g=x=>(x<0?'−':'')+Math.abs(x).toFixed(1)+'°',e=k=>q(k)/D,sg=x=>Math.abs(x)<.05?0:x;
  $('r0').textContent=(Math.hypot(val(r,b,0)-val(r,a,0),val(r,b,1)-val(r,a,1))/dt*3.6).toFixed(1)+' 公里/时';[7,8,21,9,11].forEach((k,j)=>$('r'+(j+1)).textContent=g(sg(e(k))));$('r6').textContent=Math.round((val(r,b,15)-val(r,a,15))/dt*60/2/Math.PI)+' 转/分';
- $('tl').value=t/r.T;$('tv').textContent=t.toFixed(1)+' / '+r.T.toFixed(0)+' 秒';dirty=true}
-const xset=v=>{xr=v;$('xray').setAttribute('aria-pressed',v);for(const o of M)if(GLASS.has(o.userData.k)){o.material=v?GLS[o.userData.m]:MAT[o.userData.m];o.castShadow=!v&&o.userData.sh;o.renderOrder=v?2:0}INS.forEach(g=>g.visible=v);dirty=true};
+ strain(r,f);$('tl').value=t/r.T;$('tv').textContent=t.toFixed(1)+' / '+r.T.toFixed(0)+' 秒';dirty=true}
+const xset=v=>{xr=v;$('xray').setAttribute('aria-pressed',v);if(v&&heat)hset(false);paint();INS.forEach(g=>g.visible=v);dirty=true};
 // 看哪：[目标所在的组, 目标点, 距离, 方向, 高低, 是否透明]
 const l=SD[0],VIEWS={'全车':[car,[0,0,380],4300,.8,.33,0],'车顶平衡杆':[car,[-110,0,840],1500,2.45,.75,0],'摇臂关节':[l.r.b,[60,330,590],1500,1.25,.12,0],'转向头里面':[l.b.b,[K.XF-10,K.YS,650],980,1.0,.22,1],'角度传感器':[l.b.b,[K.XF,K.YS-25,K.PZ+K.MAGZ],330,.75,.18,1],'轮子里面':[l.fs.b,[K.XF,K.YW-20,K.R],900,.95,.25,1]};
 let az=.8,el=.33,dist=4300,W=1,H=1;const ctr=new T.Vector3();
 const press=(q,x)=>q.forEach(b=>b.setAttribute('aria-pressed',b.textContent==x));
 function setView(v){view=v;[,,dist,az,el]=VIEWS[v];xset(!!VIEWS[v][5]);press(document.querySelectorAll('#views button'),v)}
-function setScene(n){sc=n;t=0;RUN.forEach((r,i)=>r.g.visible=i==n);flat.visible=true;flat.position.z=RUN[n].hill?-30:0;press(document.querySelectorAll('#scenes button'),SIM[n].name);pose()}
+function setScene(n){sc=n;t=0;RUN.forEach((r,i)=>r.g.visible=i==n);flat.visible=!RUN[n].rut;flat.position.z=RUN[n].hill?-30:0;press(document.querySelectorAll('#scenes button'),SIM[n].name);pose()}
 SIM.forEach((m,n)=>{const b=document.createElement('button');b.textContent=m.name;b.onclick=()=>{setScene(n);setPlay(true)};$('scenes').append(b)});
 for(const v in VIEWS){const b=document.createElement('button');b.textContent=v;b.onclick=()=>setView(v);$('views').append(b)}
 function setPlay(v){play=v;$('play').textContent=v?'暂停':'播放';$('play').setAttribute('aria-pressed',v)}
-$('play').onclick=()=>{if(!play&&t>=RUN[sc].T-.05)t=0;setPlay(!play)};$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};$('tl').oninput=e=>{setPlay(false);t=e.target.value*RUN[sc].T;pose()};$('xray').onclick=()=>xset(!xr);
+$('play').onclick=()=>{if(!play&&t>=RUN[sc].T-.05)t=0;setPlay(!play)};$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};$('tl').oninput=e=>{setPlay(false);t=e.target.value*RUN[sc].T;pose()};$('xray').onclick=()=>xset(!xr);function hset(v){heat=v;$('heat').setAttribute('aria-pressed',v);$('key').hidden=!v;if(v&&xr){xr=false;$('xray').setAttribute('aria-pressed',false);INS.forEach(g=>g.visible=false)}paint();if(v)pose()}$('heat').onclick=()=>hset(!heat);
 new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=true}).observe(stage);
 const pts=new Map(),ray=new T.Raycaster();let pd=0,hov=null;const zoom=k=>{dist=Math.max(260,Math.min(9000,dist*k));dirty=true};
 stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId);pd=0;$('tip').style.display='none'});
@@ -122,5 +139,5 @@ function frame(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(play){t+=dt*(slo
  if(dirty){dirty=false;const V=VIEWS[view];car.updateMatrixWorld(true);ctr.set(...V[1]);V[0].localToWorld(ctr);const a=az+yaw*(view=='全车'?0:1),k=dist*Math.max(1,1.25/C.aspect);C.position.set(ctr.x+k*Math.cos(el)*Math.cos(a),ctr.y+k*Math.cos(el)*Math.sin(a),Math.max(ctr.z+k*Math.sin(el),40));C.lookAt(ctr);L.target.position.copy(car.position);L.position.copy(car.position).add(v1.set(1200,1700,2700));R.render(S,C)}
  if(hov&&!play){const e=hov,b=stage.getBoundingClientRect(),q=$('tip');ray.setFromCamera(new T.Vector2((e.clientX-b.left)/W*2-1,1-(e.clientY-b.top)/H*2),C);const h=ray.intersectObjects(xr?M.filter(o=>!GLASS.has(o.userData.k)):M)[0],I=h&&NAMES[h.object.userData.k];q.style.display=I?'block':'none';if(I){q.innerHTML='';const s=document.createElement('b');s.textContent=I[0];q.append(s,I[1]);q.style.left=Math.min(W-280,e.clientX-b.left)+'px';q.style.top=Math.min(H-110,e.clientY-b.top)+'px'}}hov=null;
  requestAnimationFrame(frame)}
-setView('全车');setScene(0);$('msg').textContent='拖动旋转，滚轮缩放；暂停后把鼠标放在零件上看名字';window.TEST={go:(n,s,v,x)=>{setPlay(false);setScene(n);t=s;if(v)setView(v);if(x!=null)xset(x);pose()},SD,RUN,car,bar,C,M,K};setPlay(!still);requestAnimationFrame(n=>{last=n;frame(n)});
+setView('全车');setScene(0);$('msg').textContent='拖动旋转，滚轮缩放；暂停后把鼠标放在零件上看名字';window.TEST={heat:v=>hset(v),go:(n,s,v,x)=>{setPlay(false);setScene(n);t=s;if(v)setView(v);if(x!=null)xset(x);pose()},SD,RUN,car,bar,C,M,K};setPlay(!still);requestAnimationFrame(n=>{last=n;frame(n)});
 }</script></body></html>
