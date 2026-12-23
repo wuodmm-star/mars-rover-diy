@@ -45,7 +45,7 @@ def build(b):
         A('smotor',T(mot),'blue',par,1,up1(190));A('b6',T(bz([(a,O+c) for a,c in M6],UZ1+8,-1,16,6)),'steel',par,1,up1(75))
         # 电机盖子：照着电机外形放大一圈的薄壳（离电机 2、壳厚 2.5），一头一尾各一颗 M5，松开就能直着往上提
         def skin(o,z0): return [cyl(36+o,47+o-z0,'z',0,O,ZM+(47+o+z0)/2,56),cyl(31+o,108+2*o,'x',-86,MY,ZM+35,56),box(-140-o,-32+o,MY-31-o,MY+31+o,ZM+z0,ZM+35),cyl(14+o,54+o,'x',(o-36)/2+9,MY,ZM+35,40),box(-36,18+o,MY-14-o,O,ZM+z0,ZM+35)]
-        cap=add(cut(add(*skin(4.5,0),*[cyl(6.5,3,'z',a,c,ZM+1.5,24) for a,c in CPH],box(28,48,O-10.5,O+2.5,ZM,ZM+3),box(-151.5,-138,MY-6.5,MY+6.5,ZM,ZM+3)),*skin(2,-20),*[cyl(2.7,20,'z',a,c,ZM,16) for a,c in CPH],box(-141,-128,MY-42,MY-26,ZM-1,ZM+9)))
+        cap=add(cut(add(*skin(4.5,0),*[cyl(6.5,3,'z',a,c,ZM+1.5,24) for a,c in CPH],box(28,48,O-10.5,O+2.5,ZM,ZM+3),box(-151.5,-138,MY-6.5,MY+6.5,ZM,ZM+3)),*skin(2,-20),*[cyl(2.7,20,'z',a,c,ZM,16) for a,c in CPH]))
         cm=[(7.15,7.4,(0,0,330))]
         A('mcap',T(cap),'alu',par,1,md+cm);A('b5',T(bz(CPH,ZM+3,1,10,5)),'steel',par,1,md+[(7,7.15,(0,0,20)),*cm])
         for z in(ZU,ZL): A('ucp',T(cut(ucp(z),cyl(15.12,80,'z',0,O,z,64),*[cyl(7.1,18,'y',x,UY+9,z,24) for x in(33,-33)])),'blue',par,1,md+[(8.5,9,(0,130,0))])
@@ -61,7 +61,8 @@ def build(b):
     # ---- 主摇臂（原点=主转轴）
     T=lambda e:M(e,PX,YR,PZ);K='rocker';o=[roc];ra=XZ(ARMH,11);h8=B8;f6=[(58.5,0),(-58.5,0)];J=lambda e:bg(e)
     rb=[(XR-PX-x,z) for x,z in RBH];xa,xb=XR-85-PX,-62
-    A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,20.2))),'alu',K,1,o)
+    A('beamr',T(cut(p80('x',xb-xa,(xa+xb)/2,0,0),*hy(ra+rb,20.2),cyl(10,14,'y',WRX-PX,-22,0,28),cyl(8,44,'z',-597-PX,7,-32,28),cyl(7.5,46,'z',-517-PX,10,33,28))),'alu',K,1,o)      # 后三个孔过线：出线、轮子线进、转向线进
+    A('endcap',T(add(box(xa-4,xa,-22.5,22.5,-45,45),box(xa-.1,xa+10,-19.8,19.8,-11.8,11.8))),'black',K,1,o+[(EXP,EX2,(-90,0,0))])      # 塑料端盖，堵住空腔
     A('slv',T(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in ra])),'steel',K,1,o)
     A('arm',T(plate(ARM,ARMH,G,G+8)),'steel',K,1,o+[e1(70)]);A('armi',T(plate(ARMI,ARMIH,-G-8,-G)),'steel',K,1,o+[e1(-60)])
     for s,dy in((1,30),(-1,-25)): A('armp',T(plate(ARMP,ARMPH,s*22.5 if s>0 else -G,G if s>0 else -22.5)),'steel',K,1,o+[e1(dy)])      # 8mm 整块铝垫板取代 4 片平垫
@@ -76,7 +77,8 @@ def build(b):
     # ---- 前中摇臂（关节坐标，X 顺着斜梁）
     K='bogie';o=[bog];hi=XEB+112;zb=-JO
     sd=XZ(SADH,11);fh=[(XEB+((XF+x-EX)+z)*r2,zb+(z-(XF+x-EX))*r2) for x,z in FBH];mh=[(MA+44,zb-22.5),(MA+98,zb+22.5)];sk2=[(32,0),(-32,0)]
-    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(4.5,24,'z',x,0,45+zb,20) for x in(32,-32)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
+    A('beamb',cut(J(cut(p80('x',hi-LO,(LO+hi)/2,0,zb),*hy(sd+fh+mh,20.2),*[cyl(4.5,24,'z',x,0,45+zb,20) for x in(32,-32)],cyl(10,14,'y',162,-22,zb,28),cyl(8,44,'z',388,6,zb-32,28),*[cyl(6,14,'y',x,-22,zb,24) for x in(MA+71,-150)])),box(EX-250,EX+250,YR-60,YR+60,PZ+45,PZ+300)),'alu',K,1,o)
+    A('endcap',J(add(box(LO-4,LO,-22.5,22.5,zb-45,zb+45),box(LO-.1,LO+10,-19.8,19.8,zb-11.8,zb+11.8))),'black',K,1,o+[(8.35,9,(-45,0,-45))])
     A('slv',J(add(*[ring(10,5.15,44.6,'y',x,0,z) for x,z in sd+mh])),'steel',K,1,o)
     for yy,dy in(((22.5,27.5),60),((-27.5,-22.5),-50)): A('sad',J(plate(SAD,SADH,*yy)),'steel',K,1,o+[e1(dy)])
     A('b10L',J(by(sd,27.5,1,70,10)),'steel',K,1,o+[e1(150)]);A('n10',J(ny(sd,-27.5,1,10)),'steel',K,1,o+[e1(-90)])
@@ -84,7 +86,7 @@ def build(b):
     A('b8s',J(bz(sk2,57-JO,1,20,8)),'steel',K,1,o+[e2(-2.2*q,0,2.2*q)])
     F=lambda e:f"(({e}) | rot(0, 45, 0) | move(0, {YR}, {R}))";mz=XZ(MXH,11)
     for yy,dy in(((22.5,30.5),50),((-30.5,-22.5),-45)): A('mxp',F(cut(plate(MXP,MXH,*yy),*KEYH(*yy))),'steel',K,1,o+[e1(dy)])
-    A('b10L',F(by(mz,30.5,1,80,10)),'steel',K,1,o+[e1(145)]);A('n10',F(ny(mz,-30.5,1,10)),'steel',K,1,o+[e1(-85)]);A('col25',F(ring(22,12.5,15,'y',0,4,0)),'blue',K,1,o)
+    A('b10L',F(by(mz,30.5,1,80,10)),'steel',K,1,o+[e1(145)]);A('n10',F(ny(mz,-30.5,1,10)),'steel',K,1,o+[e1(-85)]);A('col25',F(ring(22,12.5,15,'y',0,4,0)),'blue',K,1,o+[(EXP,8.35,(-110,0,-110))])
     # ---- 车身：每个接头一颗 M8，头藏在型材槽里，另一头拧进端面（卖家攻好丝）；面板插在槽里
     K='body';h=15;up=(7,8,(0,0,120));dnn=(7,8,(0,0,-120));yb=BW-h;PM=-33          # PM：插进槽里的面板往里缩的量
     ends=lambda x,z:[cyl(4.2,60,'y',x,s*(BW-30),z,20) for s in(1,-1)]
