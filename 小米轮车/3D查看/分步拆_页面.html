@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小米轮火星车</title>
+<meta name="claude:search" content="用小米款 10 寸轮毂电机的六轮火星车 3D 拆解图，分九步拆">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3b27a,#3a2416);--ink:light-dark(#2a1608,#ffe9d0);--card:light-dark(#fff6ea,#24150c);--hot:light-dark(#a3340c,#ff9a5c);--on:light-dark(#fff,#24150c);--line:light-dark(#d9b48c,#5b3c28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+#top{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;height:min(84vh,860px);min-height:440px;touch-action:none;cursor:grab;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+header{position:absolute;left:20px;top:16px;pointer-events:none;max-width:70%}
+h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.1}header p{margin:6px 0 0}
+#tip{position:absolute;display:none;font-size:14px;padding:3px 10px;background:var(--card);border-radius:4px;transform:translate(-50%,-150%);white-space:nowrap;pointer-events:none}
+#info{background:var(--card);padding:24px 22px;overflow:auto;max-height:min(84vh,860px)}
+h2{margin:0 0 4px;font-size:28px;line-height:1.2;color:var(--hot)}#what{margin:8px 0 18px;font-size:17px}
+dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dt{font-weight:700}dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#bar{background:var(--card);border-block:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+#bar label{display:flex;gap:12px;align-items:center;flex:1 1 280px}#bar input{flex:1;height:44px;accent-color:var(--hot)}
+#list{background:var(--card);padding:26px 20px 40px}#list>*{max-width:1240px;margin-inline:auto}
+#list h3{margin:22px auto 8px;font-size:20px}
+@media(max-width:860px){#top{grid-template-columns:minmax(0,1fr)}#stage{height:56vh;min-height:340px}#info{max-height:none;padding:18px 20px}}
+
+[hidden]{display:none!important}#scene button{font-weight:700;font-size:18px;padding-inline:22px}
+#step{flex:1 1 100%;font-size:18px;min-height:28px}#step b{color:var(--hot);margin-right:8px}
+</style></head><body>
+<div id="top"><div id="stage"><header><h1>小米轮火星车</h1><p id="msg">正在加载模型…</p></header><div id="tip"></div></div>
+<aside id="info" aria-live="polite"><h2 id="nm"></h2><p id="what"></p><dl><dt>大小</dt><dd id="size"></dd><dt>全车</dt><dd id="num"></dd><dt>材料</dt><dd id="mat"></dd><dt>哪里来</dt><dd id="buy"></dd><dt>怎么装</dt><dd id="fit"></dd></dl>
+<div class="row"><button id="only" aria-pressed="false">只看这种</button><button id="hide">藏起这个</button><button id="all">全部显示</button></div></aside></div>
+<div id="bar"><div class="row" id="scene" role="group" aria-label="场景"><button data-sc="look" aria-pressed="false">看整车</button><button data-sc="move" aria-pressed="false">动起来</button><button data-sc="open" aria-pressed="false">拆开</button></div><div class="row" role="group" aria-label="左键拖动做什么"><button data-dg="rot" aria-pressed="true">拖动＝转动</button><button data-dg="pan" aria-pressed="false">拖动＝平移</button><button id="home">视角回正</button></div><div class="row" data-for="move"><button data-mv="bump" aria-pressed="true">过土包</button><button data-mv="turn" aria-pressed="false">转弯</button><button data-mv="spin" aria-pressed="false">原地转圈</button><button id="pause" aria-pressed="false">暂停</button></div><div id="step" aria-live="polite"></div><div class="row" data-for="open"><button id="prev">上一步</button><button id="next">下一步</button><button id="play" aria-pressed="false">自动拆</button></div><label for="ex" data-for="open">拆开 <input type="range" id="ex" min="0" max="9" step="0.01" value="0"> <span id="exv"></span></label><div class="row" id="views" data-for="look open"></div><div class="row"><button id="man" data-for="look" aria-pressed="true">旁边站个人</button><button id="bolt" aria-pressed="true">显示螺丝</button></div></div>
+<section id="list"><h2>零件名单</h2><p>点名字，上面的模型里就会亮起来。</p><div id="names"></div><p>轮子的直径、宽度和轴长按卖家的图画，轴的粗细和磨平的面是猜的，买到一个量过再做腿。电池、驱动盒、舵机按常见大小画，电线还没画。</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*DATA*/</script>
+<script>const WR=/*WIRE*/;</script>
+<script>{
+const P1='自己用 PETG 塑料打印',S1='五金店',W1='网上买';
+// 名字, 分类, 干什么用, 材料, 哪里来, 怎么装
+const KI={
+rim:['轮毂','车轮角','轮子中间的硬圈，和轮胎是一整个买来的。轮辐的样子是示意，以买到的为准。','塑料',W1+'，和轮胎一起','和轮子一起装'],
+tyre:['轮子','车轮角','车靠它走。胎面宽，在沙地上不容易陷。','橡胶胎、塑料轮毂',W1+'，约 87.5 元一个','套在轮子转接件上，中间拧一颗 M5 螺丝'],
+adapter:['轮子转接件','车轮角','把轮子和电机轴上的圆盘连起来。','铝，或者不做','先不做：轮子到手后，看能不能把圆盘直接固定到轮毂上','一面贴圆盘，一面插进轮子'],
+flange:['电机轴上的圆盘','车轮角','套在电机轴上，把电机的转动传给轮子。','金属',W1+'，约 5.5 元一个','套上 8 毫米的电机轴，用小螺丝顶紧'],
+motor:['驱动电机','车轮角','让轮子转。每个轮子一个。斜着藏在轮子后面的壳里，外面看不见；这里是拆开了才看得见。断电后轮子不会自己转。','5840-555B 直角减速电机，12 伏，40 转/分，带测转速的编码器',W1+'，约 93 元起，要加长轴；先买 1 个试','从腿的后面放进去，前面拧 4 颗 M4 螺丝'],
+mshaft:['电机出轴','车轮角','电机伸出来的轴，直接带动轮子。','8 毫米钢轴，从轴套起长 40.5 毫米','和电机是一体的，买电机时要选加长轴，长了就锯短','穿过腿前面的小轴承，外头装圆盘'],
+mbrg:['出轴小轴承','车轮角','替电机扛住轮子的重量，轴不容易弯。','钢，型号 688-2RS，带橡胶圈，内 8、外 16、厚 5 毫米',W1,'用手压进腿前面的圆孔'],
+lid:['电机舱后盖','车轮角','盖住电机，挡沙挡水。六个轮子的一样。','PETG 塑料',P1,'4 颗 M3 自攻螺丝，四周打一圈玻璃胶'],
+slid:['舵机舱后盖','车轮角','盖住舵机，还顺便压住它。','PETG 塑料',P1,'4 颗 M3 自攻螺丝，电线从上面的孔出来，四周打一圈玻璃胶'],
+leg:['腿','车轮角','上面细的一段装转向舵机，下面斜着的一段装电机，一整个零件，跟着轮子一起左右转。','PETG 塑料',P1+'，要躺着打。左前和右后一样，右前和左后一样','电机、舵机都从后面放进去；上头压两个轴承，套在转向轴上'],
+shaft:['转向轴','车轮角','腿就绕着这根轴左右转。轴自己不动。','12 毫米钢光轴，长 80 毫米',W1+'，买 1 米长的自己截','上头夹在固定座里，下头穿过腿里的两个轴承，插进连接套；下头磨一小块平面'],
+brg:['转向轴承','车轮角','让腿转得顺，还托住车的重量。每条腿上下各一个。','钢，型号 6901-2RS，带橡胶圈',W1+'，或去轴承店问','用手压进腿的上头，上下各一个'],
+housing:['转向固定座','车轮角','夹住转向轴，把整条腿吊在悬挂的方管旁边。它不转，腿绕着它转。','PETG 塑料',P1+'，四个角通用','贴在方管外侧，横穿 2 颗、竖穿 1 颗螺丝；再用 2 颗螺丝夹紧转向轴'],
+coupler:['舵机和轴的接头','车轮角','把舵机和不动的转向轴连起来。舵机一转，腿就跟着转。','PETG 塑料',P1,'下面拧舵机圆盘，上面套转向轴，用一颗螺丝顶住轴上的平面'],
+horn:['舵机圆盘','车轮角','装在舵机的出轴上，上面接连接套。','铝','一般随舵机配，没有就网上买','卡在舵机齿轴上，用 4 颗 M3 小螺丝拧在接头下面'],
+servo:['转向舵机','车轮角','控制轮子往左还是往右转。四个角各一个，躺在腿里、电机的上面，外面看不见。中间两个轮子不转向。','25 公斤力的数字舵机',W1+'，约 91 元一个，先买 1 个试','从腿的后面推进去，两边耳朵卡进槽里，后盖一盖就压住，不用螺丝'],
+mid:['中轮腿','悬挂','装着中间轮子的电机，顺着斜梁放。中间轮子不用转向，所以直接夹在斜梁上。','PETG 塑料',P1+'，左右通用，翻过来就是另一边','夹住斜梁的下端，横穿 2 颗螺丝'],
+beam:['斜梁','悬挂','连着前轮和中轮。遇到坑，它会像跷跷板一样转，让两个轮子都着地。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','中间装在关节上，下头接中轮，上头接前短梁'],
+bblock:['关节轴承座','悬挂','斜梁就靠它转动，里面有两个轴承。','PETG 塑料，里面 2 个 6901 轴承',P1,'套在斜梁上，再夹到两片关节侧板中间'],
+ftube:['前短梁','悬挂','从斜梁往前伸，前轮就装在它的头上。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','后头用前折角板夹住，前头装车轮角'],
+top:['后梁','悬挂','从车身中间伸到后轮，后轮装在它的尾巴上。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','前头用大折角板夹住，后头装车轮角'],
+down:['往下斜的短管','悬挂','从车身中间往下伸，下面吊着斜梁的关节。','20×20 方管，壁厚 1.5 毫米',S1+'：6061-T6 铝，没有就用镀锌钢方管','上头用大折角板夹住，下头接两片关节侧板'],
+plug_s:['悬挂管里的撑块','悬挂','塞在方管里面。没有它，螺丝一拧紧管子就瘪了。','PETG 塑料',P1+'，打成一根长条，自己锯成几段','塞进管子，和管子一起钻孔'],
+rp:['大折角板','悬挂','在车身中间把后梁和往下斜的短管接成一个拐弯。两片一对，把管子夹在中间。这里受力最大。','3 毫米铝板或钢板',S1+'买钢板自己切，或网上激光切铝板','前后各一片，螺丝穿过板子和管子拧紧；中间大孔穿转轴管'],
+ep:['前折角板','悬挂','在前轮后面把斜梁和前短梁接成一个拐弯。也是两片一对。','3 毫米铝板或钢板',S1+'买钢板自己切，或网上激光切铝板','前后各一片，螺丝穿过板子和管子拧紧'],
+espacer:['前折角中间块','悬挂','垫在两片前折角板中间，螺丝拧紧时板子不会往里弯。','PETG 塑料',P1,'夹在两片前折角板中间'],
+pclamp:['主转轴夹座','悬挂','夹住主转轴，上面伸出一根臂去连车顶的平衡杆。','PETG 塑料',P1,'夹在两片大折角板中间，用一颗螺丝和转轴管锁死'],
+fork:['关节侧板','悬挂','两片夹住斜梁的关节，把斜梁吊在下面。','PETG 塑料',P1+'，四片一样，转半圈就是另一侧','夹在往下斜的短管两边'],
+jshaft:['关节轴','悬挂','斜梁绕着它转。','12 毫米钢光轴，长 52 毫米',W1+'，和转向轴用同一根料截','穿过两片关节侧板和中间的轴承座'],
+stop:['限位套管','悬挂','斜梁转到约 30 度就顶住它，不会转过头。','外径 8 毫米的小管子',S1+'找小铝管，也可以打印','套在 45 毫米长的 M4 螺丝上'],
+tube:['主转轴管','悬挂','整条腿就绕着它摆动。它是空心的，电线从中间穿进车身；穿好后管口塞泡棉、打玻璃胶。','外径 30、内径 24 毫米的管子',S1+'找铝管或不锈钢管，没有就网上买','穿过大折角板，再插进车身侧面的两个大轴承'],
+long:['车身长梁','车身框','车身框前后方向的四根主梁。','2020 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+post:['车身立柱','车身框','撑住上下长梁。中间那四根还夹着主转轴的轴承座。','2020 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+cross:['车身横梁','车身框','把车身左右两边连起来。有几根还用来装相机、平衡杆和电脑。','2020 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+j_e:['角码','车身框','把两根型材拧成直角。','铝，20 系列',W1+'，约 1 元一个','每个用 2 颗 M4 螺丝，螺母塞在型材的槽里'],
+bearing:['车身轴承座','车身框','装着两个大轴承，托住主转轴，车身的重量都从这里传给腿。','PETG 塑料，里面 2 个 6806-2RS 轴承',P1+'；轴承网上买','卡在两根中间立柱之间，每边 4 颗螺丝'],
+dbase:['平衡杆底座','车顶','装在车顶，平衡杆绕着它转。两边的矮墙会挡住，不让腿摆过头。','PETG 塑料，里面 2 个 6901 轴承',P1,'用 4 颗短螺丝拧在车顶的两根横梁上'],
+dtop:['平衡杆压板','车顶','抓住平衡杆，套在竖轴上，跟着一起转。','PETG 塑料',P1,'套在竖轴上，用 2 颗螺丝夹住平衡杆'],
+dshaft:['平衡杆的竖轴','车顶','平衡杆绕着它转。','12 毫米钢光轴，长 38 毫米',W1+'，和转向轴用同一根料截','竖着插进底座的轴承'],
+bar:['车顶平衡杆','车顶','连着左右两条腿。一边的腿抬起来，另一边就往下压，车身就能保持平稳。','20×20 铝方管，壁厚 1.5 毫米，全车只用这一种','门窗店','中间夹在压板上，两头接拉杆'],
+rod:['拉杆','车顶','把平衡杆的一头和腿连起来，左右各一根。','M4 螺纹杆，两头拧球头',S1+'买螺纹杆，球头网上买','两头用螺丝固定，球头旁边垫一片 1.5 毫米厚的垫片'],
+camera:['双目相机架','车顶','两个双目相机装在这里，左右各偏 35 度，用来建图。相机本身没画。','PETG 塑料',P1+'；双目网上买，约 310 元一个','用 2 颗短螺丝拧在车头的横梁上'],
+nuc:['车载电脑','车里的东西','处理相机画面、建图。先别买，等试过树莓派能不能录像再定。','二手小主机',W1+'，约 880 元，先不买','用扎带捆在多孔板上'],
+multi:['多孔板','车里的东西','满板都是孔，架在两根横梁上。电脑捆在上面，以后想加东西，找个孔就能固定。','2 毫米铝板','和折角板一起送去激光切','4 颗 M4×8 螺丝拧在两根横梁的槽里'],
+batt:['电池','车里的东西','给全车供电。轮毂电机要 36 伏左右，这块电池要换，图上还是原来的。','14.8 伏锂电池，5000 毫安时以上',W1+'，约 148 元','垫一层泡棉放在底板上，两条绑带穿过底板的长缝捆紧'],
+board:['电机板','车里的东西','把电池的电分给六个电机，三块驱动小板插在它上面。','官方开源电路板','在嘉立创下单做','架在底板的塑料支柱上'],
+brain:['主控板','车里的东西','连接树莓派、舵机和电机板。','官方开源电路板','在嘉立创下单做','叠在电机板上面'],
+pi:['树莓派','车里的东西','车的小电脑：收遥控信号，指挥电机和舵机，也可以录像。','树莓派 4B','你已经有了','插在主控板上面'],
+rc:['电机驱动小板','车里的东西','原来是给有刷电机用的。换成轮毂电机后要改用无刷驱动，这里还没改图。','自己设计的电路板','在嘉立创下单做，还没做过实物','插在电机板上'],
+pp:['电路板支柱','车里的东西','把电机板架起来，不碰到底板。','PETG 塑料',P1+'，6 个一样，其中 2 个锯短','长的用螺丝，后面两个锯短的用胶粘'],
+pan:['车身面板','面板','挡沙、挡雨，也让车身框更结实。边上先贴泡棉胶条再拧螺丝。','PC 耐力板：底板 3 毫米，其他 2 毫米','广告店或阳光板店买整张，自己裁','用 M4 短螺丝拧进型材槽里的螺母'],
+m3s:['M3 自攻螺丝，长 10 毫米','螺丝','固定腿的后盖和中轮的后盖。','内六角或十字都行',S1,'直接拧进塑料孔'],
+b8:['M4 螺丝，长 8 毫米','螺丝','固定多孔板，装角码和面板也用它。','内六角',S1,'拧进型材槽里的螺母'],
+b10:['M4 螺丝，长 10 毫米','螺丝','固定电机、相机架、平衡杆底座，另外装面板也用它。','内六角',S1,'拧进电机的螺纹孔，或型材槽里的螺母，涂蓝色螺丝胶'],
+b35:['M4 螺丝，长 35 毫米','螺丝','整车用得最多的螺丝，穿过方管，把零件夹紧。','内六角',S1,'配防松螺母'],
+b45:['M4 螺丝，长 45 毫米','螺丝','穿过比较厚的地方：关节、车轮角和平衡杆。','内六角',S1+'，不一定有，没有就网上买','配带尼龙圈的防松螺母']};
+
+const DD='还没定，要先问清卖家';
+Object.assign(KI,{
+motor:['驱动电机','车轮角','让轮子转。横着躺在塑料筒里，前面大半截伸进轮子，外面看不见。断电后停在坡上可能会溜车。','36 毫米直筒减速电机，12 伏，驱动做在电机里',W1+'，价格还没查到，先买 1 个试','从后面推进筒里，前面拧 4 颗 M3 螺丝'],
+mshaft:['电机出轴','车轮角','电机伸出来的轴，直接带动轮子。','8 毫米钢轴，长 20 毫米，要带一个扁面，轴头有 M4 螺纹孔','和电机是一体的，'+DD,'穿过小轴承，套上六角套'],
+mbrg:['出轴小轴承','车轮角','替电机扛住轮子的重量，胶圈还能挡沙。','钢，型号 688-2RS，内 8、外 16、厚 5 毫米',W1+'，约 3 元','用手压进筒前面的圆孔'],
+hub2:['六角套','车轮角','套在电机轴上，外面是六角形，插进轮子中间的六角孔，带着轮子转。','金属，六角对边 17 毫米',W1+'，搜“17 毫米六角 8 毫米轴”','里面的扁面对准电机轴的扁面推进去'],
+wash:['大垫片','车轮角','压住轮子，不让它掉出来。','钢，外径 28 毫米',S1,'垫在轮子外面，再拧轴头螺丝'],
+lid:['中轮后盖','车轮角','盖住中间轮子的轴头，侧面有个孔出线。','PETG 塑料',P1,'套在筒的外面，2 颗 M3 自攻螺丝'],
+slid:['腿的后盖','车轮角','上面盖住舵机，下面盖住轴头，中间的斜坡里走电线。电线从中间朝里的孔出来。','PETG 塑料',P1,'扣上去，拧 3 颗 M3 自攻螺丝，四周打一圈玻璃胶'],
+leg:['腿','车轮角','一根细杆：上面装转向舵机，下面夹住轮毂电机的轴，跟着轮子一起左右转。舵机朝车里装，外面看是平的。','PETG 塑料',P1+'，要躺着打','舵机从后面放进去；上头压两个轴承，套在转向轴上'],
+mid:['中轮座','悬挂','夹住中间轮子的轴。中间轮子不用转向，所以直接夹在斜梁上，上下两面都包住管子。','PETG 塑料',P1,'从外往里推，夹住斜梁的下端，横穿 2 颗螺丝'],
+servo:['转向舵机','车轮角','控制轮子往左还是往右转。四个角各一个，藏在腿的上半截。中间两个轮子不转向。','25 公斤力的数字舵机',W1+'，约 91 元一个，先买 1 个试','从腿的后面推进去，两边耳朵卡进槽里，后盖一盖就压住'],
+m3w:['M3 螺丝，长 8 毫米','螺丝','把电机固定在筒的前面。','内六角',S1,'拧进电机正面的螺纹孔，涂蓝色螺丝胶'],
+m3l:['M3 自攻螺丝，长 24 毫米','螺丝','固定中轮后盖。','内六角或十字都行',S1,'直接拧进塑料孔'],
+b20:['M4 螺丝，长 20 毫米','螺丝','把电机的轴夹紧在腿里，一个轮子两颗。','内六角',S1,'配 M4 螺母，涂蓝色螺丝胶，拧紧后塑料孔就抱住轴'],
+b12:['M4 螺丝，长 12 毫米','螺丝','固定车顶平衡杆。','内六角',S1,'拧进型材槽里的螺母'],
+rim:['轮毂电机','车轮角','电机就在轮子里面，不用减速箱，也不用另外装电机。','平衡车用的 6.5 寸轮毂电机，36 伏，带霍尔线',W1+'，或者拆旧平衡车，一台拆两个','轴插进腿下面的孔里夹紧'],
+tyre:['轮胎','车轮角','和电机是一整个，直径 17 厘米。实心胎，不怕扎。','实心橡胶','和电机一起买','不用拆'],
+axle:['电机的轴','车轮角','轴不转，转的是外面的轮子。轴两边是平的，插进腿里不会打滑。电线从轴的里端出来。','钢，直径 16 毫米，两个平面隔 13.5 毫米，长约 57 毫米','和电机是一整个','从外往里插进腿下面的孔，再拧紧两颗夹紧螺丝'],
+n4:['M4 防松螺母','螺丝','拧在螺丝另一头，颠簸时不容易松。','带尼龙圈',S1,'拧到底再紧小半圈']});
+Object.assign(KI,{
+rim:['轮毂电机','车轮角','电机就在轮子里面，不用减速箱，也不用另外装电机。','小米款 10 寸轮毂电机，标 9.5 牛米、3.4 公斤，带霍尔线',W1,'轴插进腿下面的孔里夹紧'],
+tyre:['轮胎','车轮角','和电机是一整个，直径 25.5 厘米、宽 7 厘米。胎宽又充气，在沙地上不容易陷。','充气橡胶胎，70/65-6.5','和电机一起买','不用拆'],
+axle:['电机的轴','车轮角','轴不转，转的是外面的轮子。电线从轴的里端出来。','钢，长 7 厘米；粗 16 毫米是猜的，等量过再定','和电机是一整个','从外往里插进腿下面的孔，再拧紧两颗夹紧螺丝'],
+b30:['M6 螺丝，长 30 毫米','螺丝','把电机的轴夹紧在腿里，一个轮子两颗。','内六角',S1,'配 M6 螺母，涂蓝色螺丝胶'],
+leg:['腿','车轮角','一根细杆：上面装转向舵机，下面夹住轮毂电机的轴，跟着轮子一起左右转。','塑料，打印件',P1+'。长 35 厘米，一般打印机放不下，可以找网上代打；要躺着打','舵机从后面放进去；上头压两个轴承，套在转向轴上'],
+shaft:['转向轴','车轮角','腿就绕着这根轴左右转。轴自己不动。','20 毫米钢光轴，长 120 毫米',W1+'，让店家切好','上头夹在固定座里，下头穿过腿里的两个轴承，插进连接套'],
+brg:['转向轴承','车轮角','让腿转得顺，还托住车的重量。每条腿上下各一个。','钢，型号 6804-2RS，内 20、外 32、厚 7 毫米',W1,'用手压进腿的上头；下面那个从舵机的位置往上压'],
+servo:['转向舵机','车轮角','控制轮子往左还是往右转。四个角各一个，藏在腿的上半截。中间两个轮子不转向。','大号舵机，按 60×30 毫米的机身留的位置，型号还没定',W1,'从腿的后面推进去，两边耳朵卡进槽里，后盖一盖就压住'],
+beam:['斜梁','悬挂','连着前轮和中轮。遇到坑，它会像跷跷板一样转，让两个轮子都着地。','4040 带槽铝型材，长 40.5 厘米',W1+'，让店家切好，一头攻 M8 牙','中间套着关节轴承座，下头套中轮座，上头用前折角板连前短梁'],
+bblock:['关节轴承座','悬挂','斜梁就靠它转动，里面有两个轴承。','塑料打印件，里面 2 个 6804 轴承',P1,'从斜梁的下头套进去，滑到位，下面两颗螺丝锁住；再放进两片大折角板中间'],
+ftube:['前短梁','悬挂','从斜梁往前伸，前轮就装在它的头上。','4040 带槽铝型材，长 17.8 厘米',W1+'，让店家切好，一头攻 M8 牙','后头用前折角板夹住，前头插进转向座'],
+top:['后梁','悬挂','从车身中间伸到后轮，后轮装在它的尾巴上。','4040 带槽铝型材，长 46.5 厘米',W1+'，让店家切好，一头攻 M8 牙','前头用大折角板夹住，后头插进转向座'],
+down:['往下斜的短梁','悬挂','夹在两片大折角板中间，让板子不会左右弯。','4040 带槽铝型材，长 8.5 厘米',W1+'，让店家切好','每片板用两颗螺丝拧在它的槽里'],
+rp:['大折角板','悬挂','从车身中间一直伸到斜梁的关节，一片顶好几个零件。两片一对，把梁夹在中间。这里受力最大。','4 毫米铝板','网上激光切','前后各一片，螺丝拧进梁的槽里；大孔穿主转轴，下面的孔穿关节轴'],
+ep:['前折角板','悬挂','在前轮后面把斜梁和前短梁接成一个拐弯。也是两片一对。','4 毫米铝板','网上激光切','前后各一片，每片 4 颗螺丝，拧进梁的槽里'],
+jshaft:['关节轴','悬挂','斜梁绕着它转。','20 毫米钢光轴，长 70 毫米',W1+'，和转向轴一起切','穿过两片大折角板和中间的轴承座，两头各一个锁紧环'],
+stop:['限位套','悬挂','斜梁转到约 30 度就顶住它，不会转过头；也把两片大板撑开。','塑料打印件，粗 24 毫米',P1,'夹在两片大折角板中间，穿一颗长螺丝'],
+tube:['主转轴管','悬挂','整条腿就绕着它摆动。它是空心的，电线从中间穿进车身。','铝管，外径 45、内径 36 毫米',W1,'穿过大折角板，再插进车身侧面的两个大轴承'],
+long:['车身长梁','车身框','车身框前后方向的四根主梁。','3030 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+post:['车身立柱','车身框','撑住上下长梁。中间那四根还夹着主转轴的轴承座。','3030 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+cross:['车身横梁','车身框','把车身左右两边连起来。有几根还用来装相机、平衡杆和电脑。','3030 带槽铝型材',W1,'两头用角码拧在别的型材上，不打孔'],
+j_e:['角码','车身框','把两根型材拧成直角。','铝，30 系列',W1,'每个用 2 颗 M6 螺丝，螺母塞在型材的槽里'],
+bearing:['车身轴承座','车身框','装着两个大轴承，托住主转轴，车身的重量都从这里传给腿。','塑料打印件，里面 2 个 6809-2RS 轴承',P1+'；轴承网上买','卡在两根中间立柱之间，每边 4 颗螺丝，上下拉得很开'],
+dbase:['平衡杆底座','车顶','装在车顶，平衡杆绕着它转。两边的矮墙会挡住，不让腿摆过头。','PETG 塑料，里面 2 个 6804 轴承',P1,'用 4 颗短螺丝拧在车顶的两根横梁上'],
+dshaft:['平衡杆的竖轴','车顶','平衡杆绕着它转。','20 毫米钢光轴，长 78 毫米，和关节轴一样',W1+'，和转向轴一起切','竖着插进底座的轴承'],
+bar:['车顶平衡杆','车顶','连着左右两条腿。一边的腿抬起来，另一边就往下压，车身就能保持平稳。','30×30 铝型材',W1,'中间夹在压板上，两头接拉杆'],
+rod:['拉杆','车顶','把平衡杆的一头和腿连起来，左右各一根。','M6 螺纹杆，两头拧球头',S1+'买螺纹杆，球头网上买','两头用螺丝固定'],
+camera:['双目相机架','车顶','两个双目相机装在这里，左右各偏 35 度，用来建图。相机本身没画。','PETG 塑料',P1,'用 2 颗短螺丝拧在车头的横梁上'],
+nuc:['车载电脑','车里的东西','处理相机画面、建图。先遥控跑起来，再买它。','二手小主机',W1,'用扎带捆在多孔板上'],
+multi:['多孔板','车里的东西','满板都是孔，架在两根横梁上。电脑和控制板捆在上面，以后想加东西，找个孔就能固定。','3 毫米铝板','和折角板一起送去激光切','4 颗 M6×12 螺丝拧在两根横梁的槽里'],
+batt:['电池','车里的东西','给全车供电。放在车头最低处，车更稳。','36 伏锂电池，按 26×9×7 厘米留的位置',W1+'，也可以用平衡车、滑板车拆的','垫一层泡棉放在底板上，用绑带捆紧'],
+brain:['控制板','车里的东西','管六个轮子的快慢和四个舵机。','STM32 控制板，零一机械臂那块 STM32F407 可以借用','先用手头有的','用扎带捆在多孔板上'],
+pi:['树莓派','车里的东西','车的小电脑：收遥控信号，指挥控制板，也可以录像。','树莓派 4B','你已经有了','用扎带捆在多孔板上'],
+rc:['轮毂电机驱动器','车里的东西','控制轮子转多快、往哪边转。一个管左右两个轮子，一共三个。','36 伏无刷驱动器，带霍尔，双路','拆旧平衡车，或者网上买','用扎带和双面胶固定在底板上'],
+pan:['车身面板','面板','挡沙、挡雨，也让车身框更结实。边上先贴泡棉胶条再拧螺丝。','PC 耐力板，全是 3 毫米','广告店或阳光板店买整张，自己裁','用 M6 短螺丝拧进型材槽里的螺母'],
+m3s:['自攻螺丝，粗 4.8、长 16 毫米','螺丝','固定腿的后盖和中轮的后盖。','内六角或十字都行',S1,'直接拧进塑料孔'],
+b12:['M6 螺丝，长 12 毫米','螺丝','固定多孔板，装角码和面板也用它。','内六角',S1,'拧进型材槽里的螺母'],
+b16:['M6 螺丝，长 16 毫米','螺丝','固定相机架、平衡杆底座、车身轴承座。','内六角',S1,'拧进型材槽里的螺母，涂蓝色螺丝胶'],
+b20:['M6 螺丝，长 20 毫米','螺丝','固定车顶平衡杆。','内六角',S1,'拧进型材槽里的螺母'],
+b55:['M6 螺丝，长 55 毫米','螺丝','穿过两片大折角板，夹住中间的零件。','内六角',S1,'配防松螺母'],
+b70:['M6 螺丝，长 70 毫米','螺丝','夹紧主转轴，也夹紧车顶平衡杆。','内六角',S1+'，没有就网上买','配带尼龙圈的防松螺母'],
+ring45:['大锁紧环','悬挂','套在主转轴管里头那端，拧紧后整条腿就不会从车身抽出来。左右各一个。','剖分式锁紧环，内 45、外 75、宽 18 毫米；和轴承之间垫一片 45×50×1 的垫片',W1,'拆下后半块顶板，从车里拧'],
+ring20:['小锁紧环','车顶','套在平衡杆竖轴的下头，车颠起来时平衡杆不会跳出去。','剖分式锁紧环，内 20、外 40、宽 15 毫米；和轴承之间垫一片 20×25×1 的垫片',W1,'从车里拧'],
+sleeve:['隔套','悬挂','套在主转轴管外面，顶在轴承和大折角板中间，腿不会往车身里窜。','50 水管切一段，长 16 毫米',S1,'装悬挂前先套上'],
+leg:['腿','车轮角','一根直杆，从上到下一样粗。下面夹住轮毂电机的轴，上面夹住转向轴，跟着轮子左右转。','塑料，打印件',P1+'，长 20 厘米，躺着打','上头套住转向轴，两颗螺丝夹紧，再横穿一颗螺丝防滑'],
+housing:['转向座','车轮角','上面的方套套住梁的端头，中间倒着放舵机，下面的圆筒里装两个轴承。圆筒往车里歪 8 度，轮子撞到石头时舵机不容易被掰动。','塑料打印件',P1,'从梁的端头套进去，端头一颗、两边各一颗螺丝'],
+servo:['转向舵机','车轮角','控制轮子往左还是往右转。它倒着放在梁的正下方，梁就是它的盖子，淋不到雨，也不跟着腿转。','大号舵机，机身 65×30×48 毫米，60 公斤力以上',W1,'套上梁之前，从转向座上面放进去，4 颗小螺丝拧住'],
+coupler:['舵机接头','车轮角','舵机靠它拨着转向轴转。上下留了空，车的重量压不到舵机。','PETG 塑料',P1,'先用 4 颗 M3 螺丝和舵机圆盘拧成一个，再从中间的孔把圆盘拧到舵机上；下面的槽卡住小销子'],
+shaft:['转向轴','车轮角','和腿夹在一起转。','20 毫米钢轴，长 125 毫米，钻两个横孔',W1+'，让店家切好、钻好','穿过转向座里的两个轴承'],
+pin:['小销子','车轮角','横穿在转向轴上头：舵机拨着它转，车抬起来时它也挂住腿。','弹性圆柱销，5×28 毫米，自己会胀紧，颠不出来',S1,'从转向座侧面的小孔敲进去，再贴一小块胶带'],
+shim:['垫片','车轮角','垫在小销子和轴承中间。','20×25×1 毫米，只碰轴承里圈',W1,'套在转向轴上'],
+jring:['关节锁紧环','悬挂','套在关节轴两头，轴就不会窜出来。','剖分式锁紧环，内 20、外 40、宽 10 毫米',W1,'套上轴，拧紧它自己的小螺丝'],
+h16:['M8 圆头螺丝，长 16 毫米','螺丝','悬挂上用得最多的螺丝，把零件拧在梁的槽上。梁一个孔都不用打。','内六角',S1+'；槽里的螺母网上买 40 系列 M8 的','先把螺母塞进槽里，再从外面拧，涂蓝色螺丝胶'],
+h25:['M8 圆头螺丝，长 25 毫米','螺丝','从端头拧进梁中间的孔，把转向座、中轮座拉紧，不会脱出来。','内六角，加垫片',S1,'梁的端头让店家先攻好 M8 牙'],
+n4:['M6 防松螺母','螺丝','拧在螺丝另一头，颠簸时不容易松。','带尼龙圈',S1,'拧到底再紧小半圈']});
+const $=i=>document.getElementById(i),T=THREE,stage=$('stage'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={rubber:0x232326,teal:0x2ba79b,steel:0xb4bac1,alu:0xc3c9cf,black:0x2c323b,orange:0x3b434d,blue:0x1f4f8b,green:0x1f4f8b,yellow:0x8f979f,red:0xe2641e,pcb:0x1f7a4d,gfrp:0xf2efe6,brass:0xc79a4b};
+const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,50,20000);C.up.set(0,0,1);S.add(new T.HemisphereLight(0xffffff,0xb08050,.52));const L=new T.DirectionalLight(0xffffff,.66);L.position.set(1500,2100,3300);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-2500,right:2500,top:2500,bottom:-2500,near:100,far:9000});L.shadow.bias=-.002;S.add(L);const CL=new T.DirectionalLight(0xffffff,.2);S.add(CL,CL.target);
+const gr=new T.Mesh(new T.PlaneGeometry(12000,12000),new T.ShadowMaterial({opacity:.25}));gr.receiveShadow=true;S.add(gr);
+const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
+const MAT={},HOT=new T.MeshStandardMaterial({color:0xff6a1a,flatShading:true,roughness:.6,side:T.DoubleSide,emissive:0x5a1c00}),SAME=new T.MeshStandardMaterial({color:0xffb27a,flatShading:true,roughness:.6,side:T.DoubleSide});
+for(const k in COL)MAT[k]=new T.MeshStandardMaterial({color:COL[k],flatShading:true,roughness:k=='rubber'?.95:.6,metalness:.05,side:T.DoubleSide});
+const M=[],cnt={},NB=k=>/^([bn]\d|m3)/.test(k);
+PT.forEach((p,id)=>{const q=bin(p.p,Int16Array),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/30;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(f,3));g.setIndex(new T.BufferAttribute(bin(p.i,Uint16Array),1));if(!KI[p.k])console.error('没有说明',p.k);
+ for(const s of p.s?[1,-1]:[0]){const o=new T.Mesh(g,MAT[p.m]);if(s<0)o.scale.y=-1;o.castShadow=o.receiveShadow=true;o.userData={k:p.k,g:p.g,s,m:p.m,p,c:p.c};S.add(o);M.push(o);cnt[p.k]=(cnt[p.k]||0)+1}});
+const GH=new T.MeshStandardMaterial({color:0xfff3e0,transparent:true,opacity:.1,depthWrite:false,side:T.FrontSide,emissive:0x8a6a48}),WV=v=>v=='全部'||v=='线束';
+for(const w of WR.L){const k='w_'+w.id,q=[];for(let i=0;i<w.q.length;i+=3)q.push(new T.Vector3(w.q[i],w.q[i+1],w.q[i+2]));const g=new T.TubeGeometry(new T.CatmullRomCurve3(q),q.length*2,w.r,10,false),pipe=w.id[0]=='t';MAT[k]=new T.MeshStandardMaterial({color:w.c,roughness:.55,side:T.DoubleSide});const cm=w.len>=1000?(w.len/1000).toFixed(2)+' 米':w.len/10+' 厘米';
+ KI[k]=pipe?[w.n,'线束',{tl:'轮子要左右转，这一段线得跟着弯，所以留在外面，贴着腿的里侧。腿的管子里插着转向轴，线进不去。',tk:'轮子要左右转，这一段线得跟着弯，所以留在外面，贴着腿的里侧。腿的管子里插着转向轴，线进不去。',tb:'斜梁会上下摆，线从槽里出来弯一小段，跟着动。藏在梁和车身中间。',tf:'前轮和中轮这一侧的线合在一起，从主转轴下面进车身。'}[w.id],'开口尼龙波纹管，'+w.core,'网上买','掰开口子把线塞进去，用扎带绑紧']:[w.n,'线束',w.a+' → '+w.z+'。'+w.how+'。',w.core,'网上买线，自己压端子','每根剪 '+cm+'，已经算上接头和余量'];
+ for(const s of w.num==2?[1,-1]:[0]){const o=new T.Mesh(g,MAT[k]);if(s<0)o.scale.y=-1;o.castShadow=true;o.userData={k,g:'wire',s,m:k,p:{mv:[],z:[0,0,0],cm},c:[0,0,0]};S.add(o);M.push(o);cnt[k]=(cnt[k]||0)+1}}
+MAT.clip=new T.MeshStandardMaterial({color:0x4b525c,roughness:.6});KI.clip=['线扣','线束','把线按住，不晃、不吊着。','腿和摇臂板上用扎带，转向板上一个 M5 线卡','网上买','扎带穿孔绑紧'];
+for(const c of WR.clip){const g=new T.CylinderGeometry(c[6]+1.8,c[6]+1.8,6,20);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(c[3],c[4],c[5]))));g.translate(c[0],c[1],c[2]);for(const s of[1,-1]){const o=new T.Mesh(g,MAT.clip);if(s<0)o.scale.y=-1;o.castShadow=true;o.userData={k:'clip',g:'wire',s,m:'clip',p:{mv:[],z:[0,0,0],cm:'扎带 20 厘米左右'},c:[0,0,0]};S.add(o);M.push(o);cnt.clip=(cnt.clip||0)+1}}
+const man=new T.Group();S.add(man);{const sk=new T.MeshStandardMaterial({color:0xd9a27e,roughness:.8}),sh=new T.MeshStandardMaterial({color:0xf3efe6,roughness:.9}),pa=new T.MeshStandardMaterial({color:0x3c4a5e,roughness:.9}),bo=new T.MeshStandardMaterial({color:0x2a2420,roughness:.9});
+ const ad=(g,m,p,s)=>{const o=new T.Mesh(g,m);o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=o.receiveShadow=true;man.add(o);return o},V=a=>new T.Vector3(...a);
+ const limb=(a,b,r1,r2,m)=>{const A=V(a),B=V(b),d=B.clone().sub(A),o=ad(new T.CylinderGeometry(r2,r1,d.length(),28),m,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());ad(new T.SphereGeometry(r1,28,18),m,a);ad(new T.SphereGeometry(r2,28,18),m,b)};
+ const lathe=(P,m,ky)=>{const o=ad(new T.LatheGeometry(P.map(q=>new T.Vector2(q[0],q[1])),40),m,[0,0,0]);o.rotation.x=Math.PI/2;o.scale.set(ky,1,1)};
+ lathe([[0,905],[120,905],[163,925],[168,965],[150,1040],[146,1110],[160,1210],[172,1300],[168,1360],[140,1400],[85,1428],[56,1445]],sh,.66);
+ lathe([[0,800],[70,815],[140,850],[166,900],[170,950],[160,985],[0,985]],pa,.68);
+ for(const s of[1,-1]){limb([0,s*88,870],[8,s*92,470],82,56,pa);limb([8,s*92,470],[-6,s*96,95],55,40,pa);ad(new T.SphereGeometry(1,28,18),bo,[48,s*98,40],[132,47,42]);
+  limb([0,s*178,1375],[-14,s*222,1110],54,42,sh);limb([-14,s*222,1110],[34,s*232,870],38,27,sk);ad(new T.SphereGeometry(1,24,16),sk,[48,s*232,800],[30,20,62])}
+ limb([0,0,1420],[8,0,1490],54,50,sk);ad(new T.SphereGeometry(1,36,26),sk,[14,0,1588],[96,76,112]);ad(new T.SphereGeometry(1,36,26),bo,[9,0,1612],[98,80,90]);ad(new T.SphereGeometry(1,20,14),sk,[108,0,1578],[14,12,18])}
+man.position.set(-150,820,0);man.rotation.z=-.5;let manOn=true;
+const BLK=new T.MeshStandardMaterial({color:0x1b1e23,roughness:.75,side:T.DoubleSide});
+const PCS={lug:4,brk:1,b8L:0,n8:0};let t=0,sel=null,only=false,bolts=true,view='全部';const hid=new Set();
+function place(){if(scene=='move')return;for(const o of M){const u=o.userData;let x=u.c[0],y=u.c[1],z=u.c[2];for(const[a,b,v]of u.p.mv){let k=Math.min(1,Math.max(0,(t-a)/(b-a)));x+=v[0]*k;y+=v[1]*k;z+=v[2]*k}o.position.set(x,u.s<0?-y:y,z)}gr.position.z=-630*Math.min(1,Math.max(0,t-5.5)/1.5)}
+const VIEWS={'全部':()=>true,'一个车轮角':u=>u.s>0&&u.g=='f','左边一侧':u=>u.s>0,'悬挂':u=>u.s>0&&/^(rocker|bogie|m)$/.test(u.g),'车身':u=>/body|pan|bar/.test(u.g)};
+const FOC={'全部':[-30,0,322,2625,2.1],'一个车轮角':[390,360,285,1200,2],'左边一侧':[0,300,322,2250,2],'悬挂':[0,225,345,1800,2],'车身':[0,0,450,1800,2]};
+const show=()=>{man.visible=scene=='look'&&manOn&&view=='全部'&&!only;for(const o of M){const u=o.userData,wi=u.g=='wire';if(wi&&(t>.02||!WV(view)||view=='线束'&&/^w_t/.test(u.k)&&!(sel&&sel.userData.k==u.k))){o.visible=false;continue}if(view=='线束'&&!wi){o.visible=!NB(u.k);o.material=GH;o.castShadow=false;continue}o.castShadow=true;o.visible=!hid.has(o)&&(only&&sel?u.k==sel.userData.k:VIEWS[view](u)&&(bolts||!NB(u.k)));o.material=o==sel?HOT:sel&&u.k==sel.userData.k?SAME:wi&&view!='线束'?BLK:MAT[u.m]}dirty=true};
+function pick(o){sel=o;if(!o)return show();const u=o.userData,I=KI[u.k];$('nm').textContent=I[0];$('what').textContent=I[2];$('mat').textContent=I[3];$('buy').textContent=I[4];$('fit').textContent=I[5];const z=u.p.z.slice().sort((a,b)=>b-a);
+ $('size').textContent=u.g=='wire'?'长 '+u.p.cm:NB(u.k)||u.k=='lug'||u.k=='wash'||u.k=='pin'||u.k=='spa'?'见名字':z[0]>=100?z.map(q=>+(q/10).toPrecision(3)).join('×')+' 厘米':z.map(q=>Math.round(q)).join('×')+' 毫米';$('num').textContent=(u.k=='rod'?2:cnt[u.k])+(NB(u.k)||u.k=='lug'||u.k=='wash'||u.k=='pin'||u.k=='spa'?' 个':' 个');document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==u.k));show()}
+const SEC=['车轮角','悬挂','车身框','车顶','车里的东西','面板','螺丝'];
+for(const s of SEC){const ks=Object.keys(KI).filter(k=>KI[k][1]==s&&cnt[k]);if(!ks.length)continue;const h=document.createElement('h3');h.textContent=s;const r=document.createElement('div');r.className='row';for(const k of ks){const b=document.createElement('button');b.dataset.k=k;b.textContent=KI[k][0]+' ×'+cnt[k];b.setAttribute('aria-pressed',false);b.onclick=()=>{hid.clear();if(k[0]=='w'&&k[1]=='_'){setT(0);setView('线束')}else if(view=='线束'||!M.some(o=>o.userData.k==k&&VIEWS[view](o.userData)))setView('全部');pick(M.find(o=>o.userData.k==k&&VIEWS[view](o.userData)));stage.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'})};r.append(b)}$('names').append(h,r)}
+let az=.72,el=.36,zoomK=1,scene='look',dirty=true,W=1,H=1;const ctr=new T.Vector3(),pan=new T.Vector3();
+$('man').onclick=()=>{manOn=!manOn;$('man').setAttribute('aria-pressed',manOn);if(manOn)setView('全部');else show()};
+function setView(v){view=v;zoomK=1;pan.set(0,0,0);only=false;$('only').setAttribute('aria-pressed',false);document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.textContent==v));show()}
+for(const v in VIEWS){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{hid.clear();if(v=='线束'){stop();setT(0)}setView(v);if(v=='线束')pick(M.find(o=>o.userData.k=='w_hf'))};$('views').append(b)}
+function setT(v){const was=t>.02;t=Math.min(9,Math.max(0,v));$('ex').value=t;const n=Math.min(9,Math.ceil(t-1e-6));$('exv').textContent=n?n+' / 9 步':'装好的样子';$('step').innerHTML='';const b=document.createElement('b');b.textContent=n?'第 '+n+' 步':'装好了';$('step').append(b,n?STEPS[n-1]:'点“下一步”，一步一步拆；倒着点，就是装的顺序。');place();if(t>.02&&view=='线束')setView('全部');else if(was!=t>.02)show();dirty=true}
+// ---------- 运动：六个轮子都贴着地，车身和两边悬挂按真实联动算出来 ----------
+const D=Math.PI/180,pos=new T.Vector3(),RW=KN.WR,PER=5200,M4=()=>new T.Matrix4();
+const shift=(dx,dy)=>{const h=C.position.distanceTo(ctr)*2*Math.tan(16*D)/H,e=C.matrixWorld.elements;pan.x+=(-dx*e[0]+dy*e[4])*h;pan.y+=(-dx*e[1]+dy*e[5])*h;pan.z+=(-dx*e[2]+dy*e[6])*h;dirty=true};
+// 平衡杆联动：左边转多少，平衡杆和右边跟着转多少
+const LINK=KN.PX-KN.DX,ARM=KN.EYE-KN.PZ,eye=a=>[KN.PX+ARM*Math.sin(a),KN.PZ+ARM*Math.cos(a)];
+const gap=(a,s,y)=>{const e=eye(a);return Math.hypot(KN.DX-s*KN.LY*Math.sin(y)-e[0],s*KN.LY*Math.cos(y)-s*KN.LY,KN.EYE-e[1])-LINK};
+const sol=g=>{let l=-.75,h=.75;const a=g(l)>0;for(let i=0;i<40;i++){const m=(l+h)/2;if(g(m)>0==a)l=m;else h=m}return l};
+const TB=[];for(let i=-50;i<=50;i++){const a=i*.01,y=sol(y=>gap(a,1,y));TB.push([y,sol(q=>gap(q,-1,y))])}
+const link=a=>{const q=Math.max(0,Math.min(99.999,a*100+50)),i=q|0,k=q-i;return[0,1].map(j=>TB[i][j]+(TB[i+1][j]-TB[i][j])*k)};
+// 地面：左右两条道，土包错开
+const HL=[[900,330,130],[2500,420,150],[4100,300,100]],HR=[[1500,360,140],[3000,330,110],[4400,420,140]];
+const hump=(L,x)=>{x=((x%PER)+PER)%PER;let h=0;for(const[c,w,a]of L)for(const o of[-PER,0,PER]){const d=Math.abs(x-c-o);if(d<w)h=Math.max(h,a*(1+Math.cos(Math.PI*d/w))/2)}return h};
+const RIDE=[HL,HR].map(L=>{const q=[];for(let i=0;i<PER/10;i++){let m=0;for(let d=-120;d<=120;d+=6)m=Math.max(m,hump(L,i*10+d)+Math.sqrt(RW*RW-d*d));q.push(m)}return x=>{x=(((x%PER)+PER)%PER)/10;const i=x|0,k=x-i,n=q.length;return q[i%n]*(1-k)+q[(i+1)%n]*k}});
+const sand=new T.Mesh((()=>{const v=[],ix=[],nx=PER*3/40,ny=60;for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const x=i*40-PER*1.5,y=(j/ny-.5)*2400,w=c=>{const d=Math.max(0,Math.abs(y-c)-90);return d<190?(1+Math.cos(Math.PI*d/190))/2:0};v.push(x,y,hump(HL,x)*w(285)+hump(HR,x)*w(-285))}for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=i*(ny+1)+j,b=a+ny+1;ix.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g})(),new T.MeshStandardMaterial({color:0xcf9a62,roughness:1}));
+sand.receiveShadow=true;sand.visible=false;S.add(sand);
+const stones=new T.Group();stones.visible=false;S.add(stones);{const m=new T.MeshStandardMaterial({color:0x9c7a58,flatShading:true,roughness:1});let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<90;i++){const a=rnd()*6.283,q=i<10?rnd()*330:1650+rnd()*1500,z=12+rnd()*26,o=new T.Mesh(new T.DodecahedronGeometry(z),m);o.position.set(q*Math.cos(a),q*Math.sin(a),z*.3);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.castShadow=true;stones.add(o)}}
+// 每个零件跟着谁动
+for(const o of M){const u=o.userData,a=u.p.a||'',q=a.replace(/^[frm]_/,'');u.j={turn:/^[fr]$/.test(u.g)&&/^(tyre|rim|leg|horn|coupler|shaft|pin|shim)/.test(q),roll:/^(tyre|rim)$/.test(q),bar:u.g=='bar'&&!/^rod/.test(a),rod:/^rod/.test(a)?(/-1$/.test(a)?-1:1):0,w:u.g=='f'?0:u.g=='m'?1:2,boom:/^(f|m|bogie)$/.test(u.g),side:/^(f|m|r|bogie|rocker)$/.test(u.g)}}
+const RX=a=>M4().makeRotationX(a),TL=KN.TLT*Math.PI/180,SW=(x,a)=>M4().makeTranslation(x,KN.YR,KN.ZS).multiply(RX(TL)).multiply(M4().makeRotationZ(a)).multiply(RX(-TL)).multiply(M4().makeTranslation(-x,-KN.YR,-KN.ZS)),about=(x,y,z,m)=>M4().makeTranslation(x,y,z).multiply(m).multiply(M4().makeTranslation(-x,-y,-z)),RY=a=>M4().makeRotationY(a),RZ=a=>M4().makeRotationZ(a),MIR=M4().makeScale(1,-1,1);
+const st={r:0,b:[0,0],d:[0,0,0,0],w:[0,0,0,0,0,0]};       // 摇臂、两边斜梁、四个转向角（左前右前左后右后）、六个轮子转了多少
+function draw(car){const[y,ar]=link(st.r),bar=car.clone().multiply(about(KN.DX,0,0,RZ(y))),sd=[0,1].map(i=>{const base=i?car.clone().multiply(MIR):car.clone(),rk=base.multiply(about(KN.PX,0,KN.PZ,RY(i?ar:st.r))),bo=rk.clone().multiply(about(KN.BX,0,KN.BZ,RY(st.b[i]))),k=i?-1:1;
+  const fs=bo.clone().multiply(SW(KN.XF,k*st.d[i])),rs=rk.clone().multiply(SW(KN.XR,k*st.d[2+i]));
+  return{rk,bo,fs,rs,sp:[fs.clone().multiply(about(KN.XF,0,RW,RY(st.w[i*3]))),bo.clone().multiply(about(0,0,RW,RY(st.w[i*3+1]))),rs.clone().multiply(about(KN.XR,0,RW,RY(st.w[i*3+2])))]}});
+ const rod=[1,-1].map(s=>{const e=eye(s>0?st.r:ar),A=new T.Vector3(KN.DX-s*KN.LY*Math.sin(y),s*KN.LY*Math.cos(y),KN.EYE),B=new T.Vector3(e[0],s*KN.LY,e[1]),m=M4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),B.sub(A).normalize()));return car.clone().multiply(M4().makeTranslation(A.x,A.y,A.z)).multiply(m).multiply(M4().makeTranslation(-KN.DX,-s*KN.LY,-KN.EYE))});
+ for(const o of M){const u=o.userData,j=u.j,q=sd[u.s<0?1:0];let m=car;if(j.rod)m=rod[j.rod>0?0:1];else if(j.bar)m=bar;else if(j.side)m=j.roll?q.sp[j.w]:j.turn?(j.w?q.rs:q.fs):j.boom?q.bo:q.rk;o.matrix.copy(m).multiply(M4().makeTranslation(...u.c));o.matrixWorldNeedsUpdate=true}dirty=true}
+// 六个轮心在车身坐标里的位置
+const rot=(x,z,px,pz,a)=>{const c=Math.cos(a),s=Math.sin(a);x-=px;z-=pz;return[px+x*c+z*s,pz-x*s+z*c]};
+const hubs=u=>{const ar=link(u[3])[1],o=[];for(const i of[0,1]){const r=i?ar:u[3];for(const x of[KN.XF,0]){const p=rot(x,RW,KN.BX,KN.BZ,u[4+i]);o.push([...rot(p[0],p[1],KN.PX,KN.PZ,r),i])}o.push([...rot(KN.XR,RW,KN.PX,KN.PZ,r),i])}return o};
+const err=(u,s)=>hubs(u).map(([x,z,i])=>{const y=i?-KN.YW:KN.YW,c=Math.cos(u[1]),n=Math.sin(u[1]),z1=z+y*u[2];return u[0]+z1*c-x*n-RIDE[i](s+x*c+z1*n)});
+let ride=[0,0,0,0,0,0];
+function settle(s){for(let it=0;it<5;it++){const e=err(ride,s),J=[];for(let k=0;k<6;k++){const v=ride.slice(),h=k?.002:1;v[k]+=h;const f=err(v,s);for(let i=0;i<6;i++)(J[i]=J[i]||[])[k]=(f[i]-e[i])/h}
+  const A=J.map((r,i)=>[...r,-e[i]]);for(let c=0;c<6;c++){let p=c;for(let r=c+1;r<6;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-9)return;for(let r=0;r<6;r++)if(r!=c){const f=A[r][c]/A[c][c];for(let q=c;q<7;q++)A[r][q]-=f*A[c][q]}}
+  for(let k=0;k<6;k++)ride[k]+=A[k][6]/A[k][k];ride[3]=Math.max(-.45,Math.min(.45,ride[3]))}return Math.max(...err(ride,s).map(Math.abs))}
+let mode='bump',paused=false,clock=0,last=0;
+const SAY={bump:['过土包','六个轮子一直贴着地。一边抬起来，车顶的平衡杆就把另一边往下压，车身只斜一半。'],turn:['转弯','前后四个轮子各转各的角度，都绕着同一个点走，中间两个轮子不转向。'],spin:['原地转圈','四个角的轮子斜过来，左右两边反着转，车就在原地打转。']};
+function run(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(paused)return;clock+=dt;act()}
+function act(){const V=450;             // 每秒走 45 厘米
+ if(mode=='bump'){const s=clock*V;settle(s);st.r=ride[3];st.b=[ride[4],ride[5]];st.d=[0,0,0,0];st.w=Array(6).fill(s/RW);pos.set(0,0,0);sand.position.x=-(s%PER);draw(M4().makeTranslation(0,0,ride[0]).multiply(RY(ride[1])).multiply(M4().makeRotationX(ride[2])));return}
+ const Q=mode=='turn'?1000:0,w=mode=='turn'?V/Q:.7,k=Math.min(1,clock/1.2),e=k*k*(3-2*k),a=w*Math.max(0,clock-1.2),ds=(x,y)=>{const q=Math.atan(x/(Q-y));return q};
+ st.r=0;st.b=[0,0];st.d=[ds(KN.XF,KN.YG),ds(KN.XF,-KN.YG),ds(KN.XR,KN.YG),ds(KN.XR,-KN.YG)].map(q=>q*e);
+ st.w=[1,-1].flatMap(s=>[KN.XF,0,KN.XR].map(x=>{const y=s*(x?KN.YG:KN.YW),g=Math.sign(Q-y)||1;return a*g*Math.hypot(x,Q-y)/RW}));
+ pos.set(Q*Math.sin(a),-Q*Math.cos(a),0);draw(M4().makeTranslation(pos.x,pos.y,0).multiply(RZ(a)))}
+function setMode(m){mode=m;clock=0;ride=[0,0,0,0,0,0];pan.set(0,0,0);document.querySelectorAll('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mv==m));sand.visible=m=='bump';stones.visible=!sand.visible;gr.visible=!sand.visible;const[a,b]=SAY[m];$('step').innerHTML='';const q=document.createElement('b');q.textContent=a;$('step').append(q,b);act()}
+function setScene(s){scene=s;stop();only=false;$('only').setAttribute('aria-pressed',false);document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc==s));document.querySelectorAll('[data-for]').forEach(b=>b.hidden=!b.dataset.for.split(' ').includes(s));
+ for(const o of M){o.matrixAutoUpdate=s!='move';o.matrixWorldNeedsUpdate=true}sand.visible=stones.visible=false;gr.visible=true;gr.position.z=0;pos.set(0,0,0);setView('全部');
+ if(s=='move'){paused=false;$('pause').setAttribute('aria-pressed',false);setMode(mode)}else{setT(0);if(s=='look'){$('step').innerHTML='';const b=document.createElement('b');b.textContent='看整车';$('step').append(b,'旁边的人身高 1 米 7。')}else go(9,9000)}show()}
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>setScene(b.dataset.sc));document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{paused=false;$('pause').setAttribute('aria-pressed',false);setMode(b.dataset.mv)});
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused)};document.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{dragPan=b.dataset.dg=='pan';document.querySelectorAll('[data-dg]').forEach(q=>q.setAttribute('aria-pressed',q==b));stage.style.cursor=dragPan?'move':'grab'});addEventListener('keydown',e=>{const v={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]}[e.key];if(v&&e.target.tagName!='INPUT'){e.preventDefault();shift(...v)}});$('home').onclick=()=>{az=.72;el=.36;zoomK=1;pan.set(0,0,0);dirty=true};
+window.__t={pan:(x,y,z)=>{pan.set(x,y,z);dirty=true},scene:setScene,mode:setMode,at:c=>{paused=true;if(mode=='bump'){ride=[0,0,0,0,0,0];for(let q=0;q<=c;q+=.02){clock=q;settle(q*450)}}clock=c;act();return[...ride,mode=='bump'?settle(c*450):0]},cam:(a,e,z)=>{az=a;el=e;zoomK=z||1;dirty=true}};
+let anim=null;const go=(to,ms)=>{if(still){setT(to);return}anim={a:t,b:to,t0:performance.now(),ms}},stop=()=>{anim=null;$('play').setAttribute('aria-pressed',false)};
+$('ex').oninput=e=>{stop();setT(+e.target.value)};$('next').onclick=()=>{stop();go(Math.min(9,Math.floor(t+1e-6)+1),1600)};$('prev').onclick=()=>{stop();go(Math.max(0,Math.ceil(t-1e-6)-1),1200)};
+$('play').onclick=()=>{if($('play').getAttribute('aria-pressed')=='true')return stop();if(t>8.99)setT(0);const d=9-t;$('play').setAttribute('aria-pressed',true);go(9,d*2200)};
+$('bolt').onclick=()=>{bolts=!bolts;$('bolt').setAttribute('aria-pressed',bolts);show()};$('only').onclick=()=>{only=!only;$('only').setAttribute('aria-pressed',only);show()};$('hide').onclick=()=>{if(sel){hid.add(sel);pick(M.find(o=>o.visible&&o!=sel))}};$('all').onclick=()=>{hid.clear();only=false;$('only').setAttribute('aria-pressed',false);show()};
+const fit=()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();dirty=true};new ResizeObserver(fit).observe(stage);
+const pts=new Map(),ray=new T.Raycaster();let pd=0,pm=null,moved=0,hov=null,slide=false,dragPan=false;const hit=e=>{const b=stage.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/W*2-1,1-(e.clientY-b.top)/H*2),C);const h=ray.intersectObjects(M.filter(o=>o.visible&&o.material!=GH))[0];return h&&h.object};
+stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(e.button==1)e.preventDefault();stage.setPointerCapture(e.pointerId);pd=0;pm=null;slide=dragPan!=(e.button>0||e.shiftKey);if(pts.size==1)moved=0});
+stage.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(e.pointerType=='mouse')hov=e;return}const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);if(pts.size==1){if(slide)shift(dx,dy);else{az-=dx*.008;el=Math.max(-1.55,Math.min(1.55,el+dy*.008))}}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoomK=Math.max(.2,Math.min(3,zoomK*pd/n));pd=n;const c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pm)shift(c[0]-pm[0],c[1]-pm[1]);pm=c}dirty=true});
+stage.addEventListener('pointerup',e=>{const one=pts.size==1;pts.delete(e.pointerId);pd=0;if(one&&moved<6){const o=hit(e);if(o)pick(o)}});stage.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pd=0});stage.addEventListener('pointerleave',()=>{hov=null;$('tip').style.display='none'});
+stage.addEventListener('contextmenu',e=>e.preventDefault());stage.addEventListener('wheel',e=>{e.preventDefault();zoomK=Math.max(.2,Math.min(3,zoomK*Math.exp(e.deltaY*.001)));dirty=true},{passive:false});
+function frame(n){if(scene=='move')run(n);if(anim){const k=Math.min(1,(n-anim.t0)/anim.ms);setT(anim.a+(anim.b-anim.a)*k);if(k==1)stop()}
+ if(hov){const e=hov;hov=null;const o=hit(e),b=stage.getBoundingClientRect(),q=$('tip');q.style.display=o?'block':'none';if(o){q.textContent=KI[o.userData.k][0];q.style.left=e.clientX-b.left+'px';q.style.top=e.clientY-b.top+'px'}}
+ if(dirty){dirty=false;const F=scene=='move'?[pos.x,pos.y,300,3000,1]:man.visible?[-60,230,780,3900,FOC[view][4]]:FOC[view],bx=new T.Box3();let any=false;if(!WV(view)&&scene!='move'){const v=new T.Vector3();for(const o of M)if(VIEWS[view](o.userData)){bx.expandByPoint(o.position);any=true}}
+  if(any)bx.getCenter(ctr);else ctr.set(F[0],F[1],F[2]+(scene=='open'?60*Math.min(1,t/9):0));ctr.add(pan);
+  const ex=any?Math.max(F[3],bx.getSize(new T.Vector3()).length()*1.9+260):F[3]*(1+(F[4]-1)*Math.min(1,(scene=='open'?t:0)/6)),k=ex*zoomK*Math.max(1,1.3/C.aspect);C.position.set(ctr.x+k*Math.cos(el)*Math.cos(az),ctr.y+k*Math.cos(el)*Math.sin(az),ctr.z+k*Math.sin(el));C.lookAt(ctr);CL.position.copy(C.position);CL.target.position.copy(ctr);R.render(S,C)}
+ requestAnimationFrame(frame)}
+setView('全部');setT(0);setScene(still?'look':'move');pick(M.find(o=>o.userData.k=='rim'&&o.userData.g=='f'&&o.userData.s>0));sel=null;show();$('msg').textContent='按住拖动：转动。想平移就点下面的“拖动＝平移”，或按键盘方向键。滚轮：放大缩小';requestAnimationFrame(frame);
+}</script></body></html>
