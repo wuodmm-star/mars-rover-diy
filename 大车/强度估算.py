@@ -7,7 +7,7 @@ def sec(a,op,t,ri,core,w,n=900):
     return S.sum()*da,(Y**2*S).sum()*da/h,S.sum()*da*2.7e-3
 S40=sec(45,10,2.2,4,14,2.2);S30=sec(30,8.2,2,3.4,11,2);print('4545 面积 %.0f 抗弯 %.0f 每米 %.2f 公斤'%S40,'| 3030 面积 %.0f 抗弯 %.0f 每米 %.2f'%S30)
 W=S40[1];I40=W*22.5;W8=2*(I40+S40[0]*22.5**2)/45;V8=2*W;print('4590 竖向抗弯 %.0f 横向 %.0f 每米 %.2f'%(W8,V8,2*S40[2]));YW,YS,YR,R=b.YW,b.YS,b.YR,b.R
-WT=7740      # 4590 抗扭（膜比拟算的，壁厚按 2.2；1.8 是 6690，3 是 11680）。6063-T6 只能扛 98
+WT=5356      # 4590 抗扭（膜比拟算的，壁厚按 2.2；1.8 是 4332，3 是 6967；以前写 7740 偏大了）。6063-T6 只能扛 98
 import json
 J=json.load(open(os.path.join(H,'结果.json'),encoding='utf8'));FX,FY,FZ=[max(q['F_peak'][i] for q in J if 'F_peak' in q) for i in range(3)];print('模拟最大力 前后 %.0f 侧向 %.0f 竖直 %.0f'%(FX,FY,FZ))
 def show(F,n):

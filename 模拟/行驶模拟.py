@@ -23,8 +23,8 @@ BODY=[(1.25,-10,0,283),(.86,-10,0,283),(.55,94,0,227),(.75,75,0,318),(.8,-60,0,2
 def low(x,y,z,sd,mid):
     '''电机支架下半截和护板（y=轮子中心）。没有护板时中轮支架是斜着的'''
     if UP:                                         # 一整条竖壳，齿轮箱下端离轴 20 毫米；中轮顺着斜梁斜 45 度
-        a=math.pi/4 if mid else 0;f=lambda d:(x+d*math.sin(a),y-sd*.0685,z+d*math.cos(a))
-        return cb(f(.0445),(.054,.044,.135),a)
+        a=math.pi/4*mid;f=lambda d:(x+d*math.sin(a),y-sd*.0685,z+d*math.cos(a))
+        return cb(f(.047),(.054,.044,.14),a)
     o=cb((x,y-sd*.067,z),(.048,.034,.048),math.pi/4 if mid and not GUARD else 0)
     if GUARD:
         a=math.radians(v.GA);g=v.GL_/1000;c=-sd*.098
@@ -41,7 +41,7 @@ def urdf(mass_extra=0.):
         L.append(link('rk'+t,.65+.4*STEEL,rel(-190,y,335,P),(.33,.03,.08),cb(rel(-190,y,313,P),(.3,.02,.02))));J.append(joint('rk'+t,'base','rk'+t,P,'0 1 0',math.radians(RLIM)))
         L.append(link('bg'+t,1.13+g+.36*STEEL,rel(110,y,250,Bp),(.3,.04,.2),cb(rel(66,y,203,Bp),(.05,.02,.05))+('' if UP else cy(rel(0,sd*.135,85,Bp),.021,.1))+low(*rel(0,yw,85,Bp),sd,1)));J.append(joint('bg'+t,'rk'+t,'bg'+t,(Bp[0]-P[0],0,Bp[2]-P[2]),'0 1 0',math.radians(BLIM)))
         for q,par,X,o in(('f','bg',v.XF,Bp),('r','rk',v.XR,P)):
-            L.append(link(q+'s'+t,.62+g+.07*STEEL,(0,-sd*.02,.12),(.06,.12,.15),('' if UP else cy((0,sd*(.135)-ys,.085),.021,.1))+cb((0,0,.16),(.03,.03,.1))+low(0,yw-ys,.085,sd,0)));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
+            L.append(link(q+'s'+t,.62+g+.07*STEEL,(0,-sd*.02,.12),(.06,.12,.15),('' if UP else cy((0,sd*(.135)-ys,.085),.021,.1))+cb((0,0,.16),(.03,.03,.1))+low(0,yw-ys,.085,sd,-1 if q=='f' else 1)));J.append(joint(q+'s'+t,par+t,q+'s'+t,(X/1000-o[0],ys,-o[2]),'0 0 1',1.6))
             L.append(link(q+'w'+t,.55,(0,0,0),(.13,.088,.13),cy((0,0,0),R,W)));J.append(joint(q+'w'+t,q+'s'+t,q+'w'+t,(0,yw-ys,R),'0 1 0'))
         L.append(link('mw'+t,.55,(0,0,0),(.13,.088,.13),cy((0,0,0),R,W)));J.append(joint('mw'+t,'bg'+t,'mw'+t,(-Bp[0],yw,R-Bp[2]),'0 1 0'))
     f=os.path.join(tempfile.gettempdir(),f'osr_{os.getpid()}_{time.time_ns()}.urdf')

@@ -38,17 +38,16 @@ def tube(name,axis,L,cx,cy,cz,n,hy,hz=(),hx=()):
       *[cyl(2.2,30,'y',p(o)[0],cy,p(o)[1],24) for o in hy],*[cyl(2.2,30,'z',cx+o,cy,cz,24) for o in hz],*[cyl(2.2,30,'x',cx,cy,cz+o,24) for o in hx])
 BT=[]                                  # 车身管: (名称, 长, 每车数量, [(孔方向, 离中点, 大孔在哪面)])
 def btube(name,axis,L,cx,cy,cz,n=None,H=()):
-    '''H: (孔方向, 沿管偏移, 大孔面 +1/-1/0 无, 另一方向偏移)；大孔 9 毫米让螺丝头沉进管里'''
-    if n and not any(t[0]==name for t in BT): BT.append((name,L,n,tuple(H)))
-    k='xyz'.index(axis);c=[cx,cy,cz];C=[]
-    sz=lambda a,b:tuple(a if i==k else b for i in range(3))
-    for d,o,big,*q in H:
-        if big=='R': C.append(cyl(3,4,'z',*(cx+(o if k==0 else 0),cy+(o if k==1 else 0),cz+9),24));continue   # 只在上面打 6 毫米孔装拉铆螺母
-        p=list(c);p[k]+=o;j='xyz'.index(d)
-        if q: p[3-k-j]+=q[0]
-        C.append(cyl(2.2,30,d,*p,24))
-        if big: p[j]+=big*9.2;C.append(cyl(4.5,3,d,*p,24))
-    return cut(f"box({', '.join(map(str,sz(L,20)))}, at=({cx}, {cy}, {cz}))",f"box({', '.join(map(str,sz(L+2,20-2*BW_)))}, at=({cx}, {cy}, {cz}))",*C)
+    '''车身用的 2020 欧标带槽型材（槽口 6.3、壁 1.5）。不打孔，H 不再用'''
+    if n and not any(q[0]==name for q in BT): BT.append((name,L,n))
+    C=[]
+    for u,w in((1,0),(-1,0),(0,1),(0,-1)):
+        for c,a,b in((9.2,1.8,6.3),(6,4.5,11.5)): C.append((u*c,w*c,a if u else b,a if w else b))
+    e=cut(box(-L/2,L/2,-10,10,-10,10),*[box(-L/2-1,L/2+1,a-ta/2,a+ta/2,c-tc/2,c+tc/2) for a,c,ta,tc in C])
+    return f"(({e}){dict(x='',y=' | rot(0, 0, 90)',z=' | rot(0, 90, 0)')[axis]} | move({cx}, {cy}, {cz}))"
+def corner_br(pl,x,y,z,a,b):            # 20 系列角码 20×20×17：pl 所在平面，(x,y,z) 内角点，a、b 两条边朝哪
+    e=f"extrude2d([(0, 0), ({20*a}, 0), ({20*a}, {4*b}), ({4*a}, {20*b}), (0, {20*b})], -8.5, 8.5)" if a*b>0 else f"extrude2d([(0, {20*b}), ({4*a}, {20*b}), ({20*a}, {4*b}), ({20*a}, 0), (0, 0)], -8.5, 8.5)"
+    return f"(({e}){dict(xy='',xz=' | rot(90, 0, 0)',yz=' | rot(90, 0, 0) | rot(0, 0, 90)')[pl]} | move({x}, {y}, {z}))"
 def bolt(axis,x,y,z,h,n,ln,rs=2,nut=5,rn=4,hh=4):           # M4：h=头下平面 n=螺母贴合面 ln=螺丝长；x/y/z 里沿轴那个不用
     s=1 if h>n else -1;c=lambda r,a,b:cyl(r,abs(a-b),axis,*{'x':((a+b)/2,y,z),'y':(x,(a+b)/2,z),'z':(x,y,(a+b)/2)}[axis],24)
     return add(c(rs,h,h-s*ln),c(3.5,h,h+s*hh),*([c(rn,n,n-s*nut)] if nut else []))
@@ -95,11 +94,6 @@ PR['plug_d']=plug(54,[a-51 for a in AH])          # 折臂、斜梁前端
 PR['plug_r']=plug(76,(-30,30))                    # 后梁前端
 PR['plug_f']=plug(93,HF,(XF-246,))                # 前短梁整根
 PR['plug_l']=plug(32,(-7,7))                      # 立柱两头
-# 车身管内接头（长轴沿 X），只有三种：K 撑块（梁角、梁中通用）；M 中立柱；E 管端藏螺母
-h_=(20-2*BW_-.4)/2;rec=lambda d,o:[cyl(2.2,30,d,o,0,0,24)]+[cyl(4.2,6.4,d,o,*((s*8.8,0) if d=='y' else (0,s*8.8)),24) for s in(1,-1)]
-bx=lambda a,b:box(a,b,-h_,h_,-h_,h_)
-PR['j_k']=cut(bx(-9.5,18),*rec('y',-4),*rec('z',4))
-PR['j_e']=cut(bx(-26,0),*[box(-27,-13.5,-9,9,*((4.8,9) if s>0 else (-9,-4.8))) for s in(1,-1)],cyl(2.2,40,'x',-10,4,0,24),box(-11.7,-8.2,4-3.65,4+3.65,-4.1,h_+1),cyl(2.2,30,'y',-20,0,0,24))
 # 折角铝板 3 毫米：主转轴处和前折角同一种外形，只是水平那臂长短不同。坐标：交点为原点，水平臂朝 -X
 EH=((-10,-26),(15,21))                 # 中间块的两颗螺丝
 ED=33                                  # 折角处圆盘半径
@@ -122,9 +116,9 @@ PR['espacer']=cut(add(cyl(21.5,19.8,'y',0,0,0,96),cyl(8,19.8,'y',EH[0][0],0,EH[0
 # 车身轴承座：夹在两根立柱之间，两个 6806
 def bearing():
     X=lambda a,b:(PX+a,PX+b)
-    s=add(box(*X(-31,31),95,112,PZ-27,PZ+27),cyl(25.5,12,'y',PX,68,PZ,96),cyl(22,50,'y',PX,87,PZ,96),box(*X(-25,25),62,112,PZ-2.5,PZ+2.5),box(*X(-2.5,2.5),62,112,PZ-25,PZ+25))
+    s=add(box(*X(-30.8,30.8),87.8,112,PZ-24.5,PZ+27),box(*X(-50,50),87.8,91.9,PZ-24.5,PZ+27),cyl(25.5,12,'y',PX,68,PZ,96),cyl(22,50,'y',PX,87,PZ,96),box(*X(-25,25),62,112,PZ-2.5,PZ+2.5),box(*X(-2.5,2.5),62,112,PZ-25,PZ+25))
     return cut(s,cyl(21.05,7.1,'y',PX,108.5,PZ,96),cyl(21.05,7.1,'y',PX,65.5,PZ,96),cyl(15.8,60,'y',PX,87,PZ,96),*[cyl(18,1,'y',PX,y,PZ,96) for y in(104.9,69.1)],
-      *[cyl(1.7,18,'x',PX+a*25,102,PZ+b,24) for a in(1,-1) for b in(-2,-23)],*[cyl(6,40,'y',PX+a*25,105,PZ+b,32) for a in(1,-1) for b in(23,)])
+      *[cyl(2.2,20,'y',PX+a*41,90,PZ+b,24) for a in(1,-1) for b in(18,-18)],*[cyl(6,40,'y',PX+a*25,105,PZ+b,32) for a in(1,-1) for b in(23,)])
 PR['bearing']=bearing()
 # 平衡杆转座：底座坐在两根顶横梁上，两个 6901；上件夹住杆
 STOPX=23.9                             # 挡墙内面：平衡杆转到约 18 度（摆臂约 20 度）顶住
@@ -145,11 +139,10 @@ PR['cam']=cut(add(s,box(CAMX-6,CAMX+6,-60,60,CAMZ-14,CAMZ-2),f"({p(35)})",f"({p(
 
 # 电池座：放在底板上，两条绑带从两侧长孔穿过；内 56×162，电池小就垫泡棉
 BTX=94
-PR['batt_tray']=cut(box(BTX-31,BTX+31,-84,84,205.2,232),box(BTX-28,BTX+28,-81,81,208.2,240),*[box(BTX-40,BTX+40,s*45-12,s*45+12,212,240) for s in(1,-1)],
-  *[cyl(2.2,20,'z',BTX,s*68,206,24) for s in(1,-1)],*[cyl(4.2,3,'z',BTX,s*68,208.7,24) for s in(1,-1)],box(BTX-15,BTX+15,-90,-70,214,240),*[box(BTX-22,BTX+22,a,a+34,200,215) for a in(-57,-17,23)][1:2])
-# 电脑托板：架在两根横梁上
-PR['pc_plate']=cut(add(box(14,155,-62,62,288.2,292),box(12.5,15.5,-62,62,288.2,298),box(133.5,136.5,-62,62,288.2,298),*[box(x-9,x+9,-71,71,288.2,293 if x>100 else 292) for x in(31,145)]),
-  *[cyl(2.2,20,'z',x,y,290,24) for x in(31,145) for y in(62,-62)],*[RP(x,y,288) for x in(31,145) for y in(62,-62)],*[box(46+i*29,68+i*29,-50,50,280,300) for i in range(3)],*[box(44,120,s*59.5-1.5,s*59.5+1.5,280,300) for s in(1,-1)])
+# 多孔板：2 毫米铝板，满板 4.5 的孔，孔距 11.4（正好对上两根横梁的槽）。架在两根横梁上，电脑用扎带捆在上面
+GP=11.4;MPX=(21,155);MPY=87
+MPH=[(31+GP*i,GP*k) for i in range(11) for k in range(-7,8)]
+def multi(): return cut(box(*MPX,-MPY,MPY,288.05,290),*[f"cyl(2.25, 6, segs=10, at=({round(x,2)}, {round(y,2)}, 289))" for x,y in MPH])
 # 电路板支柱：长的站底板，短的站后横梁，M3 自攻
 PR['post_long']=cut(cyl(4,32.6,'z',0,0,205.2+16.3,48),cyl(1.25,60,'z',0,0,220,24))
 PR['post_short']=cut(cyl(4,12.6,'z',0,0,225.2+6.3,48),cyl(2.2,8,'z',0,0,227,24),cyl(1.25,20,'z',0,0,235,24))
@@ -278,38 +271,22 @@ def groups(steer=0):
     g['rocker']+=[(f'b_st{x}',bg(bolt('y',x,0,STZ,19.8,-19.8,45)),'steel') for x in(48,-48)]
     x0,x1=BC-BL/2,BC+BL/2
     b=g['body']
+    zm=(Z0+Z1)/2
     for s,t in((1,'l'),(-1,'r')):
-        zx=(x0+14,PX-45,PX+37,x1-14);yb=(x0+6,x1-6);yt=(x0+6,DX-29,DX+21,x1-6)
-        b.append((f'bl_{t}',btube('车身下长梁','x',BL,BC,s*102,Z0+10,2,[('z',x-BC,-1) for x in zx]+[('y',x-BC,s) for x in yb]),'alu'))
-        b.append((f'tl_{t}',btube('车身上长梁','x',BL,BC,s*102,Z1-10,2,[('z',x-BC,1) for x in zx]+[('y',x-BC,s) for x in yt]),'alu'))
-        zm=(Z0+Z1)/2;bh=[('x',PZ-2-zm,0),('x',PZ-23-zm,0)];yh=[('y',282-zm,s)]
-        for k,(x,nm,H,q) in enumerate(((x0+10,'车身角立柱',yh,4),(PX-41,'车身中立柱',bh+yh,4),(PX+41,'车身中立柱',bh+yh,4),(x1-10,'车身角立柱',yh,4))):
-            b.append((f'v{k}_{t}',btube(nm,'z',115,x,s*102,zm,q,H),'alu'));E='_j_e';f=-1 if k==0 else 1
-            b.append((f'je{k}t_{t}',f"{E} | rot({f*90}, 0, 0) | rot(0, -90, 0) | move({x}, {s*102}, {Z1-20})",'yellow'))
-            b.append((f'je{k}b_{t}',f"{E} | rot({-f*90}, 0, 0) | rot(0, 90, 0) | move({x}, {s*102}, {Z0+20})",'yellow'))
-            if k in(1,2): b.append((f'jm{k}_{t}',f"_j_k | rot(0, -90, 0) | move({x}, {s*102}, 286)",'yellow'))
-        b.append((f'jt3_{t}',f"_j_k | rot(0, -90, 0) | move({x1-10}, {s*102}, 286)",'yellow'))
-        for z,Y,o in((Z0+10,yb,-1),(Z1-10,yt,1)):
-            b+=[(f'jk{a}{o}_{t}',f"_j_k | rot(0, 0, {90-a*90}) | move({x0+10 if a>0 else x1-10}, {s*102}, {z})",'yellow') for a in(1,-1)]
-            b+=[(f'jtz{x}{o}_{t}',f"_j_k | move({x-4}, {s*102}, {z})",'yellow') for x in zx[1:3]]+[(f'jty{x}{o}_{t}',f"_j_k | rot(0, 0, {a}) | move({x+b_}, {s*102}, {z})",'yellow') for x,a,b_ in zip(Y[1:-1],(0,180),(4,-4))]
-            b+=[(f'bz{x}{o}_{t}',bolt('z',x,s*102,0,z+o*5.6,z-o*18.2,35,nut=3.2,rn=3.6),'steel') for x in zx]
-            b+=[(f'by{x}{o}_{t}',bolt('y',x,0,z,s*107.6,s*83.8,35,nut=3.2,rn=3.6),'steel') for x in Y]
-        b+=[(f'bc{x}_{t}',bolt('y',x,0,282,s*107.6,s*83.8,35,nut=3.2,rn=3.6),'steel') for x in(31,145)]
-        b+=[(f'bbr{a}{dz}_{t}',bolt('x',0,s*102,PZ+dz,PX+a*51,PX+a*31,35,rs=1.65,nut=0),'steel') for a in(1,-1) for dz in(-2,-23)]
+        b.append((f'bl_{t}',btube('车身前后方向的梁','x',BL,BC,s*102,Z0+10,4),'alu'));b.append((f'tl_{t}',btube('','x',BL,BC,s*102,Z1-10),'alu'))
+        for k,(x,d) in enumerate(((x0+10,1),(PX-41,-1),(PX+41,1),(x1-10,-1))):
+            b.append((f'v{k}_{t}',btube('车身立柱','z',115,x,s*102,zm,8),'alu'))
+            b+=[(f'jv{k}{u}_{t}',corner_br('xz',x+d*10.05,s*102,(Z1-20.05 if u else Z0+20.05),d,-1 if u else 1),'steel') for u in(0,1)]
         b.append((f'bearing_{t}','_bearing'+(' | scale(1, -1, 1)' if s<0 else ''),'blue'))
+        b+=[(f'bbr{a}{dz}_{t}',bolt('y',PX+a*41,0,PZ+dz,s*87.8,s*94,10,nut=0),'steel') for a in(1,-1) for dz in(18,-18)]
     for k,(x,z) in enumerate(((x0+10,Z0+10),(x1-10,Z0+10),(x0+10,Z1-10),(x1-10,Z1-10),(DX-25,Z1-10),(DX+25,Z1-10),(31,278),(145,278))):
-        sy=(33,-33) if k in(4,5) else (36,-36) if k==3 else (62,-62) if k in(6,7) else ()
-        nm={3:'相机横梁',4:'平衡杆座横梁',5:'平衡杆座横梁',6:'电脑横梁',7:'电脑横梁'}.get(k,'车身普通横梁')
-        b.append((f'c{k}',btube(nm,'y',184,x,0,z,{0:3,3:1,4:2,6:2}.get(k),[('z',y,'R') for y in sy]),'alu'))
-        for s in(1,-1):
-            f=1 if (k in(0,2,4,5))==(s>0) else -1
-            b.append((f'jc{k}{s}',f"_j_e | rot({90 if k>5 else 0 if f>0 else 180}, 0, 0) | rot(0, 0, {s*90}) | move({x}, {s*92}, {z})",'yellow'))
-        for y in sy:
-            b.append((f'rn{k}{y}',rivnut(x,y,z+10),'steel'))
-            hd={3:366,4:366,5:366,6:292,7:293}[k];b.append((f'bs{k}{y}',bolt('z',x,y,0,hd-(1.6 if k<6 else 0),z,10,nut=0),'steel'))
+        b.append((f'c{k}',btube('车身左右方向的梁','y',184,x,0,z,8),'alu'))
+        for s in(1,-1): b.append((f'jc{k}{s}',corner_br('xy',x+10.05,s*91.95,z,1,-s) if k in(0,4,5) else corner_br('yz',x,s*91.95,z+(10.05 if k<2 else -10.05),-s,1 if k<2 else -1),'steel'))
+        sy=(33,-33) if k in(4,5) else (36,-36) if k==3 else (6*GP,-6*GP) if k in(6,7) else ()
+        for y in sy: hd={3:366,4:366,5:366,6:290,7:290}[k];b.append((f'bs{k}{y}',bolt('z',x,y,0,hd-(1.6 if k<6 else 0),z,10 if k<6 else 8,nut=0),'steel'))
     b+=[('dbase','_dbase','blue'),('dshaft',cyl(6,38,'z',DX,0,380),'steel'),('camera','_cam','orange')]
-    btube('平衡杆','y',280,DX,0,DZ,1,BARH)
-    b+=[('nuc',box(16,133,-56,56,292.2,343),'black'),('batt',box(BTX-26,BTX+26,-78,78,208.4,246),'red'),('batt_tray','_batt_tray','blue'),('pc_plate','_pc_plate','green')]
+    btube('车顶平衡杆','y',280,DX,0,DZ,1)
+    b+=[('nuc',box(16,133,-56,56,290.2,341),'black'),('batt',box(BTX-26,BTX+26,-78,78,205.4,243),'red'),('multi',multi(),'alu')]
     pb=lambda X0,X1,Y0,Y1,z0,z1: box(BX0+X0,BX0+X1,11-Y1,11-Y0,z0,z1)
     b+=[('board',add(pb(0,220,0,100,BZB,BZB+1.6),pb(80,140,-78,1,BZB,BZB+1.6)),'green'),('brain',pb(15,115,0,100,BZB+31.6,BZB+33.2),'green'),('pi',pb(20,105,20,76,BZB+43,BZB+62),'red')]
     b+=[('rc1',pb(157,206,56,99,BZB-27,BZB-.1),'red'),('rc2',pb(142.7,191.4,56.6,98.8,BZB+1.7,BZB+28.7),'red'),('rc3',pb(168.5,217.3,13.7,55.9,BZB+1.7,BZB+28.7),'red')]
@@ -337,13 +314,19 @@ BARH=[('z',130,0),('z',-130,0),('x',32,0),('x',-32,0)]
 def linkage(roc):
     y,ar=diff(roc);out=[];R_=f" | move({-DX}, 0, 0) | rot(0, 0, {y}) | move({DX}, 0, 0)"
     out+=[('dtop','_dtop'+R_,'red'),('bar',btube('','y',280,DX,0,DZ,None,BARH)+R_,'alu')]
-    out+=[(f'bar_s{q}',f"_j_k | rot(0, 0, {90 if q<0 else -90}) | move({DX}, {q+(-4 if q<0 else 4)}, {DZ})"+R_,'yellow') for q in(130,-130)]+[(f'bar_p{q}',f"_j_k | rot(0, 0, {90 if q<0 else -90}) | move({DX}, {q+(4 if q<0 else -4)}, {DZ})"+R_,'yellow') for q in(32,-32)]
-    out+=[(f'bar_b{q}',bolt('x',0,q,DZ,DX-18,DX+18,45)+R_,'steel') for q in(32,-32)]
+    out+=[(f'bar_b{q}{k}',bolt('x',0,q,DZ,DX+k*18,DX+k*6,12,nut=0)+R_,'steel') for q in(32,-32) for k in(1,-1)]
     for s,a in((1,roc),(-1,ar)):
         r_=math.radians(y);B=(DX-s*LY*math.sin(r_),s*LY*math.cos(r_),EYE);ex,ez=eye(a);A=(ex,s*LY,ez);d=[A[i]-B[i] for i in range(3)];L=math.hypot(*d)
         pit=-math.degrees(math.asin(d[2]/L));yaw=math.degrees(math.atan2(d[1],d[0]))
         out+=[(f'rod{s}',f"{cyl(4,L-16,'x',L/2,0,0)} | rot(0, {pit}, 0) | rot(0, 0, {yaw}) | move({B[0]}, {B[1]}, {B[2]})",'steel'),(f'eb{s}',cyl(8,7,'z',*B),'steel'),(f'ea{s}',cyl(8,6.9,'y',*A),'steel')]
     return out
 MAT=dict(rubber='(0.14,0.14,0.15)',steel='(0.7,0.73,0.76)',alu='(0.77,0.79,0.81)',black='(0.12,0.14,0.17)',orange='(0.23,0.26,0.3)',blue='(0.12,0.31,0.55)',green='(0.12,0.31,0.55)',red='(0.88,0.39,0.12)',yellow='(0.56,0.59,0.62)',teal='(0.17,0.65,0.61)')
+# 打孔套：套在方管上，端头顶住，钻头顺着孔往下打
+def jig(L,hy,hz,stop=True):
+    return cut(box(-5 if stop else 0,L,-15,15,-15,15),box(0,L+1,-10.2,10.2,-10.2,10.2),*[cyl(2.3,40,'y',x,0,0,24) for x in hy],*[cyl(2.3,40,'z',x,0,0,24) for x in hz])
+def jigs():
+    T={n:(L,sorted(L/2+o for o in hy),sorted(L/2+o for o in hz)) for n,L,q,hy,hz in TUBES};a,b,c,d=(T[k] for k in('斜梁','后梁','前短梁','下折臂'))
+    assert all(abs((a[0]-x)-y)<.2 for x,y in zip(sorted(a[1])[:-4:-1],d[1])),(a,d)          # 斜梁前头和下折臂是同一组孔
+    return {'jig_a':jig(182,[x for x in a[1] if x<182],[]),'jig_b':jig(56,d[1],[]),'jig_c':jig(72,[x for x in b[1] if x<100],b[2]),'jig_d':jig(80,[b[0]-x for x in b[1] if x>200],[]),'jig_e':jig(94,c[1],c[2])}
 def header():
     return corner_file()+'\n'+'\n'.join(f"_{k} = {v}" for k,v in [*PR.items(),*MT.items()])+'\n'

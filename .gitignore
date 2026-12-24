@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp
+~$*
+拆解缓存.npz
+node_modules/

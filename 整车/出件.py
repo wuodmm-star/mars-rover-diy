@@ -9,6 +9,7 @@ if __name__=='__main__':
     os.makedirs('打印文件',exist_ok=True)
     PRT={k:x for k,x in v.PR.items() if k not in('fork_in','plug_a','plug_d','plug_r','plug_f','post_short')}     # 内侧板=外侧板转半圈；撑块从长条上锯；短支柱从长支柱上锯
     PRT['wlegm']=v.PR['wleg']+' | scale(-1, 1, 1)';CN['wlegm']='整条腿_右前和左后'
+    v.groups();PRT.update(v.jigs());CN.update(jig_a='打孔套1_斜梁车尾那头',jig_b='打孔套2_斜梁前头和下折臂',jig_c='打孔套3_后梁车尾那头',jig_d='打孔套4_后梁前头',jig_e='打孔套5_前短梁')
     PRT['bar_']=v.box(0,215,-v.PW/2,v.PW/2,-v.PW/2,v.PW/2);CN['bar_']='管内撑条_锯着用';CN['fork_out']='关节侧板'
     def one(k):
         o=ev('p_'+k,f"print_x = {PRT[k]}\n",'--out',f'打印文件/{CN[k]}.stl');m=re.search(r'print_x: (.*)',o);return k,(m[1][:190] if m else o[:500])

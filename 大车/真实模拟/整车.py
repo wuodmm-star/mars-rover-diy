@@ -9,14 +9,14 @@ E_AL,G_AL,E_ST,G_ST=69e9,26e9,206e9,79e9
 def section(E,G,A,Iy,Iz,J,rho,damp=BETA):
     s=fea.ChBeamSectionEulerAdvancedGeneric();s.SetAxialRigidity(E*A);s.SetBendingRigidityY(E*Iy);s.SetBendingRigidityZ(E*Iz);s.SetTorsionRigidityX(G*J);s.SetMassPerUnitLength(rho*A);s.SetInertiaJxxPerUnitLength(rho*(Iy+Iz));s.SetRayleighDamping(damp);return s
 def rnd(d,di=0): I=math.pi*(d**4-di**4)/64;return dict(A=math.pi*(d*d-di*di)/4,Iy=I,Iz=I,J=2*I,Wy=I/(d/2),Wz=I/(d/2),Wt=2*I/(d/2),E=E_ST,G=G_ST,rho=7850)
-q=D['sec'][WALL];WT={'1.8':6690,'2.2':7740,'3.0':11680}[WALL]
+q=D['sec'][WALL];WT=q['Wt']
 S={'4590':dict(A=q['A']*1e-6,Iy=q['Iv']*1e-12,Iz=q['Ih']*1e-12,J=q['J']*1e-12,Wy=q['Wv']*1e-9,Wz=q['Wh']*1e-9,Wt=WT*1e-9,E=E_AL,G=G_AL,rho=2700),
    '3030':dict(A=370e-6,Iy=3.3e-8,Iz=3.3e-8,J=4e-9,Wy=2.2e-6,Wz=2.2e-6,Wt=6e-7,E=E_AL,G=G_AL,rho=2700),
    's30':rnd(.030),'s25':rnd(.025),'s40':rnd(.040,.024),'axle':rnd(AXLE)}
 t_,T_=K['TT'],K['TW'];I_=(T_**4-(T_-2*t_)**4)/12;m_=T_-t_
 S['leg']=dict(A=T_**2-(T_-2*t_)**2,Iy=I_,Iz=I_,J=m_**3*t_,Wy=I_/(T_/2),Wz=I_/(T_/2),Wt=2*m_*m_*t_,E=E_ST,G=G_ST,rho=7850)
 a,b_=S['leg'],S['s30'];S['legs30']={k:(a[k] if k in('E','G','rho') else a[k]+b_[k]) for k in a}
-LIM={'4590':(240,139),'3030':(240,139),'s30':(550,317),'s25':(350,200),'s40':(350,200),'axle':(300,173),'leg':(355,205),'legs30':(355,205)}      # 屈服 正应力/剪应力 MPa
+LIM={'4590':(170,98),'3030':(170,98),'s30':(550,317),'s25':(350,200),'s40':(350,200),'axle':(300,173),'leg':(355,205),'legs30':(355,205)}      # 屈服 正应力/剪应力 MPa
 class Car:
     CAP=60.;W0=100*2*math.pi/60;LEAK=.25;RATE=10*2*math.pi/60
     def __init__(s,sys_,mat,z0=0.,extra=0.):
