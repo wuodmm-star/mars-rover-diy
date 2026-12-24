@@ -27,12 +27,13 @@ def prof(ax,L,x,y,z,b=45):
 p80=lambda ax,L,x,y,z: cut(add(prof(ax,L,x,y,z+22.5),prof(ax,L,x,y,z-22.5)),box(x-L/2-2,x+L/2+2,y-20,y+20,z-12,z+12))      # 4590 竖放，中间有 24x40 的空腔
 bg=lambda e:f"(({e}) | rot(0, -45, 0) | move({BX}, {YR}, {BZ}))"          # 原点=关节，X=梁往前上方
 at=lambda e,x,y,z:f"(({e}) | move({x}, {y}, {z}))"
+AX=float(os.environ.get('AX','30'));COL=22.5      # 轮毂电机的轴径（按 30 画；只买得到 25 的就用 AX=25 重出图）、轴环外半径
 PROUD=15.5                             # 轮毂电机的轴从轮胎侧面再凸出多少才开始（样品量过再定）
 def wheel():
     n=20;h=W/2;ang=(45,135,225,315);L=[f"(box(17, {W*.47}, 20, at=(0, {y}, {R-9})) | rot(0, 0, {14 if y>0 else -14}) | rot(0, {i*360/n+d}, 0))" for i in range(n) for y,d in((W*.26,0),(-W*.26,9))]
     tyre=cut(cyl(R,W,'y',0,0,0,80)+' | bevel(outer_rim, 20, segs=3)',cyl(96.2,W+20,'y',0,0,0,64),*L);stud=lambda r_,w,y,s:[f"(cyl({r_}, {w}, axis=y, segs={s}, at=(0, {y}, 34)) | rot(0, {a}, 0))" for a in ang]
     rim=cut(add(cut(cyl(96,W-18,'y',0,0,0,64),cyl(86,W+20,'y',0,0,0,64)),cyl(87,8,'y',0,h-34,0,64)),*stud(6.4,40,h-34,20))
-    hub=add(cyl(72,W-44,'y',0,-16,0,64),cyl(24,PROUD+7,'y',0,-h+3.5-PROUD/2,0,48),cyl(12.5,60,'y',0,-h-PROUD-30,0,40),*stud(6,24,h-27,20))
+    hub=add(cyl(72,W-44,'y',0,-16,0,64),cyl(24,PROUD+7,'y',0,-h+3.5-PROUD/2,0,48),cyl(AX/2,60,'y',0,-h-PROUD-30,0,40),*stud(6,24,h-27,20))
     lug=cut(add(*stud(10,10,h-24.9,6)),*stud(6.3,40,h-25,20))
     return tyre,rim,hub,lug
 TY,RI,HU,LUG=wheel()
@@ -81,11 +82,11 @@ LT=-218.5;LB=R-PZ-32                   # 方管上口（顶住下轴承的内圈
 PZT=-237;NOTCH=8.8                     # 两颗 M8 顶丝的高度；上口每边留下的一小截的半宽
 MAGZ,MAGA=-20,38                       # 三颗磁铁粘在联轴器下半截：高度、相邻隔多少度
 PINZ=-342                              # 一颗 M10 沿前后方向穿过方管和轴
-KEYH=lambda y0,y1:(cyl(12.6,300,'y',0,(y0+y1)/2,0,40),box(-4.1,4.1,y0-5,y1+5,0,15.9))
-KEYH2=lambda z:(cyl(12.6,60,'y',0,0,z,40),box(-4.1,4.1,-30,30,z,z+15.9))
+KEYH=lambda y0,y1:(cyl(AX/2+.1,300,'y',0,(y0+y1)/2,0,40),box(-4.1,4.1,y0-5,y1+5,0,AX/2+3.4))
+KEYH2=lambda z:(cyl(AX/2+.1,60,'y',0,0,z,40),box(-4.1,4.1,-30,30,z,z+AX/2+3.4))
 BOF=(PZ-R-EX)*-R2
 MXP=[(-34,-18),(-16,-34),(16,-34),(34,-18),(BOF+44,30),(BOF+44,114),(BOF-44,114),(BOF-44,30)];MXH=[(BOF+22.5,44,11),(BOF-22.5,98,11)]
-def axle(P_,H_,yc): return add(*[cut(plate(P_,H_,*yy),*KEYH(*yy)) for yy in((yc+22.5,yc+30.5),(yc-30.5,yc-22.5))],cut(cyl(22,15,'y',0,yc+15,0,40),cyl(12.6,30,'y',0,yc+15,0,40)))      # 两片夹板 + 25 的轴环
+def axle(P_,H_,yc): return add(*[cut(plate(P_,H_,*yy),*KEYH(*yy)) for yy in((yc+22.5,yc+30.5),(yc-30.5,yc-22.5))],cut(cyl(COL,16,'y',0,yc+14.5,0,40),cyl(AX/2+.1,30,'y',0,yc+15,0,40)))      # 两片夹板 + 轴环
 MA=((0-BX)+(R-BZ))*R2                  # 中轮轴在斜梁方向上离关节多远
 LO=MA+26
 XEB=((EX-BX)+(PZ-BZ))*R2               # 斜梁中心线走到主转轴高度时离关节多远
@@ -104,9 +105,10 @@ def groups():
         if s and q in('body','pan','bar'): g[q].append((f"({e} | scale(1, -1, 1))",c))
     return g
 # 电器底板：3 厚铝板铺在车身下面的横梁上，电池、电脑、驱动器都固定在它上面。4.5 的小孔阵用来穿扎带或上小螺丝
-EPX0,EPX1,EPY=-306,202,163;EPL=[(EPX0,-EPY),(EPX1,-EPY),(EPX1,EPY),(EPX0,EPY)]
-STX=(115,185);EPF=[(x,s*151,9) for x in STX for s in(1,-1)]+[(PX,s*110,9) for s in(1,-1)];EPH=EPF+[(x,y,4.5) for x in(*range(-280,-50,40),20,60) for y in range(-120,121,40)]
-CUTS=[('4590','后梁',PX-62-XR+85,2),('4590','斜梁（上头锯 45 度）',XEB+108.6-LO,2),('方管 40x40x5','腿',LT-LB,4),('3030','车身前后方向的梁',X1-X0,4),('3030','车身立柱',Z1-Z0-60,8),('3030','车身左右方向的梁（含电池下面两根、装平衡杆轴承两根）',2*BW-60,9),('3030','车顶平衡杆',2*LY+30,1)]
+EB=(-137,93,140,110,25);EBH=(105,125)      # 防水盒：前后、半宽、高、盒盖高（通用的 280×230×110）；四颗安装螺丝离盒中心多远，买到量过再定
+EBX=(EB[0]+EB[1])/2
+STX=(115,185)      # 电池绑带，也是电池下面两根梁的位置
+CUTS=[('4590','后梁',PX-62-XR+85,2),('4590','斜梁（上头锯 45 度）',XEB+108.6-LO,2),('方管 40x40x5','腿',LT-LB,4),('3030','车身前后方向的梁',X1-X0,4),('3030','车身立柱',Z1-Z0-60,8),('3030','车身左右方向的梁（含防水盒下面两根、电池下面两根、装平衡杆轴承两根）',2*BW-60,10),('3030','车顶平衡杆',2*LY+30,1)]
 if __name__=='__main__':
     for k,v in groups().items(): print(k,len(v))
     for c in CUTS: print(*c[:2],round(c[2]),'x',c[3])

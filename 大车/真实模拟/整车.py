@@ -3,7 +3,7 @@
 import pychrono as c,pychrono.fea as fea,pychrono.vehicle as veh,pychrono.pardisomkl as mkl
 import numpy as np,math,json,os,sys,time
 H=os.path.dirname(os.path.abspath(__file__));D=json.load(open(os.path.join(H,'车数据.json'),encoding='utf8'));K={k:(v/1000 if isinstance(v,(int,float)) else v) for k,v in D['K'].items()}
-AXLE=float(os.environ.get('AXLE','.025'));BSTOP=float(os.environ.get('BSTOP','27'));RSTOP=float(os.environ.get('RSTOP','40'));ROD=int(os.environ.get('ROD','1'));SOL=os.environ.get('SOL','mkl');BETA=float(os.environ.get('BETA','1.5e-4'));WALL=os.environ.get('WALL','2.2');V=lambda *a:c.ChVector3d(*[float(x) for x in a]);A3=lambda q:np.array([q.x,q.y,q.z]);r2=math.sqrt(.5)
+AXLE=float(os.environ.get('AXLE',str(K['AX'])));BSTOP=float(os.environ.get('BSTOP','27'));RSTOP=float(os.environ.get('RSTOP','40'));ROD=int(os.environ.get('ROD','1'));SOL=os.environ.get('SOL','mkl');BETA=float(os.environ.get('BETA','1.5e-4'));WALL=os.environ.get('WALL','2.2');V=lambda *a:c.ChVector3d(*[float(x) for x in a]);A3=lambda q:np.array([q.x,q.y,q.z]);r2=math.sqrt(.5)
 QY=c.QuatFromAngleX(-math.pi/2)          # z 轴转到 +Y
 E_AL,G_AL,E_ST,G_ST=69e9,26e9,206e9,79e9
 def section(E,G,A,Iy,Iz,J,rho,damp=BETA):

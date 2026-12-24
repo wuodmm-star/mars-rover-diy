@@ -47,7 +47,7 @@ const car=new T.Group();S.add(car);const G=(par,x=0,y=0,z=0)=>{const g=new T.Gro
 const piv=(par,x,y,z)=>{const a=G(par,x,y,z);return{a,b:G(a,-x,-y,-z)}};
 const bar=piv(car,K.DX,0,0),SD=[1,-1].map(s=>{const m=G(car);m.scale.y=s;const r=piv(m,K.PX,0,K.PZ),b=piv(r.b,K.BX,0,K.BZ),fs=piv(b.b,K.XF,K.YS,0),rs=piv(r.b,K.XR,K.YS,0);
  return{s,m,r,b,fs,rs,fw:piv(fs.b,K.XF,0,K.R),mw:piv(b.b,0,0,K.R),rw:piv(rs.b,K.XR,0,K.R),fe:null,re:null,rod:G(car)}});
-const M=[],GLASS=new Set(['mcap','smotor','ucp','ucfl208','ucfl206','ucfl205','tyre','rim','hub','pant','panr','pans','panf','panb','pand','seat']),small=k=>/^[bn]\d/.test(k)||/wash|spa|pin|slv|shim|lug|bush/.test(k);
+const M=[],GLASS=new Set(['mcap','smotor','ucp','ucfl208','ucfl206','ucfl205','tyre','rim','hub','pant','pans','panf','panb','seat']),small=k=>/^[bn]\d/.test(k)||/wash|spa|pin|slv|shim|lug|bush/.test(k);
 const put=(g,m,k,x,y,z,to,flip)=>{const o=new T.Mesh(g,MAT[m]);o.position.set(x,flip?-y:y,z);if(flip)o.scale.y=-1;o.receiveShadow=true;o.castShadow=!small(k);o.userData={k,m,sh:!small(k)};to.add(o);M.push(o);return o};
 for(const p of PT){const q=bin(p.p,Int16Array),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/30;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(f,3));g.setIndex(new T.BufferAttribute(bin(p.i,Uint16Array),1));g.computeVertexNormals();
  const k=p.k,[x,y,z]=p.c;

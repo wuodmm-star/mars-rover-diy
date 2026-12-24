@@ -7,7 +7,7 @@ s=importlib.util.spec_from_file_location('b',os.path.join(U,'大车.py'));b=impo
 # 密度 克/立方厘米；整件重量已知或查表的直接写公斤（W）
 RHO=dict(alu=2.7,steel=7.85,blue=7.3,orange=.75,teal=1.2,black=1.2,pcb=1.5,red=1.2,rubber=1.1)
 AL={'head','arm','armi','armp'}                # 图上颜色是钢，其实是铝板
-KG=dict(batt=13.,pc=1.5,drv=2.5,smotor=2.,cam=.25,strap=.05,coup=.25,tyre=3.,rim=1.6,hub=4.2,estop=.08)     # 电机、轮子是估的，样品到了称
+KG=dict(batt=13.,pc=.8,ebox=2.4,eboxl=.5,gland=.25,drv=2.5,smotor=2.,cam=.25,strap=.05,coup=.25,tyre=3.,rim=1.6,hub=4.2,estop=.08)     # 电机、轮子是估的，样品到了称
 BEAM={'beamb','beamr','leg','shaft40','bar','shaft25'}      # 这些当会弯的梁单独算
 def lump(sel,sd):
     M=0;C=np.zeros(3);J=np.zeros((3,3))
@@ -39,7 +39,7 @@ def ext(k):
 for k in('beamb','beamr','leg','shaft40','bar','shaft25'): D.setdefault('ext',{})[k]=ext(k)
 D['ext']['shaft30']=[(p[4],*[x.round(1).tolist() for x in(Z[str(i)].reshape(-1,3).min(0),Z[str(i)].reshape(-1,3).max(0))]) for i,p in enumerate(P) if p[1]=='shaft30']
 i=[i for i,p in enumerate(P) if p[1]=='beamb'][0];V=Z[str(i)].reshape(-1,3);r=b.R2;D['beamb_loc']=[[float(f(((V[:,0]-b.BX)*r+(V[:,2]-b.BZ)*r).round(1))) for f in(min,max)],[float(f((-(V[:,0]-b.BX)*r+(V[:,2]-b.BZ)*r).round(1))) for f in(min,max)]]
-D['K']={k:getattr(b,k) for k in('PX','PZ','BX','BZ','DX','DZ','EYE','LY','XF','XR','YS','YR','YW','YWM','R','W','JO','G','BW','PROUD','ZU','ZL','LT','SB','TW','TT','Z1','FBH','RBH')}
+D['K']={k:getattr(b,k) for k in('PX','PZ','BX','BZ','DX','DZ','EYE','LY','XF','XR','YS','YR','YW','YWM','R','W','JO','G','BW','PROUD','AX','ZU','ZL','LT','SB','TW','TT','Z1','FBH','RBH')}
 # 截面：面积、两向惯性矩、扭转常数（薄膜比拟，封闭的洞里薄膜是平的）
 def mask(t,n,web=None):
     a,op,ri,core,w=45,10,4,14,web or t;x=(np.arange(n)+.5)/n*a-a/2;X,Y=np.meshgrid(x,x);p,q=abs(X),abs(Y);h=a/2

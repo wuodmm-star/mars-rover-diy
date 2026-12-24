@@ -15,15 +15,15 @@ def show(F,n):
     A=lambda n_,v,l,u:print(f'  {n_:　<16}{v:7.0f}  能扛 {l}  用了 {v/u*100:.0f}%')
     M=lambda p,x=b.XF:np.cross(np.array([x,YW,z0])-np.array(p,float),G_)
     b8=lambda mv,mh:abs(mv)/W8+abs(mh)/V8
-    m=M((b.XF,YW-b.W/2-b.PROUD,R));A('轮毂电机伸出轴 25',H2(m[0],m[2])/(math.pi*25**3/32*.85),300,300)
+    m=M((b.XF,YW-b.W/2-b.PROUD,R));A('轮毂电机伸出轴 %g'%b.AX,H2(m[0],m[2])/(math.pi*b.AX**3/32*.85),300,300)
     m=M((b.XF,YS,b.PZ+b.ZL));B_=H2(m[0],m[1])/(b.ZU-b.ZL);A('转向轴 30（40Cr 调质）',H2(m[0],m[1])/(math.pi*30**3/32),550,550);A('转向轴承 UCPA206 牛',B_+H2(Fx,Fy),11300,11300)
     A('  加上竖直力（0.6 径向+0.5 轴向）',max(B_+H2(Fx,Fy),.6*(B_+H2(Fx,Fy))+.5*abs(Fz)),11300,11300)
     # 腿：40x40x5 冷拔无缝方管 Q355。上面套住转向轴，下面穿轮轴
-    TW,TT=b.TW,b.TT;I0=(TW**4-(TW-2*TT)**4)/12;Aq=TW**2-(TW-2*TT)**2;W0=I0/(TW/2);Wh=(I0-2*(25.2*TT*(TW/2-TT/2)**2+25.2*TT**3/12))/(TW/2);Wv=(I0-2*TT*25.2**3/12)/(TW/2)
+    TW,TT=b.TW,b.TT;I0=(TW**4-(TW-2*TT)**4)/12;Aq=TW**2-(TW-2*TT)**2;W0=I0/(TW/2);Wh=(I0-2*((b.AX+.2)*TT*(TW/2-TT/2)**2+(b.AX+.2)*TT**3/12))/(TW/2);Wv=(I0-2*TT*(b.AX+.2)**3/12)/(TW/2)
     m=M((b.XF,YS,b.PZ+b.SB));A('方管腿（轴的下端处）',(abs(m[0])+abs(m[1]))/W0+abs(Fz)/Aq,355,355)
     A('方管腿上口管壁（局部弯）',1.5*max(H2(m_[0],m_[1])/(1.0*(b.LT-b.SB)*(TW-2*TT)) for m_ in[M((b.XF,YS,b.PZ+b.LT))])*(TW-2*TT)/4*6/(TT**2)/2,355,355)
-    m=M((b.XF,YS,R));A('方管腿（轮轴孔处）',abs(m[0])/Wh+abs(m[1])/Wv+abs(Fz)/(Aq-2*25.2*TT),355,355)
-    A('  轮轴孔壁',(H2(m[0],m[2])/(TW-TT)+H2(Fx,Fz)/2)/(25*TT),530,530);A('  键槽侧面（电机最大 96 牛米）',96000/(12.5+1.65)/(2*TT*3.3),530,530)
+    m=M((b.XF,YS,R));A('方管腿（轮轴孔处）',abs(m[0])/Wh+abs(m[1])/Wv+abs(Fz)/(Aq-2*(b.AX+.2)*TT),355,355)
+    A('  轮轴孔壁',(H2(m[0],m[2])/(TW-TT)+H2(Fx,Fz)/2)/(b.AX*TT),530,530);A('  键槽侧面（电机最大 96 牛米）',96000/(b.AX/2+1.65)/(2*TT*3.3),530,530)
     m=M((b.XF,YS,0));A('横穿的 M10 受剪 每面 牛',abs(m[2])/30,27800,27800)
     # 转向板：16 厚平板，最弱在上面那排 M14 孔
     z_=b.PZ+b.ZU;P_=b.HEAD;xs=[]
