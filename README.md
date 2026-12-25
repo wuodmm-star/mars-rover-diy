@@ -1,5 +1,7 @@
 # 自己做的火星车（六轮，仿 JPL 开源火星车）
 
+**中文** | [English](README_EN.md)
+
 ![小米轮车](图片/小米轮车.jpg)
 
 参考 [NASA JPL 开源火星车](https://github.com/nasa-jpl/open-source-rover)的摇臂悬挂，全部换成国内买得到的零件：带槽铝型材、轮毂电机、3D 打印件。不焊、不车，全用螺丝拧。
