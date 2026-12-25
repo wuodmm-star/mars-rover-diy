@@ -7,7 +7,7 @@ S=1.5                                  # 放大倍数
 AR_=20/2/S; BO=32/2/S; BWD=7/S           # 转轴 20 毫米；6804 轴承 20×32×7
 WR=85; YW=190; YR=139                  # 轮半径 / 轮中心 / 悬挂型材 离车中线
 YA=YR+65                               # 转向头那几件的图是按型材中心在 y=-65 画的
-H4=40/2/S; M8=8/2/S                     # 悬挂型材 4040 的半宽、M8 半径
+H4=40/2/S; M8=8/2/S                     # 悬挂型材 4040 的半宽、M8 半径。型材要买端头中心孔 6.8 毫米的，攻完牙就是图上的 M8
 # 转向轴往车里歪 8.4 度：落地点离轮子中间只有 2 厘米，轮子磕石头时不容易把舵机掰动（模拟定的）
 TLT=8.4; YG=265/S; ZP=(YG-YR)/math.tan(math.radians(TLT))-WR     # 落地点 y、转向轴穿过型材中线的高度（从轮轴算）
 BY=YR-YW                                # 型材中线在车轮坐标里的 y
@@ -47,6 +47,9 @@ def tube(name,axis,L,cx,cy,cz,n,hy,hz=(),hx=()):
     p=lambda o:(cx+o,cz) if axis=='x' else (cx,cz+o)
     return cut(f"box({d[0]}, {d[1]}, {d[2]}, at=({cx}, {cy}, {cz}))",f"box({q[0]}, {q[1]}, {q[2]}, at=({cx}, {cy}, {cz}))",
       *[cyl(2.2,30,'y',p(o)[0],cy,p(o)[1],24) for o in hy],*[cyl(2.2,30,'z',cx+o,cy,cz,24) for o in hz],*[cyl(2.2,30,'x',cx,cy,cz+o,24) for o in hx])
+def strip(x0,x1,a=None,b=None):          # 4040 槽口里压的胶条：顶上一条 x0..x1，两边各一条 a..b。挡水，不让水顺着槽流到舵机
+    q=[box(x0,x1,-4/S,4/S,15/S,19.9/S)]+([box(a,b,*sorted((s*15/S,s*19.9/S)),-4/S,4/S) for s in(1,-1)] if a is not None else [])
+    return f"({add(*q)} | move(0, {YR}, {PZ}))"
 P4=[]                                  # 悬挂型材: (名称, 长, 每车数量)
 def p40(name,x0,x1,z=0,n=2):
     '''悬挂用的 4040 带槽型材（槽 8，轻型），沿 X 放。不打横孔，只在端头中间的孔攻 M8 牙'''
@@ -67,7 +70,8 @@ def btube(name,axis,L,cx,cy,cz,n=None,H=()):
 def corner_br(pl,x,y,z,a,b):            # 20 系列角码 20×20×17：pl 所在平面，(x,y,z) 内角点，a、b 两条边朝哪
     e=f"extrude2d([(0, 0), ({20*a}, 0), ({20*a}, {4*b}), ({4*a}, {20*b}), (0, {20*b})], -8.5, 8.5)" if a*b>0 else f"extrude2d([(0, {20*b}), ({4*a}, {20*b}), ({20*a}, {4*b}), ({20*a}, 0), (0, 0)], -8.5, 8.5)"
     return f"(({e}){dict(xy='',xz=' | rot(90, 0, 0)',yz=' | rot(90, 0, 0) | rot(0, 0, 90)')[pl]} | move({x}, {y}, {z}))"
-LN={35:55/S,45:70/S,10:16/S,12:20/S}
+LN={35:60/S,45:60/S,10:16/S,12:20/S}; L35=35/S      # 夹板的长螺丝全用 60 长，夹轴的用 35 长：穿过防松螺母还能多出两牙
+GAP=.25/S                              # 方套和 4040 每边留 0.25 毫米（先打一小段试）
 def bolt(axis,x,y,z,h,n,ln,rs=2,nut=5,rn=4,hh=4,rh=3.5):           # 真的是 M6，长度换成买得到的
     ln=LN.get(ln,ln)                    # M4：h=头下平面 n=螺母贴合面 ln=螺丝长；x/y/z 里沿轴那个不用
     s=1 if h>n else -1;c=lambda r,a,b:cyl(r,abs(a-b),axis,*{'x':((a+b)/2,y,z),'y':(x,(a+b)/2,z),'z':(x,y,(a+b)/2)}[axis],24)
@@ -91,11 +95,13 @@ POST=[brd(*q) for q in((216,4),(216,96),(125,-74),(90,-74))]; POSTB=[brd(*q) for
 PR={}
 PT=4/S
 # 关节轴承座：下面一个方套从斜梁的下头套进来，上面的圆筒装两个 6804，夹在两片大折角板中间
+BBX=(20,-20); BBL=45/S                   # 下面两颗螺丝的位置、方套半长
+RD=15.4; RIM=H4-.3/S                      # 两边的圆面垫高，离铝板只留 0.3 毫米：横着磕时先顶到铝板上，塑料受力少一半（算过；光把方套加长没用）
 def bblock():   # 原点=关节，X=斜梁方向；y 离悬挂中心
     zt=H4-JO
-    s=add(cyl(17,25.2,'y',0,0,0,96),xzp([(-26,zt+2),(-17,-3),(-17,0),(17,0),(17,-3),(26,zt+2)],-12.6,12.6),xzp([(-30,zt+3),(-20,zt+4.4),(20,zt+4.4),(30,zt+3),(30,-JO-H4-4),(-30,-JO-H4-4)],-17.5,17.5))
-    return cut(s,box(-31,31,-H4-.1,H4+.1,-JO-H4-.1,zt+.1),*[cyl(BO+.05,BWD+.1,'y',0,k*(12.65-BWD/2),0,96) for k in(1,-1)],cyl(8.9,40,'y',0,0,0,96),*[cyl(H8,9,'z',d,0,-JO-H4-4,24) for d in BBX])
-BBX=(20,-20)
+    s=add(cyl(17,25.2,'y',0,0,0,96),xzp([(-BBL+2,zt+2),(-24,-12.5),(-18.5,-5),(-17,0),(17,0),(18.5,-5),(24,-12.5),(BBL-2,zt+2)],-12.6,12.6),xzp([(-BBL,zt+3),(-24,zt+4.4),(24,zt+4.4),(BBL,zt+3),(BBL,-JO-H4-4),(-BBL,-JO-H4-4)],-17.5,17.5))
+    s=add(s,*['('+cut(cyl(RD,RIM-12.5,'y',0,k*(RIM+12.5)/2,0,96),cyl(11.6,60,'y',0,0,0,96))+')' for k in(1,-1)])
+    return cut(s,box(-BBL-1,BBL+1,-H4-GAP,H4+GAP,-JO-H4-GAP,zt+GAP),*[cyl(BO+.05,BWD+.1,'y',0,k*(12.65-BWD/2),0,96) for k in(1,-1)],cyl(8.9,40,'y',0,0,0,96),*[cyl(H8,9,'z',d,0,-JO-H4-4,24) for d in BBX])
 PR['bblock']=bblock()
 # 折角铝板 4 毫米。外形用 shapely 拼：几个圆和长条并起来，里角倒圆
 from shapely.geometry import Point,LineString
@@ -108,7 +114,7 @@ disc=lambda p,r:Point(*p).buffer(r,quad_segs=12)
 bar_=lambda a,b,h=H4:LineString([a,b]).buffer(h,cap_style='flat')
 EH=((-10,-26),(15,21))                 # 夹住主转轴的那一块的两颗长螺丝
 JH=[dn(SB-STZ,k*STX) for k in(1,-1)]     # 两个限位套
-RPO=outline(bar_((-AT[1]-8,0),(0,0)),disc((0,0),33),bar_((0,0),dn(SB-10)),*[disc(dn(SB),12.5).union(disc(q,6)).convex_hull for q in JH],*[disc(dn(SB-30),12).union(disc(q,6)).convex_hull for q in JH])
+RPO=outline(bar_((-AT[1]-8,0),(0,0)),disc((0,0),33),bar_((0,0),dn(SB-10)),*[disc(dn(SB),12.5).union(disc(q,6)).convex_hull for q in JH],disc(dn(SB),RD),*[disc(dn(SB-30),12).union(disc(q,6)).convex_hull for q in JH])
 EPO=outline(bar_((-AF[1]-6.4,0),(0,0)),bar_((0,0),dn(AB[1]+7)),disc((0,0),27))
 def plate(P,s,h8,h6=(),big=()):
     return cut(f"extrude2d([{', '.join(f'({x}, {z})' for x,z in P)}], {min(-s*H4,-s*(H4+PT))}, {max(-s*H4,-s*(H4+PT))}) | rot(90, 0, 0)",*[cyl(H8,60,'y',x,0,z,24) for x,z in h8],*[cyl(2.2,60,'y',x,0,z,24) for x,z in h6],*[cyl(r,60,'y',x,0,z,96) for x,z,r in big])
@@ -185,7 +191,7 @@ TCL=((AY-11.5,96.5),(AY-11.5,109),(AY,102.7))    # 夹转向轴的两颗，加�
 EAR=[(17.5*k,2) for k in(1,-1)]         # 中轮后盖的两颗螺丝
 def wmid():         # 中轮：一个方套从斜梁的下头套进来，端墙上一颗 M8 拧进型材端头
     s=add(knob(LB),xzp([(-12,0),(12,0),(32,15),(66,19.5),(66,MN+H4+3.5),(2,MN+H4+3.5),(2,27),(-12,7)],BY-17.5,BY+17.5),*[cyl(3.6,14,'y',x,LB+7,z,32) for x,z in EAR],*[box(*sorted((k*9,k*17.5)),LB,LB+14,-1.6,5.6) for k in(1,-1)])
-    return cut(s,*bcut(),box(7,70,BY-H4-.1,BY+H4+.1,MN-H4-.1,MN+H4+.1),box(-22,22,LB-9,LB,-20,15.3),cyl(H8,12,'x',4,BY,MN,24),*[cyl(1.25,14,'y',x,LB+5,z,24) for x,z in EAR])
+    return cut(s,*bcut(),box(7,70,BY-H4-GAP,BY+H4+GAP,MN-H4-GAP,MN+H4+GAP),box(-22,22,LB-9,LB,-20,15.3),cyl(H8,12,'x',4,BY,MN,24),*[cyl(1.25,14,'y',x,LB+5,z,24) for x,z in EAR])
 LV=[(7.5,-15),(-7.5,-15),(0,81)]           # 腿后盖的三颗 M3
 def cap(): return cyl(12.8,LB-END,'y',0,(LB+END)/2,0,96)
 def capcut(): return [cyl(10.4,LB-END-2.4,'y',0,(LB+END+2.5)/2,0,96)]
@@ -201,7 +207,7 @@ def pod():
     s=add(tl(add(f"(cone(16.3, 18.3, 42, segs=96) | move(0, -65, 137))",cyl(18.3,8,'z',0,-65,161,96),f"(cone(18.3, 14.5, 7, segs=96) | move(0, -65, 168.4))",xzp(SHELL,-79.2,-50.8))),
       f"({yz([(0,160),(14.6,166),(16.2,176),(SW,192),(SW,216),(0,216)],-18,44)} | intersect({xzp(SHELL,-100,-30)}))",
       xzp([(-31,210.3),(-19,205),(44,205),(48,209),(48,241.4),(43,241.4),(43,236.5),(-14,236.5),(-17.5,246.4),(-31,246.4)],-65-SW,-65+SW))
-    return cut(s,box(-40,43,-65-H4-.1,-65+H4+.1,228-H4-.1,228+H4+.1),box(-16.5,43,-65-H4-.1,-65+H4+.1,225,260),
+    return cut(s,box(-40,43,-65-H4-GAP,-65+H4+GAP,228-H4-GAP,228+H4+GAP),box(-16.5,43,-65-H4-GAP,-65+H4+GAP,225,260),
       tl(add(box(-9.1,34.9,-75.3,-54.7,176.9,216.2),box(-15.8,41.8,-75.3,-54.7,185.1,216.2),cyl(10.9,56,'z',0,-65,185.2,64),*[cyl(9.4,1.2,'z',0,-65,z,64) for z in(121,152.3)],cyl(BO+.05,5,'z',0,-65,155.1,96),cyl(7.6,60,'z',0,-65,135,96),cyl(BO+.05,5.72,'z',0,-65,117.86,96))),
       box(-10.9,34.9,-65,-52.3,177.5,216),box(-15.8,41.8,-65,-52.3,189.2,216),                # 舵机往上提的时候往外让一点
       *[tl(cyl(1.25,9.5,'z',x,-65+y,181.5,24)) for x,y in SVH],tl(cyl(2.2,60,'y',0,-65,160.3,24)),
@@ -215,7 +221,7 @@ MT={'servo2':cut(add(box(-8.75,34.6,-75,-55,177.1,209.1),box(-14.6,40.4,-75,-55,
     'pin2':cyl(5/2/S,28/S,'y',0,-65,160.3,24),'shim2':cut(cyl(25/2/S,1/S,'z',0,-65,157.7,64),cyl(AR_+.05,9,'z',0,-65,157,64)),
     'htyre':cyl(HR,2*HW2-2,'y',0,0,0,80)+' | bevel(outer_rim, 8, segs=3) | add('+cyl(45,2*HW2,'y',0,0,0,64)+')','waxle':cut(cyl(AXR,AXL,'y',0,-HW2-AXL/2,0,64),box(AXF/2,20,-99,-HW2-4,-20,20),box(-20,-AXF/2,-99,-HW2-4,-20,20))}
 WM=[('waxle','steel'),('wlid','orange')]
-wscr=lambda: [(f'wc{i}',bolt('x',0,y,CLZ,8.4,-8,20,rn=3.6,nut=3.2),'steel') for i,y in enumerate(CLY)]
+wscr=lambda: [(f'wc{i}',bolt('x',0,y,CLZ,8.4,-8,L35,rn=3.7,nut=4),'steel') for i,y in enumerate(CLY)]
 # ---------------- 整车各组 ----------------
 def wheel_show():
     '''网页用的轮子：充气宽胎 + 黑色电机壳'''
@@ -252,23 +258,23 @@ def groups(steer=0):
         g[grp]+=[(f'{f}_legslid','_slid'+T,'orange')]+[(f'{f}_legsl{i}',bolt('y',a_,0,z_,LB-3,LB,10,rs=1.2,nut=0,hh=2)+T,'steel') for i,(a_,z_) in enumerate(LV)]
         T0=f" | move({x}, {YA}, {WR})"
         g[grp]+=[(f'{f}_{n}',(tl('_'+e) if n!='housing' else '_'+e)+K+(TA if q else T0),c) for n,e,c,q in TOP]
-        g[grp]+=[(f'{f}_legtc{i}',bolt('x',0,y,z,8.4,-8,20,rn=3.6,nut=3.2)+tls(BY)+K+T,'steel') for i,(y,z) in enumerate(TCL)]+[(f'{f}_sv{i}',bolt('z',x_,-65+y_,0,188.6,185,10,rs=1.2,nut=0,hh=2)+tls()+K+T0,'steel') for i,(x_,y_) in enumerate(SVH)]
+        g[grp]+=[(f'{f}_legtc{i}',bolt('x',0,y,z,8.4,-8,L35,rn=3.7,nut=4)+tls(BY)+K+T,'steel') for i,(y,z) in enumerate(TCL)]+[(f'{f}_sv{i}',bolt('z',x_,-65+y_,0,188.6,185,10,rs=1.2,nut=0,hh=2)+tls()+K+T0,'steel') for i,(x_,y_) in enumerate(SVH)]
         g[grp]+=[(f'{f}_he',m8('x',0,-65,228,48,1,25)+K+T0,'steel')]+[(f'{f}_hs{i}',m8('y',HSX,0,228,-65+s*SW,s)+K+T0,'steel') for i,s in enumerate((1,-1))]
     for m in('tyre',): g['bogie'].append((f"m_{m}",f"_h{m} | move(0, {YW}, {WR})",mats[m]))
     mw=f" | rot(0, -45, 0) | move(0, {YW}, {WR})"
     g['bogie']+=[('m_mid','_wmid'+mw,'orange'),*[('m_'+n,f"_{n}"+mw,c) for n,c in WM],*[('m_'+n,e+mw,c) for n,e,c in wscr()],*[(f'm_wl{i}',bolt('y',x,0,z,LB-3.1,LB,10,rs=1.2,nut=0,hh=2)+mw,'steel') for i,(x,z) in enumerate(EAR)],('m_he',m8('x',0,BY,MN,2,-1,25)+mw,'steel'),
       ('beam',bg(p40('斜梁',MA+7,MA+7+270,-JO)),'alu'),('bblock',bg('_bblock'),'blue'),*[(f'b8_bb{i}',bg(m8('z',d,0,0,-JO-H4-4,-1)),'steel') for i,d in enumerate(BBX)],
       *[(f'jshim{i}',cut(cyl(28/2/S,.68,'y',BX,YR+s*12.97,BZ,48),cyl(AR_+.05,40,'y',BX,YR,BZ,48)),'steel') for i,s in enumerate((1,-1))],
-      ('ftube',f"{p40('前短梁',EX+8,EX0)} | move(0, {YR}, {PZ})",'alu'),('ep_o',ef(eplate(1)),'alu'),('ep_i',ef(eplate(-1)),'alu')]
+      ('ftube',f"{p40('前短梁',EX+8,EX0)} | move(0, {YR}, {PZ})",'alu'),('sealf',strip(EX+54,EX0-.5),'black'),('ep_o',ef(eplate(1)),'alu'),('ep_i',ef(eplate(-1)),'alu')]
     g['bogie']+=[(f'b8_e{q}{k}',ef(m8('y',x,0,z,s*(H4+PT),s)),'steel') for s,q in((1,'o'),(-1,'i')) for k,(x,z) in enumerate(EP8)]
-    g['rocker']+=[('top',f"{p40('后梁',EX1,PX-23)} | move(0, {YR}, {PZ})",'alu'),('down',el(arm(p40('下折臂',23,23+85/S))),'alu'),
+    g['rocker']+=[('top',f"{p40('后梁',EX1,PX-23)} | move(0, {YR}, {PZ})",'alu'),('sealr',strip(EX1+.5,PX-AT[1]-9,EX1+76,PX-AT[1]-9),'black'),('down',el(arm(p40('下折臂',23,23+85/S))),'alu'),
       ('rp_o',el(rplate(1)),'alu'),('rp_i',el(rplate(-1)),'alu'),('pclamp',el('_pclamp'),'green'),('jshaft',cyl(AR_,70/S,'y',BX,YR,BZ),'steel'),
       *[(f'jcol{i}',cut(cyl(40/2/S,10/S,'y',BX,YR+s*(H4+PT+5/S+.05),BZ,64),cyl(AR_+.02,60,'y',BX,YR,BZ,48),box(BX-.6,BX+.6,YR-40,YR+40,BZ,BZ+20)),'steel') for i,s in enumerate((1,-1))],
       *[(f'stop{k}',el(f"_stopb | move({x}, 0, {z})"),'orange') for k,(x,z) in enumerate(JH)],('tube',cut(cyl(15,YR+16.5-47.5,'y',PX,(YR+16.5+47.5)/2,PZ),cyl(12,150,'y',PX,102.25,PZ)),'steel'),
       # 主转轴两头都挡住：里头锁紧环 45×75×18 加垫片，外头一截 50 水管顶住折角板
       ('tcol',cut(add(cyl(25,12,'y',PX,55.2,PZ,96),cyl(50/2/S,.7,'y',PX,61.5,PZ,96)),cyl(15.05,30,'y',PX,55,PZ,96),box(PX-.7,PX+.7,40,61.1,PZ,PZ+40)),'steel'),
       ('tslv',cut(cyl(50/2/S,TSL,'y',PX,112.1+TSL/2,PZ,96),cyl(15.2,30,'y',PX,122.2,PZ,96)),'yellow')]
-    g['rocker']+=[('b_pin',el(bolt('x',0,0,35,15,-15,45)),'steel')]+[(f'b_ra{k}',el(bolt('y',x,0,z,H4+PT,-H4-PT,35)),'steel') for k,(x,z) in enumerate(EH)]+[(f'b_st{k}',el(bolt('y',x,0,z,H4+PT,-H4-PT,35)),'steel') for k,(x,z) in enumerate(JH)]
+    g['rocker']+=[('b_pin',el(bolt('x',0,0,35,15,-15,45)),'steel')]+[(f'b_ra{k}',el(bolt('y',x,0,z,-H4-PT,H4+PT,35)),'steel') for k,(x,z) in enumerate(EH)]+[(f'b_st{k}',el(bolt('y',x,0,z,-H4-PT,H4+PT,35)),'steel') for k,(x,z) in enumerate(JH)]
     g['rocker']+=[(f'b8_r{q}{k}',el(m8('y',x,0,z,s*(H4+PT),s)),'steel') for s,q in((1,'o'),(-1,'i')) for k,(x,z) in enumerate(RP8)]
     x0,x1=BC-BL/2,BC+BL/2
     b=g['body']
@@ -289,12 +295,25 @@ def groups(steer=0):
     btube('车顶平衡杆','y',2*LY+20,DX,0,DZ,1)
     b+=[('nuc',box(45,123,-80,-5,290.1,324),'black'),('batt',box(BTX-30,BTX+30,-87,87,205.1,252),'red'),('multi',multi(),'alu'),
       ('brain',box(24,91,10,57,290.1,304),'green'),('pi',box(94,153,10,49,290.1,307),'red'),*[(f'rc{k}',box(-140,-47,y-20,y+20,205.1,228),'red') for k,y in((1,-55),(2,0),(3,55))]]      # 都是占位的方块
-    # 面板（查碰撞和出图用；切割图在 面板.py）
-    hole=lambda s: cut(box(x0,x1,*((112.1,114) if s>0 else (-114,-112.1)),Z0,Z1),cyl(18,20,'y',PX,s*113,PZ,96))
-    b+=[('pan_l',hole(1),'alu'),('pan_r',hole(-1),'alu'),('pan_f',box(x1+.1,x1+2,-114,114,Z0,Z1),'alu'),('pan_b',box(x0-2,x0-.1,-114,114,Z0,Z1),'alu'),('pan_bot',box(x0,x1,-112,112,Z0-2.1,Z0-.1),'alu'),
-      ('pan_t1',cut(box(x0,19.9,-112,112,Z1+.1,Z1+2),box(DX-35,DX+35,-43,43,Z1-1,Z1+5)),'alu'),('pan_t2',cut(box(20.1,x1,-112,112,Z1+.1,Z1+2),box(CAMX-11,x1+1,-46,46,Z1-1,Z1+5)),'alu')]
+    # 面板：3 毫米 PC 板，M6×12 扁圆头螺丝拧进 3030 的槽。轴孔每边留 1 毫米，孔边贴泡棉
+    hole=lambda s: cut(box(x0,x1,*((112.1,114) if s>0 else (-114,-112.1)),Z0,Z1),cyl(17.4,20,'y',PX,s*113,PZ,96))
+    fb=lambda ax,x,y,z,h,s: bolt(ax,x,y,z,h,h-s,8,nut=0,hh=3.3/S,rh=10.5/2/S)
+    b+=[(f'ps{q}{i}',fb('y',x,0,z,s*114,s),'steel') for q,s in(('l',1),('r',-1)) for i,(x,z) in enumerate(PSS)]
+    b+=[(f'ps{q}{i}',fb('x',0,y,z,x,s),'steel') for q,s,x in(('f',1,x1+2),('b',-1,x0-2)) for i,(y,z) in enumerate(PSE)]
+    b+=[(f'pso{i}',fb('z',x,y,0,Z0-2.1,-1),'steel') for i,(x,y) in enumerate(PSO)]+[(f'pst{i}',fb('z',x,y,0,Z1+2,1),'steel') for i,(x,y) in enumerate(PST)]
+    # 车顶前盖：压在后半块顶板上 12 毫米，底下一圈 3 毫米泡棉，4 颗手拧螺丝。不用拆相机：松开螺丝，抬一点，往后滑，就能拿走
+    b+=[(f'th{i}',bolt('z',x,y,0,Z1+4,Z1,14.8/S,nut=0,hh=11.2/S,rh=16/2/S),'black') for i,(x,y) in enumerate(PTH)]
+    b+=[('foam',cut(box(20.2,x1,-112,112,Z1+.1,Z1+2.05),box(0,128,-98,98,Z1-1,Z1+5),box(CAMX-10,x1+1,-45,45,Z1-1,Z1+5),*[cyl(2.2,9,'z',x,y,Z1,24) for x,y in PTH]),'black')]
+    drill=lambda e,ax,Q: cut(e,*[cyl(6.6/2/S,30,ax,*q,24) for q in Q])
+    b+=[('pan_l',drill(hole(1),'y',[(x,113,z) for x,z in PSS]),'alu'),('pan_r',drill(hole(-1),'y',[(x,-113,z) for x,z in PSS]),'alu'),('pan_f',drill(box(x1+.1,x1+2,-114,114,Z0,Z1),'x',[(x1,y,z) for y,z in PSE]),'alu'),('pan_b',drill(box(x0-2,x0-.1,-114,114,Z0,Z1),'x',[(x0,y,z) for y,z in PSE]),'alu'),('pan_bot',drill(box(x0,x1,-112,112,Z0-2.1,Z0-.1),'z',[(x,y,Z0) for x,y in PSO]),'alu'),
+      ('pan_t1',drill(cut(box(x0,19.9,-112,112,Z1+.1,Z1+2),box(DX-33.7,DX+33.7,-41.7,41.7,Z1-1,Z1+5)),'z',[(x,y,Z1) for x,y in PST]),'alu'),('pan_t2',drill(cut(box(12,x1,-112,112,Z1+2.1,Z1+4),box(CAMX-11,x1+1,-46,46,Z1-1,Z1+5)),'z',[(x,y,Z1) for x,y in PTH]),'alu')]
     return g
-import math
+# 面板螺丝的位置（都正好在型材的槽中间）
+PSS=[(x,z) for x in(-150,-10,130) for z in(Z0+10,Z1-10)]      # 左右两块，各 6 颗
+PSE=[(y,z) for y in(80,-80) for z in(Z0+10,Z1-10)]             # 前后两块，各 4 颗
+PSO=[(x,y) for x in(-135,-10,115) for y in(102,-102)]         # 底板 6 颗
+PST=[(x,y) for x in(-150,0) for y in(102,-102)]              # 后半块顶板 4 颗
+PTH=[(x,y) for x in(40,105) for y in(102,-102)]              # 前盖 4 颗手拧的
 LY=122; ARM=EYE-PZ; LINK=PX-DX
 def eye(a): r_=math.radians(a);return PX+ARM*math.sin(r_),PZ+ARM*math.cos(r_)
 def diff(roc):
